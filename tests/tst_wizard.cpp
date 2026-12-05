@@ -20,6 +20,7 @@
 #include <QLocale>
 #include <QMessageBox>
 #include <QLineEdit>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScreen>
@@ -1488,6 +1489,34 @@ private slots:
         QTRY_COMPARE(finished.size(), 2);
         QVERIFY(page.isComplete());
         QCOMPARE(page.summary(), gw::RunPage::tr("Groundwork stopped unexpectedly. The details below say why."));
+    }
+
+    // GRND-0122: a progress bar counts finished rows, and a large line
+    // names the row now running; once the run ends, the line goes.
+    void theRunPageShowsProgressAndWhatItIsDoing()
+    {
+        gw::RunPage page;
+        QSignalSpy finished(&page, &gw::RunPage::runFinished);
+        auto *bar = page.findChild<QProgressBar *>();
+        auto *now = page.findChild<QLabel *>(QStringLiteral("nowDoing"));
+        QVERIFY(bar && now);
+        page.start(QStringLiteral("sh"),
+                   {QStringLiteral("-c"),
+                    QStringLiteral("echo '@@STEP_BEGIN@@|a'; echo '@@STEP_END@@|a|ok'; echo '@@STEP_BEGIN@@|b'; "
+                                   "echo '@@ACTION@@|b|Installing'; sleep 2; echo '@@STEP_END@@|b|skip'; "
+                                   "echo '@@DONE@@|1|0|0'")},
+                   {{QStringLiteral("a"), QStringLiteral("First")}, {QStringLiteral("b"), QStringLiteral("Second")}});
+        QCOMPARE(bar->maximum(), 2);
+        QTRY_COMPARE(now->text(), QStringLiteral("Second: Installing"));
+        QCOMPARE(bar->value(), 1);
+        QVERIFY(now->font().bold());
+        QVERIFY(now->font().pointSizeF() > page.font().pointSizeF());
+        QCOMPARE(now->textFormat(), Qt::PlainText);
+        QTRY_COMPARE(finished.size(), 1);
+        QCOMPARE(bar->value(), 2);
+        QVERIFY(now->text().isEmpty());
+        page.cleanupPage();
+        QCOMPARE(bar->value(), 0);
     }
 
     // Audit 2026-10-29: a carried source's name comes from a saved file,

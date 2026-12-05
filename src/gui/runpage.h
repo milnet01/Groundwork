@@ -10,6 +10,7 @@
 class QLabel;
 class QPushButton;
 class QPlainTextEdit;
+class QProgressBar;
 class QVBoxLayout;
 
 namespace gw {
@@ -61,6 +62,9 @@ private:
     QVBoxLayout *m_rows;
     QLabel *m_hintLabel;
     QLabel *m_summary;
+    // Rows ended, of all rows, and the row now running in large text (GRND-0122).
+    QProgressBar *m_progress;
+    QLabel *m_now;
     QPlainTextEdit *m_details;
     QPushButton *m_oneUp;
     bool m_offersOneUp = true;

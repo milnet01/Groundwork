@@ -12,6 +12,11 @@ The `[Unreleased]` block stays at the top, always, even when empty.
 
 ## [Unreleased]
 
+### Added
+
+- While Groundwork works, a progress bar shows how far along it is, and
+  a large, bold line names the step it is on now. (GRND-0122)
+
 ### Fixed
 
 - A shortcut (link) among your saved settings that came back as an

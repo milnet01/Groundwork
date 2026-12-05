@@ -7,6 +7,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QProgressBar>
 #include <QProcess>
 #include <QPushButton>
 #include <QStandardPaths>
@@ -17,16 +18,25 @@ namespace gw {
 
 RunPage::RunPage(QWidget *parent)
     : QWizardPage(parent), m_passwords(new PasswordChannel(this)), m_rows(new QVBoxLayout), m_hintLabel(new QLabel(this)),
-      m_summary(new QLabel(this)), m_details(new QPlainTextEdit(this)),
+      m_summary(new QLabel(this)), m_progress(new QProgressBar(this)), m_now(new QLabel(this)),
+      m_details(new QPlainTextEdit(this)),
       m_oneUp(new QPushButton(tr("Open OneUp to keep this computer up to date"), this))
 {
     setTitle(tr("Setting up"));
     setSubTitle(tr("You can close this window; Groundwork then stops after the current step."));
     // The Worker's text, which may quote a saved file, is never markup.
-    for (QLabel *label : {m_hintLabel, m_summary}) {
+    for (QLabel *label : {m_hintLabel, m_summary, m_now}) {
         label->setTextFormat(Qt::PlainText);
         label->setWordWrap(true);
     }
+    // The theme's own text colour, so it has the most contrast in any theme.
+    m_now->setObjectName(QStringLiteral("nowDoing"));
+    QFont large = m_now->font();
+    large.setBold(true);
+    large.setPointSizeF(large.pointSizeF() * 1.5);
+    m_now->setFont(large);
+    m_progress->setRange(0, 0);
+    m_progress->setValue(0);
     m_details->setReadOnly(true);
     m_details->hide();
     // OneUp keeps a machine up to date after setup (design, The levels).
@@ -41,6 +51,8 @@ RunPage::RunPage(QWidget *parent)
     connect(toggle, &QToolButton::toggled, m_details, &QWidget::setVisible);
 
     auto *layout = new QVBoxLayout(this);
+    layout->addWidget(m_progress);
+    layout->addWidget(m_now);
     layout->addLayout(m_rows);
     layout->addWidget(m_hintLabel);
     layout->addWidget(m_summary);
@@ -72,6 +84,7 @@ void RunPage::finish()
     m_pending.clear();
     m_passwords->close();
     delete m_passwordForm;
+    m_now->clear();
     if (m_summary->text().isEmpty())
         m_summary->setText(tr("Groundwork stopped unexpectedly. The details below say why."));
     m_oneUp->setVisible(m_offersOneUp && !QStandardPaths::findExecutable(QStringLiteral("oneup")).isEmpty());
@@ -117,6 +130,8 @@ void RunPage::start(const QString &program, const QStringList &arguments,
         m_rows->addWidget(label);
         m_status.insert(id, label);
     }
+    m_progress->setRange(0, int(titles.size()));
+    m_progress->setValue(0);
     // A later run on this page, such as removing secrets, says its own outcome.
     m_summary->clear();
     m_started = true;
@@ -145,6 +160,9 @@ void RunPage::cleanupPage()
     m_hints.clear();
     m_hintLabel->clear();
     m_summary->clear();
+    m_now->clear();
+    m_progress->setRange(0, 0);
+    m_progress->setValue(0);
     m_details->clear();
     m_oneUp->hide();
     m_started = false;
@@ -177,13 +195,18 @@ void RunPage::handleLine(const QString &line)
     }
     const QStringList &f = marker->fields;
     auto setStatus = [this](const QString &id, const QString &text) {
-        if (QLabel *label = m_status.value(id))
+        if (QLabel *label = m_status.value(id)) {
             label->setText(tr("%1: %2").arg(label->property("title").toString(), text));
+            return label;
+        }
+        return static_cast<QLabel *>(nullptr);
     };
     if (marker->name == QLatin1String("STEP_BEGIN")) {
-        setStatus(f.value(0), tr("working…"));
+        if (const QLabel *label = setStatus(f.value(0), tr("working…")))
+            m_now->setText(label->text());
     } else if (marker->name == QLatin1String("ACTION")) {
-        setStatus(f.value(0), f.value(1));
+        if (const QLabel *label = setStatus(f.value(0), f.value(1)))
+            m_now->setText(label->text());
     } else if (marker->name == QLatin1String("STEP_END")) {
         const QString result = f.value(1);
         QString text = result == QLatin1String("ok")     ? tr("done")
@@ -191,7 +214,8 @@ void RunPage::handleLine(const QString &line)
                                                           : tr("failed");
         if (!f.value(2).isEmpty())
             text += QStringLiteral(" — ") + f.value(2);
-        setStatus(f.value(0), text);
+        if (setStatus(f.value(0), text))
+            m_progress->setValue(m_progress->value() + 1);
     } else if (marker->name == QLatin1String("HINT")) {
         m_hints << f.value(1);
         m_hintLabel->setText(m_hints.join(QLatin1Char('\n')));

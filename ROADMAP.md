@@ -2390,7 +2390,7 @@ scheduled.
   Source: reinstall-2026-11-07.
   Lanes: carry.
 
-- 📋 [GRND-0122] **Run page: a progress bar and a large, high-contrast "now doing" line.**
+- ✅ [GRND-0122] **Run page: a progress bar and a large, high-contrast "now doing" line.**
   The user, who is partially sighted, could not tell which item was
   running during the 2026-11-07 restore. Add a progress bar, and a
   line naming the item now running in large, high-contrast text.
