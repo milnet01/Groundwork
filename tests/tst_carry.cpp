@@ -869,6 +869,41 @@ private slots:
         QCOMPARE(settings.check(context).state, gw::CheckState::NotDone);
     }
 
+    // GRND-0121: tar stopped part-way leaves an empty file with no
+    // permissions where a link goes, made before the link. The check reads
+    // not done, so a second run restores the link.
+    void aLinkLeftAsAnEmptyFileIsNotDone()
+    {
+        gw::Manifest m = homeAndManifest();
+        QVERIFY(QDir().mkpath(home(QStringLiteral(".config/autostart"))));
+        const QString link = home(QStringLiteral(".config/autostart/tray.desktop"));
+        QVERIFY(QFile::link(QStringLiteral("/usr/share/applications/tray.desktop"), link));
+        m.settings << gw::SettingsRow{QStringLiteral("Autostart"), {QStringLiteral(".config/autostart")}, false, 0};
+        const QString file = save(m);
+        QVERIFY(!file.isEmpty());
+        const QByteArray homePath = qgetenv("HOME");
+        qputenv("HOME", m_home.toUtf8());
+        const gw::CarriedItems carried = gw::carriedItems(m, file, gw::catalogue());
+        qputenv("HOME", homePath);
+        const gw::Item &settings = *carried.owned.back();
+        QCOMPARE(settings.id(), gw::kCarriedSettingsId);
+        const gw::CheckContext context{gw::FileReader()};
+        QCOMPARE(settings.check(context).state, gw::CheckState::Done);
+
+        QVERIFY(QFile::remove(link));
+        writeFile(link, "");
+        QVERIFY(QFile::setPermissions(link, {}));
+        QCOMPARE(settings.check(context).state, gw::CheckState::NotDone);
+        // With a missing file beside it, still not done.
+        QVERIFY(QFile::remove(home(QStringLiteral(".config/dolphinrc"))));
+        QCOMPARE(settings.check(context).state, gw::CheckState::NotDone);
+
+        const QList<gw::Step> steps = settings.applySteps({}, context);
+        QCOMPARE(tar(steps[0].argv.mid(1), steps[0].input), 0);
+        QVERIFY(QFileInfo(link).isSymLink());
+        QCOMPARE(settings.check(context).state, gw::CheckState::Done);
+    }
+
     // GRND-0079, INV-6: a file a setting replaces is kept, and a second
     // restore keeps the first copy.
     void aReplacedSettingIsKeptAsANumberedCopy()

@@ -118,7 +118,7 @@ Carried items come after every Groundwork item, in this order:
 | `carried-source:<alias>` | zypper source | Done when `/etc/zypp/repos.d` holds a source with this alias or this `baseurl` (`parseRepoFile`); otherwise couldn't tell when a `.repo` file there cannot be read, or `<alias>.repo` holds another source | § 4.3 |
 | `carried-packages` | file | Done when `rpm -q` finds every kept name; the detail names the rest | § 4.4 |
 | `carried-flatpaks` | file | Done when `flatpak list --app --columns=application,installation` lists every kept app, in either installation, so one a Groundwork item installed for everyone is not installed again | one `flatpak install -y --noninteractive --system` or `--user` `REMOTE APP` step per missing app, `alsoOk = {1}` |
-| `carried-settings` | file | `tar --diff` of the kept paths: 0 Done, 1 not done unless it reports only owners and modes, 2 couldn't tell | § 4.5 |
+| `carried-settings` | file | `tar --diff` of the kept paths: 0 Done, 1 not done unless it reports only owners and modes, 2 not done when it reports only links held as plain files and missing files, otherwise couldn't tell | § 4.5 |
 
 A Flatpak remote becomes no item. `flatpak remote-add` of its URL alone
 exits 1, "public key not found", and the manifest holds no key (measured
@@ -262,6 +262,10 @@ Measured 2026-10-20 with GNU tar 1.35, in a scratch tree:
   `--owner=12345 --mode=…`). A restore as the user leaves the user's
   own owner and umask, so a diff reporting only those is Done. A
   missing file is named on stderr alone, so any stderr is not done.
+- tar killed part-way leaves an empty file with mode 000 where a link
+  goes; a run that ends, even on an error, makes the link. `tar --diff`
+  reads that file as "Cannot readlink" and exits 2, so it is not done
+  and a second restore makes the link (measured 2026-12-05, GRND-0121).
 
 A link member is extracted as a link. It is made as the user, so it
 points only where the user can already write.

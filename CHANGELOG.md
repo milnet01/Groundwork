@@ -14,6 +14,10 @@ The `[Unreleased]` block stays at the top, always, even when empty.
 
 ### Fixed
 
+- A shortcut (link) among your saved settings that came back as an
+  empty file, because the restore was cut off part-way, is now seen as
+  not restored. Running Groundwork again puts the link back.
+  (GRND-0121)
 - Sharing folders on the network no longer fails when part of a shared
   folder's path is missing, such as a drive not yet plugged in. Samba
   is still turned on, and the row names the folder it cannot find.

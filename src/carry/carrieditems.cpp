@@ -34,6 +34,26 @@ bool onlyOwnerOrModeDiffers(const CommandResult &diff)
     });
 }
 
+// tar --diff exits 2 on a link the home folder holds as a plain file, as
+// tar leaves one it was stopped before making (GRND-0121, measured
+// 2026-12-05). That and a missing file are not done, not "couldn't tell":
+// restoring again makes the link.
+bool onlyLinksOrFilesMissing(const CommandResult &diff)
+{
+    static const QStringList kinds{QStringLiteral(": Cannot readlink: Invalid argument"),
+                                   QStringLiteral(": Warning: Cannot stat: No such file or directory")};
+    bool link = false;
+    for (const QString &line : QString::fromUtf8(diff.err).split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+        if (line.endsWith(QLatin1String(": Exiting with failure status due to previous errors")))
+            continue;
+        if (line.endsWith(kinds.first()))
+            link = true;
+        else if (!line.endsWith(kinds.last()))
+            return false;
+    }
+    return link;
+}
+
 // Up to ten names, then how many more, so a row on a fresh install does
 // not list every program.
 QString namesText(const QStringList &all)
@@ -286,6 +306,8 @@ public:
             return {CheckState::Done, {}};
         if (r.started && !r.timedOut && r.exitCode == 1)
             return {onlyOwnerOrModeDiffers(r) ? CheckState::Done : CheckState::NotDone, {}};
+        if (r.started && !r.timedOut && r.exitCode == 2 && onlyLinksOrFilesMissing(r))
+            return {CheckState::NotDone, {}};
         return {CheckState::CouldNotTell,
                 QCoreApplication::translate("gw::Carry", "The saved file could not be compared with your home folder.")};
     }

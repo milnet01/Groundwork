@@ -2380,7 +2380,7 @@ scheduled.
   Source: reinstall-2026-11-07.
   Lanes: carry.
 
-- 📋 [GRND-0121] **Settings restore: a symlink in the archive comes back as a link, not an empty file.**
+- ✅ [GRND-0121] **Settings restore: a symlink in the archive comes back as a link, not an empty file.**
   Found 2026-11-07. `.config/autostart/ants-stats-tray.desktop`, a
   symlink in the archive, was restored as an empty file with mode
   000. That is tar's delayed-symlink placeholder, never replaced by
