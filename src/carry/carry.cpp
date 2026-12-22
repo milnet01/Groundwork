@@ -102,19 +102,19 @@ QString shownFromFile(const QString &value)
 
 bool isPackageName(const QString &text)
 {
-    static const QRegularExpression name(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9+._-]*$"));
+    static const QRegularExpression name(QStringLiteral(R"(\A[A-Za-z0-9][A-Za-z0-9+._-]*\z)"));
     return name.match(text).hasMatch();
 }
 
 bool isFlatpakAppId(const QString &text)
 {
-    static const QRegularExpression id(QStringLiteral("^[A-Za-z_][A-Za-z0-9_-]*(?:\\.[A-Za-z_][A-Za-z0-9_-]*){2,}$"));
+    static const QRegularExpression id(QStringLiteral(R"(\A[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_][A-Za-z0-9_-]*){2,}\z)"));
     return id.match(text).hasMatch();
 }
 
 bool isAlias(const QString &text)
 {
-    static const QRegularExpression alias(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9:._+-]*$"));
+    static const QRegularExpression alias(QStringLiteral(R"(\A[A-Za-z0-9][A-Za-z0-9:._+-]*\z)"));
     return alias.match(text).hasMatch();
 }
 

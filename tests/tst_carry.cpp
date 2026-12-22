@@ -184,6 +184,27 @@ private slots:
             QVERIFY2(!gw::isSettingsPath(QString::fromLatin1(bad)), bad);
     }
 
+    // GRND-0140: a name ending in a line break is refused; $ alone would
+    // match before it.
+    void aNameEndingInALineBreakIsRefused()
+    {
+        QVERIFY(gw::isPackageName(QStringLiteral("act")));
+        QVERIFY(!gw::isPackageName(QStringLiteral("act\n")));
+        QVERIFY(gw::isFlatpakAppId(QStringLiteral("org.kde.kate")));
+        QVERIFY(!gw::isFlatpakAppId(QStringLiteral("org.kde.kate\n")));
+        QVERIFY(gw::isAlias(QStringLiteral("repo-oss")));
+        QVERIFY(!gw::isAlias(QStringLiteral("repo-oss\n")));
+    }
+
+    // GRND-0153: a member climbing out of a listed folder is refused as
+    // outside the home folder, though the folder is listed.
+    void aMemberClimbingOutOfAListedFolderIsRefused()
+    {
+        const gw::Manifest m = homeAndManifest();
+        const QString problem = gw::membersProblem({gw::kManifestName, QStringLiteral(".ssh/../x")}, m);
+        QVERIFY2(problem.contains(QLatin1String("outside the home folder")), qPrintable(problem));
+    }
+
     // INV-8: a preparation is never recorded, nor an item not done.
     void onlyDoneItemsThatAreNotPreparationsAreGathered()
     {
@@ -603,6 +624,30 @@ private slots:
         QCOMPARE(skipped.size(), 2);
         QVERIFY(skipped.join(QLatin1Char('\n')).contains(QLatin1String("-oRoot")));
         QVERIFY(skipped.join(QLatin1Char('\n')).contains(QLatin1String("--gpg-auto-import-keys")));
+    }
+
+    // GRND-0125: a saved source's name or address holding a control
+    // character is skipped by the reader itself, not only when gathered.
+    void aControlCharacterInASourceNameOrAddressIsSkipped()
+    {
+        QJsonObject json = gw::manifestJson(homeAndManifest());
+        QJsonArray sources = json.value("sources").toArray();
+        QJsonObject badName = sources.first().toObject();
+        badName.insert("alias", "bad-name");
+        badName.insert("name", "Main\nbaseurl=https://evil.example.org/");
+        QJsonObject badUrl = sources.first().toObject();
+        badUrl.insert("alias", "bad-url");
+        badUrl.insert("baseurl", "https://dl.example.org/repo/\ngpgcheck=0");
+        sources.append(badName);
+        sources.append(badUrl);
+        json.insert("sources", sources);
+        QString why;
+        QStringList skipped;
+        const std::optional<gw::Manifest> m = gw::readManifest(json, &why, &skipped);
+        QVERIFY2(m, qPrintable(why));
+        QCOMPARE(m->zypperSources.size(), 1);
+        const QString said = skipped.join(QLatin1Char('\n'));
+        QVERIFY2(said.contains(QLatin1String("bad-name")) && said.contains(QLatin1String("bad-url")), qPrintable(said));
     }
 
     // GRND-0089: a second source with the same alias would make a second
