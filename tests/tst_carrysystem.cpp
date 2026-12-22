@@ -571,6 +571,68 @@ private slots:
         QCOMPARE(skipped.size(), 1);
     }
 
+    // GRND-0132: read only and writable are one setting, and the last line
+    // decides, as testparm reads it.
+    void theLastWriteSettingDecides()
+    {
+        const QByteArray conf = "[A]\n   path = /mnt/Games/A\n   guest ok = yes\n   writable = yes\n   read only = yes\n"
+                                "[B]\n   path = /mnt/Games/B\n   guest ok = yes\n   read only = no\n   writable = no\n"
+                                "[C]\n   path = /mnt/Games/C\n   guest ok = yes\n   read only = yes\n   writable = yes\n";
+        const gw::FoundShares found = gw::carriedShares(conf, {});
+        QCOMPARE(found.shares, (QList<gw::CarriedShare>{{QStringLiteral("/mnt/Games/A"), false},
+                                                        {QStringLiteral("/mnt/Games/B"), false},
+                                                        {QStringLiteral("/mnt/Games/C"), true}}));
+    }
+
+    // GRND-0133: a share kept to some people or computers, or switched off,
+    // is not carried, since only its path and write flag would travel.
+    void aLimitedShareIsNotCarried()
+    {
+        const QByteArray conf = "[Staff]\n   path = /mnt/Games/Staff\n   guest ok = yes\n   valid users = someone\n"
+                                "[Hosts]\n   path = /mnt/Games/Hosts\n   guest ok = yes\n   hosts allow = 192.168.1.\n"
+                                "[Off]\n   path = /mnt/Games/Off\n   guest ok = yes\n   available = no\n"
+                                "[On]\n   path = /mnt/Games/On\n   guest ok = yes\n   available = yes\n";
+        const gw::FoundShares found = gw::carriedShares(conf, {});
+        QCOMPARE(found.shares, (QList<gw::CarriedShare>{{QStringLiteral("/mnt/Games/On"), false}}));
+        const QString left = found.notCarried.join(QLatin1Char('\n'));
+        for (const char *name : {"Staff", "Hosts", "Off"})
+            QVERIFY2(left.contains(QLatin1String(name)), name);
+    }
+
+    // GRND-0139: a part larger than its allowance refuses the item before
+    // root writes anything.
+    void anOversizedPartRefusesTheItem()
+    {
+        const QByteArray name = ".groundwork-system/firewall/zones/home.xml";
+        writeFile(m_dir->filePath(QStringLiteral("tar-list")), name + '\n');
+        writeFile(m_dir->filePath(QStringLiteral("tar-verbose")),
+                  "-rw-r--r-- root/root " + QByteArray::number(gw::kSystemPartAllowance + 1) + " 2026-10-30 10:00 " + name + '\n');
+        const gw::SystemMembers members = gw::systemMembers(context(), QStringLiteral("/data/saved.tar"), gw::kFirewallPart);
+        QVERIFY(!members.problem.isEmpty());
+        QVERIFY(members.files.isEmpty());
+    }
+
+    // GRND-0129, GRND-0130: root never reads the saved file, which the user
+    // can change after the check; each file is written whole from what the
+    // check read, with a mode of Groundwork's own, not the file's.
+    void rootNeverReadsTheSavedFile()
+    {
+        for (const QString &part : {QString(gw::kFirewallPart), QString(gw::kPrintersPart)}) {
+            const QList<gw::Step> steps = stepsOf(part, part == gw::kPrintersPart);
+            QVERIFY(!steps.isEmpty());
+            for (const gw::Step &step : steps) {
+                QVERIFY2(!step.argv.contains(QStringLiteral("/data/saved.tar")), qPrintable(step.argv.join(QLatin1Char(' '))));
+                QVERIFY2(step.argv.first() != QLatin1String("tar"), qPrintable(step.argv.join(QLatin1Char(' '))));
+            }
+        }
+        const QList<gw::Step> printers = stepsOf(gw::kPrintersPart, true);
+        const qsizetype conf = stepIndex(printers, QStringLiteral("install --backup=numbered -m 0600 -- /dev/stdin /etc/cups/printers.conf"));
+        const qsizetype ppd = stepIndex(printers, QStringLiteral("install --backup=numbered -m 0640 -- /dev/stdin /etc/cups/ppd/Office.ppd"));
+        QVERIFY(conf >= 0 && ppd >= 0);
+        QCOMPARE(printers[conf].input, QByteArray("# a comment\nDefaultZone=home\n")); // what the fake tar gives every member
+        QVERIFY(stepIndex(stepsOf(gw::kFirewallPart), QStringLiteral("install --backup=numbered -m 0640 -- /dev/stdin /etc/firewalld/zones/home.xml")) >= 0);
+    }
+
     // INV-8.
     void printersAreAlwaysSecret()
     {
@@ -600,16 +662,13 @@ private slots:
     void restoreKeepsCopies()
     {
         const QList<gw::Step> steps = stepsOf(gw::kFirewallPart);
-        const qsizetype extract = stepIndex(steps, QStringLiteral("tar --extract"));
+        const qsizetype extract = stepIndex(steps, QStringLiteral("install --backup=numbered"));
         QVERIFY(extract >= 0);
-        const gw::Step &tar = steps[extract];
-        QVERIFY(tar.needsRoot);
-        for (const char *option : {"--backup=numbered", "--no-same-owner", "--no-overwrite-dir", "--strip-components=2",
-                                   "--verbatim-files-from", "--null", "--files-from=-"})
-            QVERIFY2(tar.argv.contains(QLatin1String(option)), option);
-        QVERIFY(tar.argv.join(QLatin1Char(' ')).contains(QLatin1String("-C /etc/firewalld")));
-        // The named files on input: never firewalld.conf.
-        QCOMPARE(tar.input, QByteArray(".groundwork-system/firewall/zones/home.xml") + '\0');
+        QVERIFY(steps[extract].argv.contains(QStringLiteral("/etc/firewalld/zones/home.xml")));
+        // The named files only: never firewalld.conf.
+        QCOMPARE(std::count_if(steps.cbegin(), steps.cend(),
+                               [](const gw::Step &s) { return s.argv.first() == QLatin1String("install"); }),
+                 1);
         const qsizetype mkdir = stepIndex(steps, QStringLiteral("mkdir -p"));
         const qsizetype reload = stepIndex(steps, QStringLiteral("firewall-cmd --reload"));
         const qsizetype zone = stepIndex(steps, QStringLiteral("firewall-cmd --set-default-zone=home"));
@@ -638,15 +697,12 @@ private slots:
         const QList<gw::Step> steps = stepsOf(gw::kPrintersPart, true);
         QCOMPARE(stepIndex(steps, QStringLiteral("zypper")), qsizetype(-1)); // cups is here
         const qsizetype stop = stepIndex(steps, QStringLiteral("systemctl stop cups"));
-        const qsizetype extract = stepIndex(steps, QStringLiteral("tar --extract"));
+        const qsizetype extract = stepIndex(steps, QStringLiteral("install --backup=numbered -m 0600 -- /dev/stdin /etc/cups/printers.conf"));
         const qsizetype owner = stepIndex(steps, QStringLiteral("chown root:lp /etc/cups/printers.conf"));
-        const qsizetype mode = stepIndex(steps, QStringLiteral("chmod 600 /etc/cups/printers.conf"));
+        const qsizetype ppdOwner = stepIndex(steps, QStringLiteral("chown root:lp /etc/cups/ppd/Office.ppd"));
         const qsizetype start = stepIndex(steps, QStringLiteral("systemctl enable --now cups"));
-        QVERIFY(stop >= 0 && stop < extract && extract < owner && owner < mode && mode < start);
-        QVERIFY(steps[extract].argv.join(QLatin1Char(' ')).contains(QLatin1String("-C /etc/cups")));
-        QVERIFY(steps[extract].argv.contains(QStringLiteral("--backup=numbered")));
-        QVERIFY(steps[extract].input.contains(".groundwork-system/printers/ppd/Office.ppd"));
-        QVERIFY(!steps[extract].input.contains("firewall"));
+        QVERIFY(stop >= 0 && stop < extract && extract < owner && owner < start && ppdOwner < start);
+        QCOMPARE(stepIndex(steps, QStringLiteral("install --backup=numbered -m 0640 -- /dev/stdin /etc/firewalld")), qsizetype(-1));
         for (const gw::Step &step : steps)
             QVERIFY(step.needsRoot);
     }

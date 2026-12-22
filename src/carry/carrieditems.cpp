@@ -350,18 +350,32 @@ public:
     }
 
 protected:
-    // tar's step that restores files, named on its standard input, into dir.
-    // A replaced file is kept beside it as a numbered copy (INV-9).
-    Step extractStep(const QStringList &files, const QString &dir, const QString &label) const
+    // One root step per file, writing it into dir from what is read here as
+    // the user. Root never reads the saved file, which the user can change
+    // after the check (GRND-0129), and the mode is Groundwork's, not the
+    // file's (GRND-0130). A replaced file is kept beside it as a numbered
+    // copy (INV-9). Empty when a file cannot be read whole within the part's
+    // allowance, so nothing is written.
+    std::optional<QList<Step>> installSteps(const CheckContext &context, const QStringList &files, const QString &dir,
+                                            const QString &label) const
     {
-        QByteArray input;
-        for (const QString &file : files)
-            input += file.toUtf8() + '\0'; // cppcheck-suppress useStlAlgorithm
-        return {{QStringLiteral("tar"), QStringLiteral("--extract"), QStringLiteral("--file"), m_file, QStringLiteral("-C"), dir,
-                 QStringLiteral("--strip-components=2"), QStringLiteral("--backup=numbered"), QStringLiteral("--no-same-owner"),
-                 QStringLiteral("--no-overwrite-dir"), QStringLiteral("--verbatim-files-from"), QStringLiteral("--null"),
-                 QStringLiteral("--files-from=-")},
-                true, Step::Tool::Generic, label, {}, input};
+        QList<Step> steps;
+        qint64 left = kSystemPartAllowance;
+        for (const QString &member : files) {
+            const CommandResult text = context.run({QStringLiteral("tar"), QStringLiteral("--extract"),
+                                                    QStringLiteral("--to-stdout"), QStringLiteral("--file"), m_file, member},
+                                                   kLongTimeoutMs, left);
+            if (!text.ok())
+                return std::nullopt;
+            left -= text.out.size();
+            const QString name = member.section(QLatin1Char('/'), 2); // drops .groundwork-system/<kind>
+            // A .conf may hold a password.
+            const QString mode = name.endsWith(QLatin1String(".conf")) ? QStringLiteral("0600") : QStringLiteral("0640");
+            steps << Step{{QStringLiteral("install"), QStringLiteral("--backup=numbered"), QStringLiteral("-m"), mode,
+                           QStringLiteral("--"), QStringLiteral("/dev/stdin"), dir + QLatin1Char('/') + name},
+                          true, Step::Tool::Generic, label, {}, text.out};
+        }
+        return steps;
     }
     // No restorecon: a restored file takes its folder's SELinux type
     // (measured in a VM with SELinux enforcing, spec 15).
@@ -400,8 +414,10 @@ public:
         QList<Step> steps{{{QStringLiteral("mkdir"), QStringLiteral("-p"), QStringLiteral("--"), dir + QStringLiteral("/zones"),
                             dir + QStringLiteral("/services"), dir + QStringLiteral("/policies"), dir + QStringLiteral("/ipsets")},
                            true, Step::Tool::Generic, label}};
-        if (!files.isEmpty())
-            steps << extractStep(files, dir, label);
+        const std::optional<QList<Step>> written = installSteps(context, files, dir, label);
+        if (!written)
+            return {};
+        steps << *written;
         steps << Step{{QStringLiteral("firewall-cmd"), QStringLiteral("--reload")}, true, Step::Tool::Generic, label};
         if (const QString zone = defaultZone(context, members.files.contains(conf) ? conf : QString()); !zone.isEmpty())
             steps << Step{{QStringLiteral("firewall-cmd"), QStringLiteral("--set-default-zone=") + zone}, true, Step::Tool::Generic, label};
@@ -460,14 +476,14 @@ public:
         steps << Step{{QStringLiteral("systemctl"), QStringLiteral("stop"), m_unit}, true, Step::Tool::Generic, label};
         steps << Step{{QStringLiteral("mkdir"), QStringLiteral("-p"), QStringLiteral("--"), dir + QStringLiteral("/ppd")}, true,
                       Step::Tool::Generic, label};
-        if (!members.files.isEmpty())
-            steps << extractStep(members.files, dir, label);
-        for (const char *name : {"printers.conf", "classes.conf"}) {
-            if (!members.files.contains(m_part.paths.first() + QLatin1Char('/') + QLatin1String(name)))
-                continue;
-            const QString path = dir + QLatin1Char('/') + QLatin1String(name);
-            steps << Step{{QStringLiteral("chown"), QStringLiteral("root:lp"), path}, true, Step::Tool::Generic, label};
-            steps << Step{{QStringLiteral("chmod"), QStringLiteral("600"), path}, true, Step::Tool::Generic, label};
+        const std::optional<QList<Step>> written = installSteps(context, members.files, dir, label);
+        if (!written)
+            return {};
+        steps << *written;
+        // cupsd reads its files as the lp group.
+        for (const Step &step : *written) {
+            steps << Step{{QStringLiteral("chown"), QStringLiteral("root:lp"), step.argv.last()}, true, Step::Tool::Generic,
+                          label};
         }
         steps << Step{{QStringLiteral("systemctl"), QStringLiteral("enable"), QStringLiteral("--now"), m_unit}, true,
                       Step::Tool::Generic, label};

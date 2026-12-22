@@ -142,6 +142,7 @@ SystemMembers systemMembers(const CheckContext &context, const QString &file, co
         return result;
     }
     QStringList files;
+    qint64 bytes = 0;
     const QString under = partPath + QLatin1Char('/');
     for (qsizetype i = 0; i < members.size(); ++i) {
         const QString &member = members[i];
@@ -161,6 +162,14 @@ SystemMembers systemMembers(const CheckContext &context, const QString &file, co
             result.problem = QCoreApplication::translate("gw::Carry", "The saved file holds %1, which Groundwork will not "
                                                                       "restore, so this part was left alone.")
                                  .arg(shownFromFile(member));
+            return result;
+        }
+        // The size is the third field of a verbose line (GRND-0139).
+        bool sized = false;
+        bytes += kinds[i].simplified().section(QLatin1Char(' '), 2, 2).toLongLong(&sized);
+        if (!sized || bytes > kSystemPartAllowance) {
+            result.problem = QCoreApplication::translate("gw::Carry", "This part of the saved file is larger than "
+                                                                      "Groundwork allows, so it was left alone.");
             return result;
         }
         files << member;

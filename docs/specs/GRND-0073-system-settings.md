@@ -140,7 +140,7 @@ Measured 2026-10-30 in a Tumbleweed VM, SELinux enabled: `/etc/firewalld/zones` 
 
 Each carried kind's row says it changes system settings. The firewall and printers always read `NotDone`, so applying them twice is possible. That is safe, because each apply keeps numbered copies. These items exist only on a run from a saved file, so S1 is untouched.
 
-Before any root step, and in each item's check so the item reads "couldn't tell" and the Worker skips it, `systemMembers(file, kind)` reads `tar --list` and `tar --list --verbose` through `CheckContext::run`, same order line by line. Every member under `.groundwork-system/<kind>/` must be a folder or a regular file, and its name must match. Any other member refuses that whole item before a step runs, naming the member through `isolated()`.
+Before any root step, and in each item's check so the item reads "couldn't tell" and the Worker skips it, `systemMembers(file, kind)` reads `tar --list` and `tar --list --verbose` through `CheckContext::run`, same order line by line. Every member under `.groundwork-system/<kind>/` must be a folder or a regular file, and its name must match. The files' sizes, as `--verbose` gives them, must add up to no more than the part's 16 MiB allowance (GRND-0139). Any other member refuses that whole item before a step runs, naming the member through `isolated()`.
 
 ```regex pcre2
 ^\.groundwork-system/firewall/(?:firewalld\.conf|(?:zones|services|policies|ipsets)/[A-Za-z0-9_.+-]+\.xml)$
@@ -163,14 +163,19 @@ Before any root step, and in each item's check so the item reads "couldn't tell"
 
 A folder member is accepted only when it is the part's own folder or one of those named above. It is not extracted; only named files are, and the folders they sit in are made by `mkdir -p` from a fixed list. Files other than those matching are refused rather than skipped, so a tampered file changes nothing.
 
+Root never reads the saved file: the user can change it between the check and a root step (GRND-0129). Each named file is read as the user (`tar --extract --to-stdout`, the reads together capped at the allowance), then written whole by root from standard input, with the member's first two parts dropped and a mode of Groundwork's own, not the file's (GRND-0130): 0600 for a `.conf`, which may hold a password, else 0640.
+
+```
+install --backup=numbered -m <mode> -- /dev/stdin <dir>/<name>      (root; the file's text on input)
+```
+
 ### 4.7 The firewall
 
 `firewalld.conf` holds settings a later version may read differently, so it is never written. Its `DefaultZone` is read through `CheckContext::run` (`tar -xOf`), and must match `^[A-Za-z0-9_-]+$`. All steps root:
 
 ```
 mkdir -p -- /etc/firewalld/zones /etc/firewalld/services /etc/firewalld/policies /etc/firewalld/ipsets
-tar --extract --file FILE -C /etc/firewalld --strip-components=2 --backup=numbered --no-same-owner
-    --no-overwrite-dir --verbatim-files-from --null --files-from=-      (the named .xml files on input)
+install … /etc/firewalld/<name>                                         (§4.6, each named .xml file)
 firewall-cmd --reload
 firewall-cmd --set-default-zone=ZONE                                    (when DefaultZone is valid)
 ```
@@ -183,9 +188,8 @@ firewall-cmd --set-default-zone=ZONE                                    (when De
 zypper -n install cups                     (when not found)
 systemctl stop cups
 mkdir -p -- /etc/cups/ppd
-tar --extract … -C /etc/cups --strip-components=2 --backup=numbered --no-same-owner …
-chown root:lp /etc/cups/printers.conf      (and classes.conf when kept)
-chmod 600 /etc/cups/printers.conf
+install … /etc/cups/<name>                 (§4.6, each named file)
+chown root:lp /etc/cups/<name>             (each file written)
 systemctl enable --now cups
 ```
 
