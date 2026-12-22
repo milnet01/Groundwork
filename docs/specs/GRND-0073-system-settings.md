@@ -82,8 +82,8 @@ The Save page's size check adds `kSystemPartAllowance`, 16 MiB, per root-read ki
 
 - Its source is `UUID=`, `LABEL=`, `/dev/disk/by-uuid/` or `/dev/disk/by-label/`, then one name with no space, control character, slash or backslash, since the name is also looked for under `/dev/disk`.
 - Its mount point is absolute, holds no space, control character or backslash, since it becomes one field of a line, equals its own `QDir::cleanPath`, and is not `/` or under `/bin`, `/boot`, `/dev`, `/etc`, `/home`, `/lib`, `/lib64`, `/opt`, `/proc`, `/root`, `/run`, `/sbin`, `/srv`, `/sys`, `/tmp`, `/usr` or `/var`.
-- Its filesystem is not `btrfs`-with-`subvol=`, `swap`, `vfat` at `/boot/efi`, or a network type (`nfs`, `nfs4`, `cifs`, `smb3`, `sshfs`, `fuse.sshfs`).
-- Its options match the pattern below, and hold no `password`, `credentials` or `user=`.
+- Its filesystem is a local drive's: `auto`, `btrfs`, `exfat`, `ext2`, `ext3`, `ext4`, `f2fs`, `jfs`, `ntfs`, `ntfs3`, `ntfs-3g`, `udf`, `vfat` or `xfs`, and not `btrfs`-with-`subvol=` or `vfat` at `/boot/efi`. `mount` runs a helper named after the type, and a `fuse.*` type's helper runs a command as root (GRND-0124).
+- Its options match the pattern below, and hold no `password`, `credentials`, `user=` or `helper` (`helper=` and `uhelper=` name a program to run).
 
 ```regex pcre2
 ^[A-Za-z0-9_,=.:+-]*$
@@ -100,7 +100,7 @@ The Save page's size check adds `kSystemPartAllowance`, 16 MiB, per root-read ki
 
 ### 4.4 Which shares
 
-`carriedShares(smbConfText, currentValue)`, a pure function. It takes every folder in `NetworkSharesItem`'s `currentValue`, and every other section of `smb.conf` with `guest ok = yes` and a `path`. `write` is true when that section has `read only = no` or `writable = yes`. Every other setting in the section is dropped, so `root preexec` and the like cannot travel. A section without `guest ok = yes`, or whose path `NetworkSharesItem::isValidValue` refuses, is not carried; the row says which and why. Reading `smb.conf` needs no root (mode 644, `stat`, 2026-10-30).
+`carriedShares(smbConfText, currentValue)`, a pure function. It takes every folder in `NetworkSharesItem`'s `currentValue`, and every other section of `smb.conf` with `guest ok = yes` and a `path`. `write` is true when the last of that section's `read only` and `writable` lines allows writing, as `testparm` reads them. Every other setting in the section is dropped, so `root preexec` and the like cannot travel. A section without `guest ok = yes`, one limiting who may use it (`valid users`, `invalid users`, `hosts allow`, `hosts deny`, `read list`, `write list`, `admin users`, `available = no`), or whose path `NetworkSharesItem::isValidValue` refuses, is not carried; the row says which and why. Reading `smb.conf` needs no root (mode 644, `stat`, 2026-10-30).
 
 ### 4.5 Saving with the password
 

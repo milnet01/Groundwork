@@ -206,6 +206,30 @@ private slots:
         QCOMPARE(gw::isCarriedMount(mount), ok);
     }
 
+    // GRND-0124: only a local drive's filesystem travels. mount runs a
+    // helper named after the type, and a fuse type's runs a command as root.
+    void mountTypes_data()
+    {
+        QTest::addColumn<QString>("fstype");
+        QTest::addColumn<QString>("options");
+        QTest::addColumn<bool>("ok");
+        QTest::newRow("ext4") << "ext4" << "defaults" << true;
+        QTest::newRow("auto") << "auto" << "nofail" << true;
+        QTest::newRow("ntfs-3g") << "ntfs-3g" << "defaults" << true;
+        QTest::newRow("a fuse subtype") << "fuse.evil" << "defaults" << false;
+        QTest::newRow("fuse") << "fuse" << "defaults" << false;
+        QTest::newRow("a made-up type") << "sh" << "defaults" << false;
+        QTest::newRow("a helper option") << "ext4" << "helper=evil" << false;
+        QTest::newRow("an unmount helper") << "ext4" << "uhelper=evil" << false;
+    }
+    void mountTypes()
+    {
+        QFETCH(QString, fstype);
+        QFETCH(QString, options);
+        QFETCH(bool, ok);
+        QCOMPARE(gw::isCarriedMount({QStringLiteral("UUID=1"), QStringLiteral("/mnt/a"), fstype, options}), ok);
+    }
+
     // Spec 4.6's tables.
     void members_data()
     {

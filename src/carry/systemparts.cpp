@@ -41,6 +41,7 @@ struct ShareSection
     QString name, path;
     bool guestOk = false;
     bool write = false;
+    QString limit; // a setting keeping it to some people or computers, or switching it off
 };
 
 QList<ShareSection> readShareSections(const QByteArray &smbConf)
@@ -51,7 +52,9 @@ QList<ShareSection> readShareSections(const QByteArray &smbConf)
         if (line.startsWith(QLatin1Char('#')) || line.startsWith(QLatin1Char(';')))
             continue;
         if (line.startsWith(QLatin1Char('[')) && line.endsWith(QLatin1Char(']'))) {
-            sections.append({line.mid(1, line.size() - 2).trimmed(), {}});
+            ShareSection section;
+            section.name = line.mid(1, line.size() - 2).trimmed();
+            sections.append(section);
             continue;
         }
         if (sections.isEmpty())
@@ -63,10 +66,17 @@ QList<ShareSection> readShareSections(const QByteArray &smbConf)
             section.path = value;
         else if (key == QLatin1String("guest ok"))
             section.guestOk = isTrue(value);
+        // One setting under two names: the last line decides, as testparm
+        // reads it (GRND-0132).
         else if (key == QLatin1String("read only"))
-            section.write = section.write || isFalse(value);
+            section.write = isFalse(value);
         else if (key == QLatin1String("writable") || key == QLatin1String("writeable"))
-            section.write = section.write || isTrue(value);
+            section.write = isTrue(value);
+        else if (key == QLatin1String("valid users") || key == QLatin1String("invalid users")
+                 || key == QLatin1String("hosts allow") || key == QLatin1String("hosts deny")
+                 || key == QLatin1String("read list") || key == QLatin1String("write list")
+                 || key == QLatin1String("admin users") || (key == QLatin1String("available") && isFalse(value)))
+            section.limit = key;
     }
     return sections;
 }
@@ -164,26 +174,29 @@ bool isCarriedMount(const CarriedMount &mount)
     static const QRegularExpression source(
         QStringLiteral(R"(\A(?:UUID=|LABEL=|/dev/disk/by-uuid/|/dev/disk/by-label/)(?!\.{1,2}\z)[^\x00-\x20\x7f/\\]+\z)"));
     static const QRegularExpression point(QStringLiteral(R"(\A/[^\x00-\x20\x7f\\]+\z)"));
-    static const QRegularExpression fstype(QStringLiteral(R"(\A[A-Za-z0-9_.+-]+\z)"));
     static const QRegularExpression options(QStringLiteral(R"(\A[A-Za-z0-9_,=.:+-]*\z)"));
     if (!source.match(mount.source).hasMatch() || !point.match(mount.point).hasMatch()
-        || mount.point != QDir::cleanPath(mount.point) || !fstype.match(mount.fstype).hasMatch()
-        || !options.match(mount.options).hasMatch())
+        || mount.point != QDir::cleanPath(mount.point) || !options.match(mount.options).hasMatch())
         return false;
     for (const char *dir : {"/bin", "/boot", "/dev", "/etc", "/home", "/lib", "/lib64", "/opt", "/proc", "/root", "/run",
                             "/sbin", "/srv", "/sys", "/tmp", "/usr", "/var"}) {
         if (isAtOrBelow(mount.point, QLatin1String(dir)))
             return false;
     }
-    for (const char *type : {"swap", "nfs", "nfs4", "cifs", "smb3", "sshfs", "fuse.sshfs"}) {
-        if (mount.fstype == QLatin1String(type))
-            return false;
-    }
+    // mount runs a helper named after the type, and a fuse type's runs a
+    // command as root, so only a local drive's types travel (GRND-0124).
+    static const QStringList localTypes{
+        QStringLiteral("auto"), QStringLiteral("btrfs"), QStringLiteral("exfat"), QStringLiteral("ext2"),
+        QStringLiteral("ext3"), QStringLiteral("ext4"), QStringLiteral("f2fs"), QStringLiteral("jfs"),
+        QStringLiteral("ntfs"), QStringLiteral("ntfs3"), QStringLiteral("ntfs-3g"), QStringLiteral("udf"),
+        QStringLiteral("vfat"), QStringLiteral("xfs")};
+    if (!localTypes.contains(mount.fstype))
+        return false;
     const QString lower = mount.options.toLower();
     if (mount.fstype == QLatin1String("btrfs") && lower.contains(QLatin1String("subvol")))
         return false;
     return !lower.contains(QLatin1String("password")) && !lower.contains(QLatin1String("credentials"))
-           && !lower.contains(QLatin1String("user="));
+           && !lower.contains(QLatin1String("user=")) && !lower.contains(QLatin1String("helper"));
 }
 
 QList<CarriedMount> carriedMounts(const QByteArray &fstabText)
@@ -219,6 +232,12 @@ FoundShares carriedShares(const QByteArray &smbConf, const QString &currentValue
         if (!section.guestOk) {
             found.notCarried << QCoreApplication::translate("gw::Carry", "%1 is not carried: it asks for a password.")
                                     .arg(shownFromFile(section.name));
+        } else if (!section.limit.isEmpty()) {
+            // Only the path and write flag would travel, so the share
+            // would open to everyone (GRND-0133).
+            found.notCarried << QCoreApplication::translate("gw::Carry", "%1 is not carried: it has a setting “%2” "
+                                                                         "that Groundwork cannot carry.")
+                                    .arg(shownFromFile(section.name), section.limit);
         } else if (const QString why = rules.whyRefused(section.path); !why.isEmpty()) {
             found.notCarried << QCoreApplication::translate("gw::Carry", "%1 is not carried: %2")
                                     .arg(shownFromFile(section.name), why);
