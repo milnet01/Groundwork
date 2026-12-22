@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: GRND=123 -->
+<!-- ants-roadmap-id-high-water: GRND=230 -->
 # Groundwork — Roadmap
 
 > What is planned, in progress and shipped. [CHANGELOG.md](CHANGELOG.md)
@@ -1785,6 +1785,1505 @@ built as 0.4.0 instead.
   Kind: ux.
   Source: grnd-0065-vm-check-2026-11-04.
   Lanes: gui.
+
+## 0.6.2 — Fixes from the 2026-12-22 review
+
+- 📋 [GRND-0124] **A tampered saved setup can make the computer run a program as administrator when connecting a drive.**
+  Review type: Codebase. Severity: HIGH. From: V-001 (RC-01).
+  src/carry/systemparts.cpp:167,178
+  Read: any fstype of letters and dots passes; only fuse.sshfs of the
+  fuse.* family is refused; strings of /usr/sbin/mount.fuse show /bin/sh
+  -c; man mount documents subtype helpers. Spec GRND-0073 4.3 has the
+  same gap.
+  **Layman:** A doctored setup file could take control of the whole computer.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0125] **No test proves a saved file cannot bring control characters into a software source name or address.**
+  Review type: Test. Severity: HIGH. From: V-002 (T-05).
+  src/carry/carry.cpp:581 (baseurl via :121-125);
+  tests/tst_carry.cpp:282,297-311
+  Control-character case g.repo (:282) goes through gatherSources only
+  (its own check, carry.cpp:323); the reader tests change gpgkey, alias
+  (:594) and duplicate alias, never name or baseurl with a control
+  character.
+  **Layman:** Nothing checks that a doctored setup file cannot sneak hidden characters into where software is downloaded from.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0126] **Folders from a saved setup stay shared after you switch them off, go back, or drop the saved file.**
+  Review type: Codebase. Severity: HIGH. From: V-003 (RC-05 = A1).
+  src/gui/wizard.cpp:1055-1080, 984-1025
+  switchOnKept returns once keptSwitched is set and only ever calls
+  addFolder; clearSavedSetup removes no folder from the network-shares
+  list (read).
+  **Layman:** A folder you decided not to share could stay shared with others on your network.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0127] **The program path that hands the administrator password to sudo has no test.**
+  Review type: Test. Severity: HIGH. From: V-004 (T-04).
+  src/gui/askpassdialog.cpp:54-77; src/main.cpp:169-178
+  grep -rn "runAskpass\|GROUNDWORK_ASKPASS" tests: only the socket
+  variable name in tst_askpass.cpp:151; runAskpass is never called and
+  no test starts the binary in askpass mode
+  **Layman:** The part that handles your administrator password has never been automatically checked.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0128] **Saving printer/firewall settings can let another program running as you take over any system file.**
+  Review type: Codebase. Severity: HIGH. From: V-005 (RC-02).
+  src/worker/worker.cpp:498, :599-601
+  Root tar writes, then root chowns, `system.tar` inside the user-owned
+  state folder; nothing removes it first.
+  **Layman:** Another program on your account could use a save step to overwrite important system files.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: worker.
+
+- 📋 [GRND-0129] **The saved file is checked and then read again by an administrator step, so it can be swapped in between.**
+  Review type: Codebase. Severity: MEDIUM. From: V-006 (RC-09).
+  src/carry/carrieditems.cpp:344-365,449-462
+  Read: systemMembers runs before the steps; root tar re-opens the same
+  user-writable path after mkdir, and after a zypper install for
+  printers
+  **Layman:** The saved file could be switched for another one after it has been checked.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0130] **Restored printer and firewall files keep whatever permissions the saved file gives them.**
+  Review type: Codebase. Severity: MEDIUM. From: V-007 (RC-10).
+  src/carry/carrieditems.cpp:360-364,463-470
+  Read: root tar has --no-same-owner but not --no-same-permissions; tar
+  --help: preserve is the default for superuser; chmod only for
+  printers.conf and classes.conf
+  **Layman:** A saved file could leave printer or firewall settings open to the wrong people.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0131] **Backup copies of the Claude sign-in file start switched on with no warning.**
+  Review type: Codebase. Severity: MEDIUM. From: V-008 (A4).
+  src/carry/settingsgroups.cpp:42
+  Read: entry match is exact unless the pattern ends in *; this machine
+  has ~/.claude.json.bak* and .tmp* files (names only listed)
+  **Layman:** Your Claude sign-in could be copied into a backup without you being told.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0132] **A share that was look-only can be restored as one anyone may change.**
+  Review type: Codebase. Severity: MEDIUM. From: V-009 (RC-39, RD-38,
+  lead systemparts.cpp:67-69).
+  src/carry/systemparts.cpp:66-69
+  Ran testparm on a scratch file: writable=yes then read only=yes is
+  read-only (and read only=no then writable=no too); Groundwork ORs them
+  into write=true
+  **Layman:** A folder others could only read might become one they can change.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0133] **A shared folder limited to certain people can come back open to everyone.**
+  Review type: Codebase. Severity: MEDIUM. From: V-010 (RC-08).
+  src/carry/systemparts.cpp:56-72,218-227
+  Read: only path, guest ok, read only, writable are parsed; valid
+  users, hosts allow, available=no are ignored; restored via
+  network-shares with no password. Spec 4.4 has the same gap
+  **Layman:** A folder meant for certain people might end up open to anyone.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0134] **A link lets copied projects land in a hidden settings folder.**
+  Review type: Codebase. Severity: MEDIUM. From: V-011 (RC-22;
+  readability lead github.cpp:133-139; RD-03 (link-check divergence
+  part)).
+  src/github/github.cpp:119-148 (134);
+  src/items/networksharesitem.cpp:174-175
+  Probe: scratch HOME, home/work -> home/.ssh, real --worker
+  --copy-github with fake gh: STEP_END ok, DONE 1/0, proj/ created
+  inside .ssh. Sharing side re-tests canonicalFilePath(); copy side does
+  not.
+  **Layman:** Copied projects could end up somewhere hidden where settings live.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: github.
+
+- 📋 [GRND-0135] **When your home folder is reached through a shortcut, its private keys can be shared by their real location.**
+  Review type: Codebase. Severity: MEDIUM. From: V-012 (RC-16).
+  src/items/networksharesitem.cpp:144
+  Probe with HOME=a link: whyRefused returned empty for /data,
+  /data/home/u and /data/home/u/.ssh; the linked spellings were refused
+  **Layman:** Your private keys could end up shared on the network.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0136] **If the sharing settings file cannot be read, each run adds to it again and can take over one of your own shares and open it to guests.**
+  Review type: Codebase. Severity: MEDIUM. From: V-013 (RC-20).
+  src/items/networksharesitem.cpp:277 (and :235)
+  Probe, mode-000 smb.conf: a [ROMS] share and another include line were
+  planned; testparm on the merged result showed path replaced by the new
+  folder and guest ok = Yes (valid users kept)
+  **Layman:** One of your own shared folders could be opened to guests without you asking.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0137] **If a stand-in command cannot run, the tests would run the real sudo or package manager.**
+  Review type: Test. Severity: MEDIUM. From: V-014 (T-06).
+  tests/tst_worker.cpp:461 (header :1-3); tests/tst_github.cpp:134-142
+  PATH is fakes then /usr/bin:/bin, though the header says the fakes are
+  "alone on PATH"; nothing checks sudo/zypper resolve to the fakes, and
+  QVERIFY inside writeFile only returns from the helper
+  **Layman:** A faulty test setup could run real administrator commands on the computer running the tests.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0138] **Saved setup file (holds passwords, keys, printer settings) is readable by other accounts.**
+  Review type: Codebase. Severity: MEDIUM. From: V-015 (RC-14).
+  src/worker/worker.cpp:587-592, :638; src/carry/carry.cpp:695-701
+  No permission is set anywhere (grep setPermissions/umask: only the
+  state dir). Probe: tar-created file under umask 022 is 644; `mv` keeps
+  it. Exposure depends on the folder chosen (this machine's home is
+  700).
+  **Layman:** Other people on this computer could read the passwords and keys in your saved setup.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: worker.
+
+- 📋 [GRND-0139] **A tampered saved file can fill the disk with an oversized system file.**
+  Review type: Codebase. Severity: LOW. From: V-016 (RC-41).
+  src/carry/systemparts.cpp:120-159; src/carry/carrieditems.cpp:360
+  Read: members are checked for name and type only; no size cap before
+  root extract
+  **Layman:** A doctored setup file could fill up the drive.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0140] **Names read from a saved file may end in a line break and still be accepted.**
+  Review type: Codebase. Severity: LOW. From: V-017 (RC-42).
+  src/carry/carry.cpp:105,111,117
+  Read: patterns are ^...$ without DollarEndOnly, so $ matches before a
+  final newline; alias then goes into a repo file and its file name
+  **Layman:** The app accepts some slightly malformed names it should turn away.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0141] **Password box shows the incoming prompt as formatted text rather than plain text.**
+  Review type: Codebase. Severity: LOW. From: V-019 (RC-28).
+  src/gui/askpassdialog.cpp:32 (text from :25-31)
+  `new QLabel(text, this)` with no setTextFormat, so Qt auto-detects
+  rich text; runpage.cpp:29 sets PlainText for other Worker text.
+  **Layman:** A crafted message could change how the password box looks.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0142] **Typed password is left in memory after use.**
+  Review type: Codebase. Severity: LOW. From: V-020 (RC-29).
+  src/gui/passwordchannel.cpp:127, :154;
+  src/gui/askpassdialog.cpp:58-61, :73
+  No wiping of any password buffer (grep explicit_bzero: none). Gain
+  from fixing is limited: Qt's text field keeps its own copies.
+  **Layman:** Your password stays in the computer's memory longer than needed.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0143] **A shortcut pointing somewhere that cannot be followed is accepted as a shared folder.**
+  Review type: Codebase. Severity: LOW. From: V-021 (RC-49).
+  src/items/networksharesitem.cpp:174-175
+  Probe: links to /etc/gw-no-such and /root/x gave canonical path empty
+  and no refusal
+  **Layman:** The app may accept a shared folder it cannot actually check.
+  Kind: security.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0144] **A restored drive can lose its old folder, so shares pointing there find nothing.**
+  Review type: Codebase. Severity: HIGH. From: V-022 (RC-04 (3-verify
+  "drives before sharing")).
+  src/carry/carrieditems.cpp:606-617,554-567;
+  src/items/catalogue.cpp:157
+  [confirmed in part] Read: order is extra-drives, carried-mounts,
+  network-shares; extra-drives writes UUID= at /mnt/<label> first, then
+  carried-mounts sees the source taken and reads Done
+  **Layman:** After a restore, shared folders on another drive may appear empty or missing.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0145] **Closing the window while the password is being asked leaves a hidden app stuck.**
+  Review type: Codebase. Severity: HIGH. From: V-023 (RC-03, C1).
+  src/gui/wizard.cpp:1130-1151; src/gui/runpage.cpp:97-113;
+  src/gui/passwordchannel.cpp:153-154; src/worker/privilege.cpp…
+  stopForClose only writes the stop file and hide()s; nothing refuses
+  the pending request; askWindow read and sudo waitForFinished(-1) have
+  no limit; app quits only on runFinished (wizard.cpp:654-657).
+  **Layman:** Closing the window at the wrong moment leaves the app running unseen and stuck.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0146] **The delete question can name one saved file and delete another.**
+  Review type: Codebase. Severity: HIGH. From: V-024 (RC-06).
+  src/gui/wizard.cpp:374-385, 431-470
+  cleanupPage hides secretsOffer only, never confirm or its text; "Yes"
+  deletes m_saved->file, the newest one. Needs two saved files with
+  secrets in one session, and the first question left unanswered or
+  already used.
+  **Layman:** You could end up deleting a different saved file from the one you were asked about.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0147] **Going back to the old saved-setup page after "Back to my choices" and flipping a switch crashes.**
+  Review type: Codebase. Severity: HIGH. From: V-025 (RC-07).
+  src/gui/wizard.cpp:700-707, 783-799
+  back() stops at the first level page, so SavedSetupPage stays behind
+  it with live rows (no re-init on Back); m_saved is null, row removed
+  from m_rows, refreshRows does m_rows.value(cause)->title() on null
+  (read, not …
+  **Layman:** The app can close by itself when you go back and change a choice.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0148] **Pressing "Delete the file" or "Remove them" while the computer is being re-checked crashes.**
+  Review type: Codebase. Severity: HIGH. From: V-026 (readability lead
+  wizard.cpp:463).
+  src/gui/wizard.cpp:406-412, 461-470
+  backToChoices clears m_saved at once, the offer stays visible until
+  the checks finish; erase/yes/remove dereference savedSetup()/m_saved
+  (read, not run).
+  **Layman:** The app can close by itself if you press a button while it is still checking.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0149] **The progress page does not scroll, so a long run grows past the screen.**
+  Review type: Codebase. Severity: HIGH. From: V-027 (D1).
+  src/gui/runpage.cpp:53-80, 120-134
+  No QScrollArea in runpage.cpp; one label per step. Height figure
+  (1171px, about 39 items) is verify-delivery's probe, not re-run.
+  **Layman:** On a long run you cannot see everything because the page will not scroll.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0150] **The "Ready to apply" page does not scroll, so the list of changes can be cut off.**
+  Review type: Codebase. Severity: HIGH. From: V-028 (D2).
+  src/gui/wizard.cpp:296-313
+  ReviewPage is a plain layout with one long label, no scroll area
+  (read); 828px needed, 684 given is verify-delivery's probe.
+  **Layman:** You may not be able to read the whole list of changes before agreeing to them.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0151] **A test that claims the sharing check runs no administrator or firewall command cannot fail.**
+  Review type: Test. Severity: HIGH. From: V-089 (T-01).
+  tests/tst_networksharesitem.cpp:295-309 (fake at :66-77)
+  Only fake systemctl writes to the calls file; PATH is that one folder
+  (:92) with no fake sudo or firewall-cmd, so the asserts at :308-309
+  are true whatever the check runs
+  **Layman:** A safety test would pass even if the thing it guards against happened.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0152] **The test for "service manager did not answer" would pass even without that handling.**
+  Review type: Test. Severity: HIGH. From: V-090 (T-02).
+  tests/tst_carrysystem.cpp:284-296 (fake tar :27-33)
+  PATH is only the fakes (:289); fake tar ends in cat, which is not
+  there, so member listing also gives CouldNotTell
+  (carrieditems.cpp:342-348); only state is asserted, not the message.
+  Read, not mutated
+  **Layman:** A test meant to check a failure would pass even if the app ignored that failure.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0153] **No test proves a saved file is refused when a member climbs out of an allowed folder with.**
+  Review type: Test. Severity: HIGH. From: V-091 (T-03).
+  tests/tst_carry.cpp:497-515; src/carry/carry.cpp:680
+  "../x" and the absolute member are also refused by the "not listed"
+  check, so deleting carry.cpp:680 keeps them green; no test sends
+  ".ssh/../x" (grep of tests). isSettingsPath itself is tested at :182.
+  Read, not mutated
+  **Layman:** Nothing checks that a doctored setup file cannot write outside its allowed folders.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0154] **The print service can restart itself while printers are being restored.**
+  Review type: Codebase. Severity: MEDIUM. From: V-029 (RC-11).
+  src/carry/carrieditems.cpp:458-460
+  Ran: systemctl show cups.service gives TriggeredBy=cups.path
+  cups.socket, both enabled here; only cups.service is stopped
+  **Layman:** Restoring printers can be disturbed by the print service restarting on its own.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0155] **The same drive written two ways can be added to the start-up list twice.**
+  Review type: Codebase. Severity: MEDIUM. From: V-030 (RC-12).
+  src/carry/carrieditems.cpp:545-566
+  Read: sources compared as text; LABEL=, UUID= and by-uuid path never
+  match, so a different mount folder gets a second line
+  **Layman:** A drive can be listed twice to connect at start-up.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0156] **Swapped drive folders are reported as already set up, with no note.**
+  Review type: Codebase. Severity: MEDIUM. From: V-031 (RC-13 + lead
+  carrieditems.cpp:559-560 (also RD-09 comment); RD-09).
+  src/carry/carrieditems.cpp:559-560; src/carry/carrieditems.cpp:559-560
+  Read: source and folder are tested in two separate lists, so they may
+  match different lines + sources.contains && points.contains are
+  independent, so they may come from two lines; then the drive lands in
+  none of …
+  **Layman:** The app says drive folders are already set up when they are the wrong way round.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0157] **Restoring apps installed just for you still asks for the password, and refusing stops everything.**
+  Review type: Codebase. Severity: MEDIUM. From: V-032 (A2).
+  src/carry/carrieditems.cpp:207,587-592; src/worker/worker.cpp:347-360
+  Read: any flathub app adds the system-wide flathub item (which pulls
+  system-update) even if all apps are user ones; a refused password
+  returns AuthFailed for the whole run.
+  **Layman:** Restoring your own apps asks for a password it does not need, and saying no stops the whole restore.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0158] **One settings folder that is a shortcut stops all settings being restored.**
+  Review type: Codebase. Severity: MEDIUM. From: V-033 (A3).
+  src/carry/carrieditems.cpp:41-57,309-312
+  Ran tar --diff with a symlinked folder: exit 2, "Cannot stat: Invalid
+  cross-device link", not in the accepted list, so CouldNotTell and the
+  item is skipped
+  **Layman:** A single unusual folder stops all your settings coming back.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0159] **On computers set to keep new files private, settings the app writes cannot be read back, so lists and protections are lost.**
+  Review type: Codebase. Severity: MEDIUM. From: V-034 (RC-21).
+  src/core/item.h:68-79; src/items/networksharesitem.cpp:290
+  dd and mkdir set no mode; man sudoers: umask_override is off by
+  default so the umask is the union with the user's; no umask line in
+  /usr/etc/sudoers or in the code
+  **Layman:** On privacy-minded computers the app forgets its own lists and protections.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: core.
+
+- 📋 [GRND-0160] **A project copy can stop for ever waiting for a password typed in a terminal.**
+  Review type: Codebase. Severity: MEDIUM. From: V-035 (RC-23).
+  src/github/github.cpp:218-224; src/worker/worker.cpp:86-129;
+  src/gui/wizard.cpp:885-886
+  Already signed in skips Sign in (so no --git-protocol https); clone
+  env lacks BatchMode; runCommand has no timeout or new session; man
+  ssh: passphrase is read from the current terminal if run from one.
+  **Layman:** Copying projects can hang with no visible question to answer.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: github.
+
+- 📋 [GRND-0161] **One old GitHub account with a dead sign-in blocks the whole job.**
+  Review type: Codebase. Severity: MEDIUM. From: V-036 (RC-24).
+  src/github/github.cpp:93; src/worker/worker.cpp:852
+  gh 2.108.0 auth status --help: "If an account on any host ... has
+  authentication issues, the command will exit with 1". No --hostname or
+  --active is passed.
+  **Layman:** One out-of-date GitHub sign-in stops everything else from being done.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: github.
+
+- 📋 [GRND-0162] **A re-check after copying GitHub projects can wipe your choices or crash a saved setup loaded meanwhile.**
+  Review type: Codebase. Severity: MEDIUM. From: V-037 (RC-25 +
+  readability lead wizard.cpp:713).
+  src/gui/wizard.cpp:709-745, 783-799
+  startChecks runs with m_checksDone still true, so Next and loading a
+  file are allowed; showResults then clears m_rows, results and
+  selection, including carried rows; a later carried toggle reaches the
+  null title at 799 …
+  **Layman:** A background re-check can undo your choices or close the app.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0163] **Other buttons stay usable while passwords are being removed or the file deleted.**
+  Review type: Codebase. Severity: MEDIUM. From: V-038 (RC-26 = C2 +
+  readability lead wizard.cpp:458).
+  src/gui/wizard.cpp:456-470; src/gui/runpage.cpp:118-148
+  remove/yes call start() without hiding m_back or m_github; cleanupPage
+  does not stop the process, and QProcess ignores a second start while
+  busy.
+  **Layman:** You can start other actions while passwords or files are still being removed.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0164] **Clicking the GitHub button during a re-check throws you back out of the GitHub pages.**
+  Review type: Codebase. Severity: MEDIUM. From: V-039 (RC-27).
+  src/gui/wizard.cpp:406-412, 700-716
+  Back click disables only itself; the pending backToChoices callback
+  calls back() until the first level page or one visited page, so it
+  walks out of the GitHub job.
+  **Layman:** You can be thrown out of the GitHub screens while using them.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0165] **The first page is squashed with large fonts on small screens.**
+  Review type: Codebase. Severity: MEDIUM. From: V-040 (D3).
+  src/gui/wizard.cpp:88-196
+  WelcomePage has no scroll area; measurement is verify-delivery's
+  probe.
+  **Layman:** With large text on a small screen the first page is hard to read.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0166] **With large fonts the window can open taller than the screen.**
+  Review type: Codebase. Severity: MEDIUM. From: V-041 (D4).
+  src/gui/wizard.cpp:672-675
+  resize takes qMax(sizeHint height, tall), so a tall sizeHint overrides
+  the screen limit (read).
+  **Layman:** With large text the window can be too tall to reach its buttons.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0167] **Settings readers for system services disagree, so a wake delay written with spaces or kept in /run is not noticed.**
+  Review type: Debt. Severity: MEDIUM. From: V-042 (RD-04; Readability:
+  wakeitem.cpp:40).
+  src/items/wakeitem.cpp:35-53; logcapitem.cpp:26-49;
+  hibernateitem.cpp:70-97; src/items/wakeitem.cpp:40
+  (readability graded the duplication HIGH) Wake and log-cap match
+  "Key=" only, hibernate trims around "="; wake reads 2 folders, others
+  4.
+  **Layman:** The app can miss a setting you have already made.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0168] **Drives that share one ID (two-disk btrfs, copied disks) get repeated start-up entries.**
+  Review type: Codebase. Severity: MEDIUM. From: V-043 (RC-17).
+  src/items/extradrivesitem.cpp:163-164 (and :88)
+  Probe, three devices with one UUID: three fstab lines, two identical,
+  and the same folder mounted twice
+  **Layman:** Some drive setups collect repeated start-up entries.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0169] **If one drive fails to connect, the others are left unconnected but the item still shows as done.**
+  Review type: Codebase. Severity: MEDIUM. From: V-044 (RC-18).
+  src/items/extradrivesitem.cpp:202-218; src/worker/worker.cpp:347-355;
+  extradrivesitem.cpp:181-182
+  Probe step list writes all fstab lines before any mount; Worker breaks
+  at the first failed step; check counts fstab entries only
+  **Layman:** The app can report success while some drives are still not connected.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0170] **An empty new drive that is open on the desktop is never handed to you, so you cannot save files to it.**
+  Review type: Codebase. Severity: MEDIUM. From: V-045 (RC-19).
+  src/items/extradrivesitem.cpp:210-211
+  Probe with a /run/media mount point: fstab line and daemon-reload
+  only, no ownership step; the line then makes check read Done
+  **Layman:** A new drive may stay unusable for saving your files.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0171] **Hand-edited software source files are misread (enabled=yes, spaces round =), and two readers disagree.**
+  Review type: Debt. Severity: MEDIUM. From: V-046 (RD-26; Readability:
+  packman.cpp:45).
+  src/items/packman.cpp:42-45; carry/carry.cpp:238-253;
+  src/items/packman.cpp:42-45
+  packman.cpp accepts only "baseurl=" and "enabled=1"; parseRepoFile
+  trims around "=" and takes 1/yes/true + Probe: enabled=yes treated as
+  off; "enabled = 0" treated as on; "baseurl = ..." not found, so it
+  would be added …
+  **Layman:** The app can misread software sources you have edited by hand.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0172] **No test for Cancel in the in-page password field, a run ending while it waits, or a failed run leading on.**
+  Review type: Codebase. Severity: MEDIUM. From: V-047 (T-21).
+  tests/tst_askpass.cpp:146-171; tests/tst_wizard.cpp:1630-1670
+  tst_askpass run-page test only types a password and presses Return;
+  Cancel tests use the channel or standalone box; the two close-mid-run
+  tests use a fake Worker that never asks a password. So no test covers
+  RC-03/C1.
+  **Layman:** Cancelling the password box and what follows is not automatically checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0173] **A full USB stick or save folder is not reported as full.**
+  Review type: Codebase. Severity: MEDIUM. From: V-048 (RC-15, A5).
+  src/worker/worker.cpp:169-196
+  `df` is asked only about / /opt /usr /var and home; the save-setup
+  output and GitHub folder are never passed.
+  **Layman:** When a USB stick is full the app does not say so.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: worker.
+
+- 📋 [GRND-0174] **No test that a restore choice is refused when it names an item, source, Flatpak source or setting the file lacks.**
+  Review type: Test. Severity: MEDIUM. From: V-096 (T-22).
+  src/carry/carrieditems.cpp:654-695 (used at src/worker/worker.cpp:672)
+  notInFile asserts cover packages, Flatpak apps, mounts, shares, system
+  parts only (tst_carry.cpp:979-1039, tst_carrysystem.cpp:332-342); none
+  for items, zypperSources, flatpakRemotes, settings
+  **Layman:** Nothing checks that asking to restore something the file lacks is refused.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0175] **No test for failed listings when restoring or saving, or for the drive free-space reading.**
+  Review type: Test. Severity: MEDIUM. From: V-097 (T-23).
+  src/carry/carrieditems.cpp:112,166,259,311;
+  src/carry/carry.cpp:286-341,442
+  [confirmed in part] grep tests: CouldNotTell hits in tst_carry only
+  :830/:836; no readFolderSpace; no exit-7 or remotesProblem.
+  **Layman:** What happens when the app cannot read lists or free space is not checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0176] **GitHub job failures are untested (list read, saving choices, warning, Copy/Open buttons, gh not starting).**
+  Review type: Test. Severity: MEDIUM. From: V-108 (T-28).
+  src/github/github.cpp:105;
+  src/gui/githubpages.cpp:164-167,185,253-256,299-300,421-427
+  fake gh "repo list" always succeeds (tst_github.cpp:41); wizard sets
+  listDamaged by hand (:1196); no test clicks copy/openBrowser or makes
+  the choices write fail
+  **Layman:** What happens when a GitHub step goes wrong is not checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: github.
+
+- 📋 [GRND-0177] **No test for cancelling the in-page password box, a run ending while it waits, or an install that exits with an error.**
+  Review type: Test. Severity: MEDIUM. From: V-112 (T-21).
+  src/gui/runpage.cpp:85-86,106-107,150-153
+  tst_askpass.cpp:146-167 only presses Return;
+  aFailedInstallLeadsNowhere (tst_wizard.cpp ~:1134) uses a program that
+  fails to start; channel.refuse() is tested only directly (:110-120)
+  **Layman:** Cancelling a password and failed installs are not checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0178] **No test of the folder-list item inside the wizard.**
+  Review type: Test. Severity: MEDIUM. From: V-113 (T-29).
+  src/gui/wizard.cpp:848-849,903
+  FakeFolderListItem used only in the row test (tst_wizard.cpp:640);
+  --set asserted only for hostname (:631)
+  **Layman:** The folder list screen is not checked as part of the app.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0179] **No test for removable drives or drives already listed by label or partition ID.**
+  Review type: Test. Severity: MEDIUM. From: V-125 (T-24).
+  src/items/extradrivesitem.cpp:67-69,135-136
+  tst_extradrivesitem.cpp:22-23 always sends partuuid:null and rm:false
+  **Layman:** Removable and differently listed drives are not checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0180] **No test for which sleep settings file wins.**
+  Review type: Test. Severity: MEDIUM. From: V-126 (T-25).
+  src/items/hibernateitem.cpp:73-86
+  tst_hibernateitem.cpp:102-107: main file is comment-only, drop-ins
+  only under /etc with different names
+  **Layman:** Nothing checks that the app picks the right sleep setting.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0181] **No test for a timer switched on by the system maker, or an idle earlyoom.**
+  Review type: Test. Severity: MEDIUM. From: V-127 (T-26).
+  src/items/wakeitem.cpp:60; src/items/memoryitem.cpp:75
+  tst_wakeitem.cpp:30 writes only the /etc wants link;
+  tst_memoryitem.cpp:104-110 only enabled+active
+  **Layman:** Some ready-made timer and memory-guard setups are not checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0182] **No test that Extra drives is offered in the app.**
+  Review type: Test. Severity: MEDIUM. From: V-128 (T-27).
+  src/items/catalogue.cpp:157
+  grep tests: no "extra-drives"/extraDrives
+  **Layman:** Nothing checks that the Extra drives choice actually appears.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0183] **A hung worker would be counted as success by several tests.**
+  Review type: Test. Severity: MEDIUM. From: V-133 (T-07).
+  tests/tst_worker.cpp:432; tests/tst_github.cpp:98
+  waitForFinished result ignored, then exitCode() is read (0 for an
+  unfinished process); :514-520 and :549-556 assert only exit 0 and/or
+  absences
+  **Layman:** Some tests would report success even if the background helper froze.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0184] **The clean-up of a half-written save file is never tested.**
+  Review type: Test. Severity: MEDIUM. From: V-134 (T-08).
+  tests/tst_worker.cpp:928-937; fake tar ~:66-72;
+  src/worker/worker.cpp:503
+  Failing fake tar does "cat >/dev/null; exit 2" and writes nothing;
+  test checks only the final output, which only the later mv creates
+  **Layman:** Removing a half-written save file is never checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0185] **The password box Cancel test passes even if Cancel does nothing.**
+  Review type: Test. Severity: MEDIUM. From: V-135 (T-09).
+  tests/tst_askpass.cpp:68-74
+  A new QDialog result() is 0 = Rejected, and that is the only assert
+  **Layman:** The Cancel button on the password box is not really checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0186] **A failing password test would crash or hang the whole test program.**
+  Review type: Test. Severity: MEDIUM. From: V-136 (T-10).
+  tests/tst_askpass.cpp:102-104,116-118,132-137,158-165
+  Each std::thread has a QTRY/QVERIFY that can return before join
+  (terminate); :117 reads a plain variable written by the other thread;
+  join at :165 waits without limit if Return stops submitting
+  **Layman:** One failing test could stop all the other tests from running.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0187] **The bad firewall zone test also passes if no restore steps are produced at all.**
+  Review type: Test. Severity: MEDIUM. From: V-137 (T-11).
+  tests/tst_carrysystem.cpp:605-609
+  Only assert is stepIndex(...)==-1; stepsOf returns an empty list when
+  the item is missing or refuses
+  **Layman:** A test would pass even if the restore did nothing at all.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0188] **The save-and-read-back test would miss lost source settings (enabled, refresh, signature check, key).**
+  Review type: Test. Severity: MEDIUM. From: V-138 (T-12).
+  tests/tst_carry.cpp:455-467 (sample :113-118); src/carry/carry.h:50-55
+  Sample source leaves all four at struct defaults and the reader falls
+  back to the same values (carry.cpp:565-572)
+  **Layman:** The test would not notice if details of your software sources were lost.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0189] **"Drive added but not mounted now" test passes if nothing is added.**
+  Review type: Test. Severity: MEDIUM. From: V-139 (T-13).
+  tests/tst_extradrivesitem.cpp:164-173
+  Only a loop asserting no step is "mount"; an empty step list passes
+  **Layman:** A test about adding a drive passes even when no drive is added.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0190] **The low-memory killer settings file is only checked for not being empty.**
+  Review type: Test. Severity: MEDIUM. From: V-140 (T-14).
+  tests/tst_memoryitem.cpp:154
+  QVERIFY(!inputFor(oomd.conf.d file).isEmpty()) is the only content
+  assert on that file in tests/
+  **Layman:** The test does not check what the memory-guard settings actually say.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0191] **The test that the GitHub sign-in code is never logged cannot realistically fail.**
+  Review type: Test. Severity: MEDIUM. From: V-141 (T-15).
+  tests/tst_github.cpp:459-475
+  The separate worker is never given the code; FAKE_GH_CONTINUE is not
+  written so sign-in never finishes; grep "logs" in src/gui finds no
+  writer, so the state-folder assert would only catch a new GUI log
+  there
+  **Layman:** A test meant to keep your sign-in code private could hardly ever fail.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0192] **One failing wizard test can leave a changed PATH or theme behind and make later tests fail.**
+  Review type: Test. Severity: MEDIUM. From: V-142 (T-16).
+  tests/tst_wizard.cpp:589-612, 836-849; cleanup() :324-335
+  PATH and theme restored only at the end of the test body; cleanup()
+  restores neither
+  **Layman:** One failing test can cause false failures in later ones.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0193] **"Nothing is deleted before you confirm" is not really checked.**
+  Review type: Test. Severity: MEDIUM. From: V-143 (T-17).
+  tests/tst_wizard.cpp:2074-2077; src/gui/wizard.cpp:461-465
+  The call log is written by a child process and counted straight after
+  click() with no event turn; no isRunning() assert
+  **Layman:** The promise that nothing is deleted before you agree is not properly checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0194] **The saved-date-is-UTC test cannot fail on a computer set to UTC, such as the CI runner.**
+  Review type: Test. Severity: MEDIUM. From: V-144 (T-18).
+  tests/tst_wizard.cpp:1894-1912
+  Test comment: "Red only where local time is not UTC"; no TZ set in the
+  test, tests/CMakeLists.txt or local-ci.sh
+  **Layman:** A date test cannot catch mistakes on some computers.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0195] **Failed firewall/printer saves and the desktop password route are untested.**
+  Review type: Test. Severity: MEDIUM. From: V-147 (T-30).
+  src/worker/worker.cpp:302,557,605; src/worker/privilege.cpp:23-31
+  [confirmed in part] No fake failure for the system save steps (only
+  FAKE_SUDO_FAIL); test env is empty (tst_worker.cpp:459) so sudo -A
+  never runs.
+  **Layman:** Some ways of saving printer and firewall settings are never checked.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: worker.
+
+- 📋 [GRND-0196] **The list of folders that hold passwords is typed separately from the list of apps, so a newly added app could be treated as safe.**
+  Review type: Debt. Severity: HIGH. From: V-086 (RD-01).
+  src/carry/settingsgroups.cpp:30-69, 104-117
+  Read both: every browser, Discord, SSH and GnuPG path in groups() is
+  also in kSecrets; row.secret (142-144) uses only kSecrets, nothing
+  ties the two
+  **Layman:** A newly added app could have its passwords treated as safe to copy.
+  Kind: refactor.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0197] **Startup checks run one at a time.**
+  Review type: Codebase. Severity: HIGH. From: V-087 (RC-59).
+  src/core/checkrunner.cpp:10-16; src/gui/wizard.cpp:682-697
+  Plain for-loop over items. It runs off the window thread, so the
+  window stays responsive; the wait is for results. No timing taken.
+  **Layman:** The app could start faster.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: core.
+
+- 📋 [GRND-0198] **The rules for folders that are off limits are written twice.**
+  Review type: Debt. Severity: HIGH. From: V-088 (RD-03).
+  src/github/github.cpp:122-142; src/items/networksharesitem.cpp:137-157
+  Read both: same system list, /run/media exception and hidden-folder
+  test; only the sharing side re-checks a resolved link (whyRefused,
+  :168-175)
+  **Layman:** Two copies of the same safety rule could drift apart.
+  Kind: refactor.
+  Source: review-2026-12-22.
+  Lanes: github.
+
+- 📋 [GRND-0199] **Removing saved passwords may be slow on a large setup.**
+  Review type: Codebase. Severity: MEDIUM. From: V-092 (RC-62).
+  src/carry/carry.cpp:798-818
+  Read: loop over members x rows, with a scan of found secrets and each
+  row path inside
+  **Layman:** Removing saved passwords may take a long time.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0200] **Checking a large saved file may be slow.**
+  Review type: Codebase. Severity: MEDIUM. From: V-093 (RC-63).
+  src/carry/carry.cpp:676-689
+  Read: each member is compared with every listed path
+  **Layman:** Checking a large saved setup may take a long time.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0201] **Measuring settings sizes reads the same folders twice.**
+  Review type: Codebase. Severity: MEDIUM. From: V-094 (RC-65).
+  src/carry/carry.cpp:371-391
+  Read: du run once with -b and again with --inodes over the same paths
+  **Layman:** Working out settings sizes does the same work twice.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0202] **The saved file is listed several times over for each system part.**
+  Review type: Codebase. Severity: MEDIUM. From: V-095 (RC-66).
+  src/carry/systemparts.cpp:123-126;
+  src/carry/carrieditems.cpp:344,390,449
+  Read: two tar listings per call, called from check and again from
+  applySteps
+  **Layman:** Restoring may be slower because the saved file is read over and over.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0203] **The save page gathers its four lists one after another.**
+  Review type: Codebase. Severity: MEDIUM. From: V-101 (RC-61).
+  src/main.cpp:133-139; src/gui/carrypages.cpp:116-119
+  gatherPrograms, gatherSources, gatherSystem, gatherSettings called in
+  sequence on one background thread.
+  **Layman:** The save page could appear faster.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: core.
+
+- 📋 [GRND-0204] **Reading your GitHub projects asks its questions one after another.**
+  Review type: Codebase. Severity: MEDIUM. From: V-107 (RC-67).
+  src/github/github.cpp:93-104
+  auth status, api user and repo list run in series via context.run; the
+  last two are independent once signed in.
+  **Layman:** Listing your GitHub projects could be quicker.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: github.
+
+- 📋 [GRND-0205] **The window can freeze while checking free space on a slow drive.**
+  Review type: Codebase. Severity: MEDIUM. From: V-109 (RC-71 (carry
+  page part)).
+  src/gui/carrypages.cpp:311; src/carry/carry.cpp:442-456
+  SavePage::refresh calls space() directly; it runs df then findmnt and
+  waits (githubpages.cpp:401 is the same, left to the github area).
+  **Layman:** The window can stop responding while looking at a slow drive.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0206] **The window can freeze while listing drives.**
+  Review type: Codebase. Severity: MEDIUM. From: V-110 (RC-72).
+  src/gui/preparepages.cpp:145; src/drives/drives.cpp:185-212
+  lookAgain() calls survey() on the window thread; it runs lsblk and
+  waits.
+  **Layman:** The window can stop responding while it looks for drives.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0207] **The folder screen can freeze while it asks how much room a drive has.**
+  Review type: Codebase. Severity: MEDIUM. From: V-111 (RC-71
+  (githubpages part)).
+  src/gui/githubpages.cpp:401; src/main.cpp:141;
+  src/carry/carry.cpp:442-456
+  refresh() calls readFolderSpace on the window thread: df then findmnt,
+  each with the 20 s default limit.
+  **Layman:** The window can stop responding while checking drive space.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0208] **Checking some app bundles asks the package system once per package, which is slower than needed.**
+  Review type: Codebase. Severity: MEDIUM. From: V-124 (RC-69).
+  src/items/appitems.cpp:52-58
+  Loop runs rpm -q per package (tree-sitter has 25), stopping at the
+  first missing one; timed both forms with rpm
+  **Layman:** Checking which apps are installed could be quicker.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0209] **Removing saved passwords rewrites the whole file twice.**
+  Review type: Codebase. Severity: MEDIUM. From: V-145 (RC-64).
+  src/worker/worker.cpp:727-731
+  Two consecutive `tar --delete` steps (secret members, then the
+  manifest) on the same file.
+  **Layman:** Removing saved passwords does more writing than it needs to.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: worker.
+
+- 📋 [GRND-0210] **Projects are copied one at a time.**
+  Review type: Codebase. Severity: MEDIUM. From: V-146 (RC-68).
+  src/worker/worker.cpp:824-865
+  Single for loop, each runStep blocks until the clone ends.
+  **Layman:** Copying many projects could be quicker.
+  Kind: perf.
+  Source: review-2026-12-22.
+  Lanes: worker.
+
+- 📋 [GRND-0211] **Small fixes in the build and packaging code.**
+  Review type: Codebase. Severity: LOW. From: V-049, V-050.
+  - V-049 scripts/local-ci.sh:172-180; CMakeLists.txt:11, :151: The
+  local check can pass without running any test
+  - V-050 scripts/local-ci.sh:138-142: The real-account-name check skips
+  part of the GitHub job code
+  **Layman:** Minor repairs to how the app is put together for release.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: build.
+
+- 📋 [GRND-0212] **Small build and packaging fixes in documents.**
+  Review type: Document. Severity: LOW. From: V-151, V-152.
+  - V-151 .github/workflows/ci.yml:44: Update the GitHub checkout step
+  used by the build checks
+  - V-152 scripts/ci-tools.env:25: Bring the pinned shell-script checker
+  up to the version installed here
+  **Layman:** Minor repairs to what is written about building the app.
+  Kind: fix.
+  Source: review-2026-12-22.
+  Lanes: build.
+
+- 📋 [GRND-0213] **Small fixes in the save and restore code.**
+  Review type: Codebase. Severity: LOW. From: V-051, V-052, V-053,
+  V-054, V-055, V-056, V-057, V-058, V-059, V-155.
+  - V-051 src/carry/systemparts.cpp:183: A sub-volume line of automatic
+  type is still carried
+  - V-052 src/carry/carrieditems.cpp:554-567: Two saved drives that
+  clash with each other are both added
+  - V-053 src/carry/carrieditems.cpp:519-521: A later "fail" option can
+  cancel the safety that lets the computer start without a drive
+  - V-054 src/carry/systemparts.cpp:64-69: Shares written with other
+  accepted spellings are skipped or restored look-only
+  - V-055 src/carry/systemparts.cpp:79,81;
+  src/worker/worker.cpp:556,562,569,597: The words Firewall and Printers
+  show in English in other languages
+  - V-056 src/carry/carrieditems.cpp:547;
+  src/items/extradrivesitem.cpp:57-62: A drive the owner switched off in
+  the start-up list can be added again
+  - V-057 src/carry/carry.cpp:371-414: A file that is a second name for
+  another shows "size unknown" and blocks Save if switched on
+  - V-058 src/carry/carrieditems.cpp:390-392,449-451;
+  src/worker/worker.cpp:347-375: A saved file that goes bad mid-run is
+  reported as restored
+  - V-059 src/carry/carry.cpp:759-762,676-681: A file name with a line
+  break makes the whole save fail with a wrong message
+  - V-155 src/carry/systemparts.cpp:239-240;
+  src/items/networksharesitem.cpp:226-264: Gathering runs a full
+  file-sharing check just to read one value
+  **Layman:** A handful of minor faults in saving and restoring your set-up.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0214] **Small test gaps in the save and restore tests.**
+  Review type: Test. Severity: LOW. From: V-156, V-157, V-158, V-159,
+  V-160, V-161.
+  - V-156 src/carry/carry.cpp:153: Control characters in a settings path
+  are not tested on their own
+  - V-157 src/carry/carry.cpp:459-469: Unsafe or empty computer names in
+  the file name untested
+  - V-158 src/carry/carry.cpp:525,645-648: Missing/zero format and
+  repeated or too many shares untested
+  - V-159 src/carry/carrieditems.cpp:207,591: Restored Flatpak apps
+  waiting for Flathub is not asserted
+  - V-160 src/carry/carrieditems.cpp:465-470: Permissions step for
+  classes.conf untested
+  - V-161 src/carry/carrieditems.cpp:65-67: "and N more" shortening
+  untested
+  **Layman:** Adds missing automatic checks for saving and restoring.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0215] **Small fixes in the core and background helper code.**
+  Review type: Codebase. Severity: LOW. From: V-060, V-084, V-085,
+  V-168, V-261.
+  - V-060 src/core/filereader.cpp:35; src/carry/carry.cpp:690-694: A
+  leftover connection file in the home folder makes the whole save fail
+  - V-084 src/worker/worker.cpp:219-225: After installing, the "a
+  software source was skipped" note does not say which one
+  - V-085 src/worker/worker.cpp:615-621: The "changed while saving" note
+  can name the wrong setting
+  - V-168 src/main.cpp:113-156; src/gui/wizard.cpp:682-697: Changing
+  language leaves the old round of checks running beside a new one
+  - V-261 src/worker/worker.cpp:289, :367-370;
+  src/carry/carrieditems.cpp:295-312: After restoring settings the whole
+  saved file is compared again only to look for an error message
+  **Layman:** A few minor faults behind the scenes.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: core, worker.
+
+- 📋 [GRND-0216] **Small test gaps in the core and background helper tests.**
+  Review type: Test. Severity: LOW. From: V-169, V-170, V-262, V-263.
+  - V-169 src/core/selection.cpp:61,87-89: Two-step dependency chain
+  untested in the selection tests
+  - V-170 src/core/translations.cpp:52-60: Choosing the language from
+  the system setting untested
+  - V-262 src/worker/worker.cpp:811-813: No test for a projects folder
+  that cannot be made
+  - V-263 src/worker/worker.cpp:770-773,791-794: No test of the GitHub
+  steps on an unsupported system
+  **Layman:** Adds a few missing automatic checks behind the scenes.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: core, worker.
+
+- 📋 [GRND-0217] **A small fix in the GitHub code.**
+  Review type: Codebase. Severity: LOW. From: V-061.
+  - V-061 src/github/github.cpp:72; src/gui/githubpages.cpp:65: A
+  nonsense project size from GitHub is not checked before use
+  **Layman:** One minor fault in how GitHub projects are handled.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: github.
+
+- 📋 [GRND-0218] **A small test gap in the GitHub tests.**
+  Review type: Test. Severity: LOW. From: V-197.
+  - V-197 src/github/github.cpp:131: Removable-drive folders allowed
+  under /run/media untested
+  **Layman:** Adds one missing automatic check for the GitHub part.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: github.
+
+- 📋 [GRND-0219] **Small fixes in the wizard code.**
+  Review type: Codebase. Severity: LOW. From: V-062, V-063, V-064,
+  V-065, V-066, V-067, V-068, V-069, V-070, V-071, V-072, V-073, V-074,
+  V-075, V-202.
+  - V-062 src/gui/passwordchannel.cpp:33-46, :116-118: A slow sender on
+  the password socket can freeze the window well past 2 seconds
+  - V-063 src/gui/wizard.cpp:1007-1017: Dropping a saved setup can
+  switch an item back on without the update it needs
+  - V-064 src/gui/preparepages.cpp:243-247, 290, 346: On older (BIOS)
+  computers a custom layout makes the tiny boot partition 102 MiB
+  instead of 8
+  - V-065 src/gui/wizard.cpp:755-757: Chinese, Japanese and Korean get
+  one column even on a wide screen
+  - V-066 src/gui/wizard.cpp:129: Starting with --lang de_DE shows
+  German but the language box says English
+  - V-067 src/gui/wizard.cpp:119-129: An unknown --lang shows English
+  with a "draft translation" warning
+  - V-068 src/gui/runpage.cpp:133-134, 218: A job with one step shows 0%
+  the whole time
+  - V-069 src/gui/preparepages.cpp:501: A file path in one error message
+  may read scrambled in right-to-left languages
+  - V-070 src/gui/preparepages.cpp:194, 202: Drive names in the
+  BitLocker reminder may read scrambled in right-to-left languages
+  - V-071 src/gui/folderlistfield.cpp:60; src/gui/wizard.cpp:1076-1077:
+  Shared folders beyond the 20 limit are dropped without saying
+  - V-072 src/gui/githubpages.cpp:42-55, 128;
+  src/gui/wizard.cpp:654-657; src/gui/carrypages.cpp:116-122: Closing
+  the window can quit while GitHub or the save-page gathering is still
+  running in the background
+  - V-073 src/gui/folderlistfield.cpp:79-83: An old "folder refused"
+  message stays after Remove
+  - V-074 src/gui/githubpages.cpp:302-303, 123, 148: Error text says "Go
+  back" on a screen that can have no Back button
+  - V-075 src/gui/githubpages.cpp:393, 397-413, 425-429: A "could not be
+  written" message stays after choosing another folder
+  - V-202 src/gui/wizard.cpp:713: Opening the GitHub job re-runs every
+  check in the background
+  **Layman:** A handful of minor faults in the screens you use.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0220] **Small test gaps in the wizard tests.**
+  Review type: Test. Severity: LOW. From: V-203, V-204, V-205, V-206,
+  V-207, V-208, V-209, V-210, V-211, V-212, V-213.
+  - V-203 src/gui/passwordchannel.cpp:114-117: No test for a password
+  client that sends nothing
+  - V-204 src/gui/wizard.cpp:331-335: "Still needs a value" message
+  untested
+  - V-205 src/gui/githubpages.cpp:301-305: Not-signed-in and no-projects
+  notes untested
+  - V-206 src/gui/githubpages.cpp:315: Keeping switches when the same
+  list is read again is untested
+  - V-207 src/gui/folderlistfield.cpp:60,103: Folder limit in the window
+  untested
+  - V-208 src/gui/carrypages.cpp:231-232: Printers switched on reaching
+  the saved choices is untested
+  - V-209 src/gui/wizard.cpp:210-212: First-page job choice following
+  the run page is untested
+  - V-210 src/gui/wizard.cpp:1008-1017: Clearing a saved setup while
+  another choice includes the item is untested
+  - V-211 src/gui/githubpages.cpp:391-392: Default projects folder
+  untested
+  - V-212 src/gui/githubpages.cpp:408: "Enough room" case not asserted
+  - V-213 src/gui/themes.cpp:190-195: Startup with a saved theme that no
+  longer exists untested
+  **Layman:** Adds missing automatic checks for the screens you use.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0221] **Small fixes in the setup item code.**
+  Review type: Codebase. Severity: LOW. From: V-076, V-077, V-078,
+  V-079, V-080, V-081, V-082, V-230.
+  - V-076 src/items/extradrivesitem.cpp:215-216: If a drive cannot be
+  looked into, it is treated as empty and its owner is changed
+  - V-077 src/items/extradrivesitem.cpp:192-194;
+  src/worker/worker.cpp:345-364: If the drives cannot be listed at apply
+  time, the run still reports success
+  - V-078 src/items/extradrivesitem.cpp:58-73: A drive already set up by
+  hand in some spellings gets a second start-up entry
+  - V-079 src/items/extradrivesitem.cpp:86 (and :51): A drive can be
+  given a folder another drive already uses
+  - V-080 src/items/networksharesitem.cpp:56-57, :255;
+  src/gui/folderlistfield.cpp:53: A folder you already share can be
+  added again when written slightly differently
+  - V-081 src/items/networksharesitem.cpp:238, :302-312;
+  src/worker/worker.cpp:293-295: A shared folder that appears later is
+  not fully prepared until Samba restarts, and applying again is skipped
+  - V-082 src/items/memoryitem.cpp:69-85; src/core/selection.cpp:21: RAM
+  protection asks for a system update first even when it has nothing to
+  install
+  - V-230 src/items/extradrivesitem.cpp:214-217: Setting up extra drives
+  runs a small shell script, which the design says never to do
+  **Layman:** A handful of minor faults in the individual set-up choices.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0222] **Small test gaps in the setup item tests.**
+  Review type: Test. Severity: LOW. From: V-231, V-232, V-233, V-234,
+  V-235.
+  - V-231 src/items/wakeitem.cpp:26-28,40-44: A changed timer file or
+  same-named override is untested
+  - V-232 src/items/hibernateitem.cpp:131-133: Unreadable memory size
+  untested
+  - V-233 src/items/extradrivesitem.cpp:149: Drive mounted under /media
+  untested
+  - V-234 src/items/appitems.cpp:25-28: "Flatpak not installed / did not
+  answer" not asserted
+  - V-235 src/items/appitems.cpp:54-55: Package check when rpm is
+  missing untested
+  **Layman:** Adds missing automatic checks for the set-up choices.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0223] **Small repairs to the shared tests.**
+  Review type: Test. Severity: LOW. From: V-244, V-245, V-246, V-247,
+  V-248, V-249, V-250, V-251, V-252, V-253, V-254, V-255, V-256, V-257,
+  V-258, V-259.
+  - V-244 tests/tst_wizard.cpp:733-771: The window-size tests are too
+  small to catch pages that overflow
+  - V-245 tests/tst_wizard.cpp:820-825; src/gui/wizard.cpp:671-675: The
+  window-height test does not check the test screen is tall enough to
+  show the fault
+  - V-246 tests/tst_wizard.cpp:1503-1508: One test waits a fixed two
+  seconds
+  - V-247 tests/tst_worker.cpp:679: A helper is counted as a test that
+  checks nothing
+  - V-248 tests/tst_worker.cpp:520: Forged-marker test would pass if the
+  line were dropped
+  - V-249 tests/tst_wizard.cpp:1344,1409,1423,1585,1603: Some tests
+  crash instead of failing when a drive is not found
+  - V-250 tests/tst_wizard.cpp:898,1144,1261,1475: Fixed waits and an
+  unbounded loop in wizard tests
+  - V-251 tests/tst_wizard.cpp:1968-1975: Missing-user test can pass
+  without checking anything, and leaves USER empty
+  - V-252 tests/tst_wizard.cpp:1663; tests/tst_github.cpp:272: Two tests
+  fail if run as root instead of skipping
+  - V-253 tests/tst_themes.cpp:98,122: Theme tests could overwrite the
+  real settings if the temp folder fails
+  - V-254 tests/tst_github.cpp:431,453-454: Token test checks only
+  command arguments; one assert cannot fail
+  - V-255 tests/tst_translations.cpp:166,273: Empty-translation case
+  never happens; exit status not checked
+  - V-256 tests/tst_hibernateitem.cpp:126-130: Hibernate "in order" test
+  does not check order
+  - V-257 tests/tst_networksharesitem.cpp:157: A folder test depends on
+  the real home folder
+  - V-258 tests/tst_worker.cpp:533,542; tests/tst_askpass.cpp:33-56;
+  tests/tst_wizard.cpp:1897,1978: Some near-identical tests could be
+  merged
+  - V-259 tests/tst_worker.cpp:656,709,1019,1194;
+  tst_appitems.cpp:37,94; tst_networksharesitem.cpp:295;
+  tst_carry.cpp:350,388; t…: Some tests check several unrelated things
+  and could be split
+  **Layman:** Makes the automatic checks more trustworthy.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: tests.
+
+- 📋 [GRND-0224] **Tidy-ups in the save and restore code.**
+  Review type: Debt. Severity: MEDIUM. From: V-098, V-099, V-100, V-162,
+  V-163, V-164, V-165, V-166, V-167.
+  - V-098 src/carry/carry.cpp:52-56; settingsgroups.cpp:89-94: The
+  folders offered for saving are listed in two places with nothing
+  linking them
+  - V-099 src/carry/systemparts.cpp:88, 143-147;
+  carrieditems.cpp:400-401: The firewall folder names are typed in three
+  places
+  - V-100 src/carry/systemparts.cpp:192-195; carrieditems.cpp:545-551;
+  items/extradrivesitem.cpp:46-52: The drive list file is read by three
+  separate pieces of code
+  - V-162 src/carry/carry.cpp:212; carry.h:124: No note says why Flathub
+  is left out of the saved app sources
+  - V-163 src/carry/carrieditems.cpp:19; items/packman.cpp:8;
+  carry/carry.cpp:308: The software sources folder path is typed three
+  times
+  - V-164 src/carry/systemparts.cpp:19; carrieditems.cpp:18;
+  carry.cpp:20: The same ten-minute time limit is declared three times
+  - V-165 src/carry/carrieditems.cpp:455-457: A service name is also
+  used as the name of the program to install
+  - V-166 src/carry/carrieditems.cpp:361: A number that decides where
+  restored files land is unexplained
+  - V-167 src/carry/carrieditems.cpp:465-470: No note says why two
+  printer files get a new owner and permissions
+  **Layman:** Housekeeping so the save and restore code is easier to look after.
+  Kind: refactor.
+  Source: review-2026-12-22.
+  Lanes: carry.
+
+- 📋 [GRND-0225] **Tidy-ups in the core and background helper code.**
+  Review type: Debt. Severity: MEDIUM. From: V-102, V-148, V-149, V-150,
+  V-171, V-172, V-173, V-174, V-175, V-176, V-260, V-264, V-265, V-266.
+  - V-102 src/main.cpp:151-154: Nothing explains why the window rebuild
+  is delayed
+  - V-148 src/worker/worker.cpp:546-550; also 355-359, 403-408, 777-780:
+  The refused-password report is written four times, one in a different
+  order
+  - V-149 src/worker/worker.cpp:252, 395, 489, 769, 790: The
+  unsupported-system check is copied five times
+  - V-150 src/worker/worker.cpp:486-644: One very long function does
+  every step of saving the setup
+  - V-171 src/drives/drives.cpp:304; drives.h:112: A function accepts a
+  setting it ignores
+  - V-172 src/main.cpp:170-178 vs src/main.cpp:79-121: The separate
+  password box sets up its language differently from the main window
+  - V-173 src/main.cpp:242 (parser src/main.cpp:181-182): The help text
+  does not mention opening the window
+  - V-174 src/main.cpp:93, 200, 207: The test override for the system
+  folder is read in three places
+  - V-175 src/main.cpp:1-2; src/gui/wizard.h:45: Comments say parts are
+  still to be built when all are built
+  - V-176 src/core/filereader.h:29: Unused function: file reader base
+  folder
+  - V-260 src/worker/worker.h:33-35 vs worker.cpp:536-570, :596-608:
+  Code comment wrongly says saving never needs the administrator
+  password
+  - V-264 src/worker/worker.cpp:385-389, 691-694, 866-870: The
+  end-of-run message is built three times
+  - V-265 src/worker/worker.h:87: A comment names a function that does
+  not exist
+  - V-266 src/worker/worker.cpp:697, 752: Two file-only jobs skip the
+  system check without saying why
+  **Layman:** Housekeeping behind the scenes so the code is easier to look after.
+  Kind: refactor.
+  Source: review-2026-12-22.
+  Lanes: core, worker.
+
+- 📋 [GRND-0226] **Small document corrections.**
+  Review type: Document. Severity: MEDIUM. From: V-103, V-104, V-105,
+  V-106, V-018, V-177, V-178, V-179, V-180, V-181, V-182, V-183, V-184,
+  V-185, V-186, V-187, V-188, V-189, V-190, V-191, V-192, V-193, V-194,
+  V-195, V-196.
+  - V-103 docs/design.md:379-380; src/gui/themes.h:2-3: Docs and a code
+  comment say the colour theme is forgotten on closing, but it is
+  remembered
+  - V-104 README.md:9-10,43; packaging/obs/obs-setup.sh (Leap_16.0
+  repository only): No package download for openSUSE Leap 16.1, though
+  the README promises "16 or later"
+  - V-105 README.md:58-64: README: tell AppImage users what to type for
+  the commands
+  - V-106 README.md:6-23: README does not mention preparing a drive, one
+  of the four main jobs
+  - V-018 SECURITY.md:11-27: Security policy leaves out the password
+  channel and the settings written into system folders
+  - V-177 docs/specs/GRND-0065,0066,0073,0076,0078,0079:4 (header): Mark
+  the finished feature specs as shipped, with their version
+  - V-178 docs/design.md:75-86: Add hibernate-instead-of-sleep to the
+  design list of System setup switches
+  - V-179 docs/design.md:16, 388-395: Design leaves out the seventh
+  success sign (copying GitHub projects)
+  - V-180 docs/discovery.md:42: Say a drive can only be prepared from a
+  supported openSUSE, not any Linux
+  - V-181 docs/specs/GRND-0066-network-shares.md:4-9: Give the
+  network-shares spec its labelled plain-English summary line
+  - V-182 docs/decisions/README.md (last paragraph): Remove leftover
+  template text saying there is no first decision record
+  - V-183 README.md:66-67: README: say whose password it asks for
+  - V-184 README.md:45-55: README: say the AppImage commands are typed
+  in a terminal, in the download folder
+  - V-185 README.md:48: README: say which computer processors are
+  supported
+  - V-186 docs/design.md:7; docs/discovery.md:7,17; CHANGELOG.md:9;
+  SECURITY.md:8; docs/decisions/README.md (names workflow.md): Public
+  documents point to private files readers cannot open
+  - V-187 README.md:11-17: README: warn to keep the saved setup file off
+  the drive being reinstalled
+  - V-188 README.md:9-10: README: say whether and how changes can be
+  undone
+  - V-189 README.md:6-7: README: say the media codecs item adds the
+  Packman software source
+  - V-190 README.md:24-27,66-67: README: say where to report problems
+  and where the log file is
+  - V-191 README.md:61: README: list the language codes that --lang
+  accepts
+  - V-192 README.md:31: README: help the reader choose between the
+  package and the AppImage
+  - V-193 README.md:33-44: README: say the package adds Groundwork to
+  the application menu
+  - V-194 CHANGELOG.md:142-209 ([0.5.0]); ROADMAP.md:1913: Changelog
+  misses that other users lost access to Groundwork's private folder
+  - V-195 ROADMAP.md:2302 (store item GRND-0068): Roadmap still calls
+  the hibernate item unreleased
+  - V-196 docs/design.md:315-317; src/worker/worker.cpp:293-295: Design
+  omits that a finished item is re-applied when its value changes
+  **Layman:** Some of the written guides do not quite match what the app does.
+  Kind: doc-fix.
+  Source: review-2026-12-22.
+  Lanes: docs.
+
+- 📋 [GRND-0227] **Tidy-ups in the wizard code.**
+  Review type: Debt. Severity: MEDIUM. From: V-114, V-115, V-116, V-117,
+  V-118, V-119, V-120, V-121, V-122, V-123, V-201, V-214, V-215, V-216,
+  V-217, V-218, V-219, V-220, V-221, V-222, V-223, V-224, V-225, V-226,
+  V-227, V-228, V-229.
+  - V-114 src/gui/wizard.cpp:174, 219-221, 677: Which jobs need the
+  system checks is spelled out in three places
+  - V-115 src/gui/wizard.cpp:689, 950; src/gui/carrypages.cpp:116;
+  src/gui/githubpages.cpp:45: Four copies of the background-task code;
+  two do not wait for it at quit
+  - V-116 src/gui/wizard.cpp:1112-1118, caller src/gui/wizard.cpp:468:
+  An option reading "do not remove" actually deletes the whole file
+  - V-117 src/gui/wizard.cpp:1020, 1064: A displayed sentence is also
+  used as a hidden lookup key
+  - V-118 src/gui/wizard.h:117,147; src/gui/wizard.cpp:416, 1061: Code
+  notes cite spec sections without saying which document
+  - V-119 src/gui/githubpages.cpp:306-307: The "first 1000" message has
+  its own copy of the limit
+  - V-120 src/gui/savedsetuppage.cpp:57, 65: Two comments describe
+  window resizing that no longer exists
+  - V-121 src/gui/preparepages.cpp:495-501: The drive-layout page saves
+  its file differently from the other two pages
+  - V-122 src/gui/carrypages.cpp:40,49; githubpages.cpp:32;
+  preparepages.cpp:84,94; savedsetuppage.cpp:20,62: The same label and
+  scrolling-page helpers are copied across pages
+  - V-123 src/gui/savedsetuppage.cpp:52-179: One very long function
+  builds the whole saved-setup page
+  - V-201 src/gui/runpage.cpp:95-96 vs :102: Code comment puts the
+  password field in the wrong place
+  - V-214 src/gui/wizard.cpp:841, 856, 863, 1114;
+  src/gui/githubpages.cpp:77, 82: The helper command line is assembled
+  by hand six times
+  - V-215 src/gui/wizard.cpp:288; Wizard m_saved: One name means two
+  different things in the same file
+  - V-216 src/gui/wizard.cpp:1130-1152; src/gui/wizard.h:180: A function
+  name hides that it means "do not close yet"
+  - V-217 src/gui/wizard.cpp:659-670: A window-size comment mixes past
+  history with the current rule
+  - V-218 src/gui/wizard.cpp:870-875, 887-890: The page-order comment
+  leaves out the saved-setup page
+  - V-219 src/gui/wizard.cpp:524-525, 536: A comment says Latin script
+  is checked, but it is not
+  - V-220 src/gui/wizard.h:78-79: A comment gives only one of the cases
+  with no switch
+  - V-221 src/gui/wizard.cpp:785-788: No reason given for handling
+  carried items differently when switched on
+  - V-222 src/gui/githubpages.cpp:57; preparepages.cpp:31;
+  carrypages.cpp:37; carry.cpp:427; worker.cpp:195: File sizes are
+  formatted by several separate copies
+  - V-223 src/gui/askpassdialog.cpp:25-32: A name says "account" but may
+  hold a whole prompt
+  - V-224 src/gui/savedsetuppage.cpp:123, 130: One setting is defined
+  and then silently replaced for Flathub apps
+  - V-225 src/gui/savedsetuppage.cpp:162-167: The last branch is only
+  for software sources but does not say so
+  - V-226 src/gui/preparepages.cpp:332-335, 433-434: No note that a
+  custom layout always uses the whole drive
+  - V-227 src/gui/itemrow.h:1-3: A file comment names only one use of
+  the reason line
+  - V-228 src/gui/runpage.h:40: Unused function: list of run hints
+  - V-229 src/gui/wizard.h:122: Unused function: read back the drive
+  choice
+  **Layman:** Housekeeping so the screen code is easier to look after.
+  Kind: refactor.
+  Source: review-2026-12-22.
+  Lanes: gui.
+
+- 📋 [GRND-0228] **Tidy-ups in the setup item code.**
+  Review type: Debt. Severity: MEDIUM. From: V-129, V-130, V-131, V-132,
+  V-083, V-236, V-237, V-238, V-239, V-240, V-241, V-242, V-243.
+  - V-129 src/items/antsterminalitem.cpp:29-35; oneupitem.cpp:27-33;
+  appitems.cpp:49-51; core/systemidentity.cpp:66-77; src/items…: The
+  system version file is read four ways, three of them breaking the
+  stated rule
+  - V-130 src/items/memoryitem.h:6; memoryitem.cpp:109: A code note says
+  only apps can be closed when memory runs out, but another setting
+  covers the whole system
+  - V-131 src/items/antsterminalitem.cpp:82-93; oneupitem.cpp:60-71;
+  claudecodeitem.cpp:66-76; nvidiaitem.cpp:81-99: The steps for adding a
+  software source are written out four times
+  - V-132 src/items/gamingextrasitem.cpp:29-31 (also amdvideo:39,
+  antsterminal:68, appitems:53, nvidia:65, oneup:48, power:36, so…: The
+  "is this program installed" check is copied into nine items
+  - V-083 src/items/nvidiaitem.cpp:45; nvidiaitem.h:3-5;
+  docs/research/2026-10-02-hardware.md:17-20;
+  src/items/nvidiaitem.cpp:45: Some graphics card numbers get the older
+  driver although the notes say they get none
+  - V-236 src/items/logcapitem.cpp:77-83, 91-92: Say in the code why the
+  log limit counts as done on SystemMaxUse alone (GRND-0056 decided it)
+  - V-237 src/items/hibernateitem.cpp:59-65; memoryitem.cpp:40-47;
+  drives/drives.cpp:270-279: Total memory is worked out by three
+  separate pieces of code
+  - V-238 src/items/extradrivesitem.cpp:203-205;
+  networksharesitem.cpp:293; carry/carrieditems.cpp:525-527: The "add
+  lines to a system file" step is written out three times
+  - V-239 src/items/memoryitem.cpp:77-81: No note says why two settings
+  stand for the whole memory protection
+  - V-240 src/items/catalogue.cpp:155-159; catalogue.h:1-3: The order
+  items are declared differs from the order they run
+  - V-241 src/items/packman.cpp:74-80; packman.h:17: The general
+  software-source lookup lives in a file named for one source
+  - V-242 src/items/bootmenuitem.cpp:77: An assumed 5-second wait is not
+  explained
+  - V-243 src/items/bootmenuitem.cpp:11, 88-89, 102, 108: The 3-second
+  wait is typed into three messages as well as the setting
+  **Layman:** Housekeeping so the set-up choices are easier to look after.
+  Kind: refactor.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- 📋 [GRND-0229] **Small corrections to build and packaging comments.**
+  Review type: Debt. Severity: LOW. From: V-153, V-154.
+  - V-153 CMakeLists.txt:101 (Worker target at 122-124): A build-file
+  comment sits over the wrong part
+  - V-154 .github/workflows/ci.yml:36-37: An out-of-date note about how
+  long the build check takes
+  **Layman:** Notes inside the build files are brought up to date.
+  Kind: doc-fix.
+  Source: review-2026-12-22.
+  Lanes: build.
+
+- 📋 [GRND-0230] **Tidy-ups in the GitHub code.**
+  Review type: Debt. Severity: LOW. From: V-198, V-199, V-200.
+  - V-198 src/github/github.cpp:15; src/carry/systemparts.cpp:21;
+  src/items/networksharesitem.cpp:33: The same folder-matching helper
+  exists three times
+  - V-199 src/github/github.cpp:171, 206, 211; github.h:28;
+  src/worker/worker.cpp:831: The rule for a project folder name is
+  written five times
+  - V-200 src/github/github.cpp:100-106: A "list damaged" flag also
+  covers GitHub failing or timing out
+  **Layman:** Housekeeping so the GitHub part is easier to look after.
+  Kind: refactor.
+  Source: review-2026-12-22.
+  Lanes: github.
 
 ## Backlog — no version yet
 

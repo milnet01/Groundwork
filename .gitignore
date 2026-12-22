@@ -61,6 +61,9 @@ vgcore.*
 # ...but not the source directory of the same name.
 !src/core/
 
+# Review reports stay local (one folder per review).
+docs/reviews/review-20*/
+
 # Scratch
 scratch/
 tmp/
