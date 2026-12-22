@@ -633,8 +633,16 @@
         <translation>يحتوي الملف المحفوظ على %1، ولن يستعيده Groundwork، لذا تُرك هذا الجزء كما هو.</translation>
     </message>
     <message>
+        <source>This part of the saved file is larger than Groundwork allows, so it was left alone.</source>
+        <translation>هذا الجزء من الملف المحفوظ أكبر مما يسمح به Groundwork، لذا تُرك كما هو.</translation>
+    </message>
+    <message>
         <source>%1 is not carried: it asks for a password.</source>
         <translation>‏%1 لا يُنقل: فهو يطلب كلمة مرور.</translation>
+    </message>
+    <message>
+        <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
+        <translation>‏%1 لا يُنقل: يحتوي على إعداد “%2” لا يستطيع Groundwork نقله.</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -2854,6 +2862,10 @@
     <message>
         <source>The setup list could not be written to %1.</source>
         <translation>تعذّرت كتابة قائمة الإعداد في %1.</translation>
+    </message>
+    <message>
+        <source>The setup file could not be written to %1.</source>
+        <translation>تعذّرت كتابة ملف الإعداد في %1.</translation>
     </message>
     <message>
         <source>Writing the setup file</source>

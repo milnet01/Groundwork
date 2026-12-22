@@ -629,8 +629,16 @@
         <translation>Die gespeicherte Datei enthält %1, das Groundwork nicht wiederherstellt, daher wurde dieser Teil unverändert gelassen.</translation>
     </message>
     <message>
+        <source>This part of the saved file is larger than Groundwork allows, so it was left alone.</source>
+        <translation>Dieser Teil der gespeicherten Datei ist größer, als Groundwork erlaubt, daher wurde er unverändert gelassen.</translation>
+    </message>
+    <message>
         <source>%1 is not carried: it asks for a password.</source>
         <translation>%1 wird nicht übernommen: Es verlangt ein Passwort.</translation>
+    </message>
+    <message>
+        <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
+        <translation>%1 wird nicht übernommen: Es hat eine Einstellung „%2“, die Groundwork nicht übernehmen kann.</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -2838,6 +2846,10 @@
     <message>
         <source>The setup list could not be written to %1.</source>
         <translation>Die Einrichtungsliste konnte nicht in %1 geschrieben werden.</translation>
+    </message>
+    <message>
+        <source>The setup file could not be written to %1.</source>
+        <translation>Die Einrichtungsdatei konnte nicht in %1 geschrieben werden.</translation>
     </message>
     <message>
         <source>Writing the setup file</source>

@@ -628,8 +628,16 @@
         <translation>儲存的檔案包含 %1，Groundwork 不會還原它，因此這部分維持不變。</translation>
     </message>
     <message>
+        <source>This part of the saved file is larger than Groundwork allows, so it was left alone.</source>
+        <translation>儲存的檔案中這一部分超過 Groundwork 允許的大小，因此維持不變。</translation>
+    </message>
+    <message>
         <source>%1 is not carried: it asks for a password.</source>
         <translation>%1 不會移轉：它需要密碼。</translation>
+    </message>
+    <message>
+        <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
+        <translation>%1 不會移轉：它有一項 Groundwork 無法移轉的設定「%2」。</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -2834,6 +2842,10 @@
     <message>
         <source>The setup list could not be written to %1.</source>
         <translation>無法將組態清單寫入 %1。</translation>
+    </message>
+    <message>
+        <source>The setup file could not be written to %1.</source>
+        <translation>無法將組態檔案寫入 %1。</translation>
     </message>
     <message>
         <source>Writing the setup file</source>

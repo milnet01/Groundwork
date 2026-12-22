@@ -629,8 +629,16 @@
         <translation>Die gestoorde lêer bevat %1, wat Groundwork nie sal terugsit nie, so hierdie deel is gelaat soos dit is.</translation>
     </message>
     <message>
+        <source>This part of the saved file is larger than Groundwork allows, so it was left alone.</source>
+        <translation>Hierdie deel van die gestoorde lêer is groter as wat Groundwork toelaat, so dit is gelaat soos dit is.</translation>
+    </message>
+    <message>
         <source>%1 is not carried: it asks for a password.</source>
         <translation>%1 word nie saamgeneem nie: dit vra &apos;n wagwoord.</translation>
+    </message>
+    <message>
+        <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
+        <translation>%1 word nie saamgeneem nie: dit het &apos;n instelling “%2” wat Groundwork nie kan saamneem nie.</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -2838,6 +2846,10 @@
     <message>
         <source>The setup list could not be written to %1.</source>
         <translation>Die opstellingslys kon nie na %1 geskryf word nie.</translation>
+    </message>
+    <message>
+        <source>The setup file could not be written to %1.</source>
+        <translation>Die opstellingslêer kon nie na %1 geskryf word nie.</translation>
     </message>
     <message>
         <source>Writing the setup file</source>

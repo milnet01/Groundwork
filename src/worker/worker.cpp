@@ -494,11 +494,21 @@ int Worker::saveSetup(const QString &choicesPath)
     const QString id = QStringLiteral("save-setup");
     beginOne(id, tr("Saving the setup"));
     QString partial;
-    // Where root writes a system part, before the user's own file takes it.
-    const QString systemArchive = m_stateDir + QStringLiteral("/system.tar");
+    // Where root writes a system part, before the user's own file takes it:
+    // under /run, where only root may make or rename anything, so no program
+    // running as the user can put a link there for root to write through
+    // (GRND-0128).
+    const QString systemDir = QStringLiteral("/run/groundwork-save-%1").arg(::getpid());
+    const QString systemArchive = systemDir + QStringLiteral("/system.tar");
+    bool madeSystemDir = false;
     auto end = [&](bool ok, QString detail) {
+        if (madeSystemDir) {
+            QString ignored;
+            (void)runStep(id, {{QStringLiteral("rm"), QStringLiteral("-rf"), QStringLiteral("--"), systemDir}, true,
+                               Step::Tool::Generic, tr("Saving the setup")},
+                          &ignored);
+        }
         m_privilege.stopKeepAlive();
-        (void)QFile::remove(systemArchive);
         // The file at the output is whole or absent (INV-5).
         if (!ok && !partial.isEmpty() && !QFile::remove(partial) && QFile::exists(partial))
             detail += QLatin1Char(' ') + tr("A part-written file is left at %1; it can be deleted.").arg(partial);
@@ -586,6 +596,11 @@ int Worker::saveSetup(const QString &choicesPath)
     // from reading the files here instead.
     partial = output + QStringLiteral(".partial");
     QString detail;
+    // The file holds keys and printer passwords, so it is the user's alone
+    // before tar writes a byte (GRND-0138).
+    if (QFile made(partial); !made.open(QIODevice::WriteOnly | QIODevice::Truncate)
+                             || !made.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner))
+        return end(false, tr("The setup file could not be written to %1.").arg(partial) + QLatin1Char(' ') + nothing);
     QStringList warnings;
     const Step create{QStringList{QStringLiteral("tar")} + createArguments(partial, m_stateDir, home), false,
                       Step::Tool::Generic, tr("Writing the setup file"), {1}, createInput(*manifest)};
@@ -593,6 +608,14 @@ int Worker::saveSetup(const QString &choicesPath)
         return end(false, detail);
     // Each system part goes to an archive of its own as root, becomes the
     // user's, and joins the file (GRND-0073 spec 4.5).
+    if (!toSave.isEmpty()) {
+        const Step makeDir{{QStringLiteral("install"), QStringLiteral("-d"), QStringLiteral("-m"), QStringLiteral("0755"),
+                            QStringLiteral("--"), systemDir},
+                           true, Step::Tool::Generic, tr("Saving the setup")};
+        madeSystemDir = true; // removed at the end even if making it failed part-way
+        if (!runStep(id, makeDir, &detail))
+            return end(false, detail + QLatin1Char(' ') + nothing);
+    }
     for (const auto &[part, input] : std::as_const(toSave)) {
         const QString label = tr("Saving %1").arg(isolated(part.name));
         const QList<Step> steps{
@@ -601,7 +624,7 @@ int Worker::saveSetup(const QString &choicesPath)
              Step::Tool::Generic, label},
             {{QStringLiteral("tar"), QStringLiteral("--concatenate"), QStringLiteral("--file"), partial, systemArchive}, false,
              Step::Tool::Generic, label},
-            {{QStringLiteral("rm"), QStringLiteral("-f"), QStringLiteral("--"), systemArchive}, false, Step::Tool::Generic, label}};
+            {{QStringLiteral("rm"), QStringLiteral("-f"), QStringLiteral("--"), systemArchive}, true, Step::Tool::Generic, label}};
         for (const Step &step : steps) {
             if (!runStep(id, step, &detail)) // cppcheck-suppress useStlAlgorithm
                 return end(false, detail + QLatin1Char(' ') + nothing);

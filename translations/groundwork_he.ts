@@ -629,8 +629,16 @@
         <translation>הקובץ השמור מכיל את %1, ש־Groundwork לא ישחזר, ולכן החלק הזה נשאר כפי שהוא.</translation>
     </message>
     <message>
+        <source>This part of the saved file is larger than Groundwork allows, so it was left alone.</source>
+        <translation>החלק הזה בקובץ השמור גדול ממה ש־Groundwork מאפשר, ולכן הוא נשאר כפי שהוא.</translation>
+    </message>
+    <message>
         <source>%1 is not carried: it asks for a password.</source>
         <translation>‏%1 לא מועבר: הוא מבקש סיסמה.</translation>
+    </message>
+    <message>
+        <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
+        <translation>‏%1 לא מועבר: יש בו הגדרה “%2” ש־Groundwork לא יכול להעביר.</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -2838,6 +2846,10 @@
     <message>
         <source>The setup list could not be written to %1.</source>
         <translation>לא ניתן היה לכתוב את רשימת התצורה ל־%1.</translation>
+    </message>
+    <message>
+        <source>The setup file could not be written to %1.</source>
+        <translation>לא ניתן היה לכתוב את קובץ התצורה ל־%1.</translation>
     </message>
     <message>
         <source>Writing the setup file</source>

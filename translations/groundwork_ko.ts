@@ -628,8 +628,16 @@
         <translation>저장한 파일에 Groundwork가 되돌리지 않는 %1이(가) 있어, 이 부분은 그대로 두었습니다.</translation>
     </message>
     <message>
+        <source>This part of the saved file is larger than Groundwork allows, so it was left alone.</source>
+        <translation>저장한 파일의 이 부분은 Groundwork가 허용하는 크기보다 커서, 그대로 두었습니다.</translation>
+    </message>
+    <message>
         <source>%1 is not carried: it asks for a password.</source>
         <translation>%1은(는) 옮기지 않습니다: 비밀번호를 요구합니다.</translation>
+    </message>
+    <message>
+        <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
+        <translation>%1은(는) 옮기지 않습니다: Groundwork가 옮길 수 없는 “%2” 설정이 있습니다.</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -2834,6 +2842,10 @@
     <message>
         <source>The setup list could not be written to %1.</source>
         <translation>구성 목록을 %1에 기록할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The setup file could not be written to %1.</source>
+        <translation>구성 파일을 %1에 기록할 수 없습니다.</translation>
     </message>
     <message>
         <source>Writing the setup file</source>

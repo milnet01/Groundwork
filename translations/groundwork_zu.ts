@@ -629,8 +629,16 @@
         <translation>Ifayela elilondoloziwe linakho i-%1, i-Groundwork engeke iyibuyisele, ngakho le ngxenye ishiywe injalo.</translation>
     </message>
     <message>
+        <source>This part of the saved file is larger than Groundwork allows, so it was left alone.</source>
+        <translation>Le ngxenye yefayela elilondoloziwe inkulu kunalokho i-Groundwork ekuvumelayo, ngakho ishiywe injalo.</translation>
+    </message>
+    <message>
         <source>%1 is not carried: it asks for a password.</source>
         <translation>I-%1 ayithathwa: icela iphasiwedi.</translation>
+    </message>
+    <message>
+        <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
+        <translation>I-%1 ayithathwa: inesilungiselelo esithi “%2” i-Groundwork engakwazi ukusithatha.</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -2838,6 +2846,10 @@
     <message>
         <source>The setup list could not be written to %1.</source>
         <translation>Uhlu lokusetha alukwazanga ukubhalwa ku-%1.</translation>
+    </message>
+    <message>
+        <source>The setup file could not be written to %1.</source>
+        <translation>Ifayela lokusetha alikwazanga ukubhalwa ku-%1.</translation>
     </message>
     <message>
         <source>Writing the setup file</source>

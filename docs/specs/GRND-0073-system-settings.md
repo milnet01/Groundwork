@@ -115,12 +115,15 @@ find <source> -type f -printf '%P\n'     (root; <source> is /etc/firewalld or /e
 A part with no such file is named in a `HINT` and gets no row. For each other part, after the archive is written, with the kept names on standard input:
 
 ```
-tar --create --format=posix --ignore-failed-read --file <state>/system.tar -C <source> \
+install -d -m 0755 -- /run/groundwork-save-<pid>      (root)
+tar --create --format=posix --ignore-failed-read --file /run/groundwork-save-<pid>/system.tar -C <source> \
     --transform=s,^,.groundwork-system/<kind>/, --verbatim-files-from --null --files-from=-   (root)
-chown <uid>:<gid> <state>/system.tar      (root)
-tar --concatenate --file <output>.partial <state>/system.tar
-rm -f -- <state>/system.tar
+chown <uid>:<gid> /run/groundwork-save-<pid>/system.tar      (root)
+tar --concatenate --file <output>.partial /run/groundwork-save-<pid>/system.tar
+rm -f -- /run/groundwork-save-<pid>/system.tar      (root)
 ```
+
+Root writes under `/run`, where only root may make or rename anything, never in the user's own folders, where another program running as the user could put a link for root to write through (GRND-0128). The folder is removed at the end, ok or not. The `.partial` file is made mode 0600 before `tar` writes it, since the file holds keys and printer passwords (GRND-0138).
 
 Measured 2026-10-30 in a Tumbleweed VM, SELinux enabled: `/etc/firewalld/zones` held `home.xml` and `home.xml.old`, and the saved file held only the first (`tar --list --verbose`).
 

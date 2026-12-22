@@ -628,8 +628,16 @@
         <translation>保存したファイルには %1 が含まれていますが、Groundwork はこれを元に戻さないため、この部分はそのままにしました。</translation>
     </message>
     <message>
+        <source>This part of the saved file is larger than Groundwork allows, so it was left alone.</source>
+        <translation>保存したファイルのこの部分は、Groundwork が許容する大きさを超えているため、そのままにしました。</translation>
+    </message>
+    <message>
         <source>%1 is not carried: it asks for a password.</source>
         <translation>%1 は引き継ぎません：パスワードを求めます。</translation>
+    </message>
+    <message>
+        <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
+        <translation>%1 は引き継ぎません：Groundwork が引き継げない設定「%2」があります。</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -2834,6 +2842,10 @@
     <message>
         <source>The setup list could not be written to %1.</source>
         <translation>セットアップ一覧を %1 に書き込めませんでした。</translation>
+    </message>
+    <message>
+        <source>The setup file could not be written to %1.</source>
+        <translation>セットアップファイルを %1 に書き込めませんでした。</translation>
     </message>
     <message>
         <source>Writing the setup file</source>

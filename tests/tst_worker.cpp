@@ -149,7 +149,7 @@ n=$#
 while [ "$n" -gt 0 ]; do
   a="$1"; shift
   case "$a" in
-    /etc/*) a="$GROUNDWORK_ROOT$a";;
+    /etc/*|/run/*) a="$GROUNDWORK_ROOT$a";;
   esac
   set -- "$@" "$a"
   n=$((n-1))
@@ -368,7 +368,7 @@ class TstWorker : public QObject
     // the copies their programs keep; and the commands that read and write them.
     void setUpSystemFolders()
     {
-        for (const char *tool : {"tar", "find", "mkdir", "chmod"})
+        for (const char *tool : {"tar", "find", "mkdir", "chmod", "install", "rm"})
             writeFile(m_bin + QLatin1Char('/') + QLatin1String(tool), kUnderRoot, true);
         writeFile(m_bin + QStringLiteral("/systemctl"), kSystemctlRunning, true);
         for (const char *tool : {"firewall-cmd", "chown"}) // chown root:lp needs root
@@ -910,6 +910,10 @@ cat > "$FAKE_WRITTEN$out"
         QCOMPARE(members.value(0), QStringLiteral("groundwork-setup.json"));
         QVERIFY(members.contains(QStringLiteral(".config/dolphinrc")));
         QVERIFY(members.contains(QStringLiteral(".ssh/id_ed25519")));
+        // GRND-0138: the file holds keys, so no other account may read it.
+        const QFileDevice::Permissions others = QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup
+                                                | QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther;
+        QCOMPARE(QFile::permissions(output) & others, QFileDevice::Permissions());
     }
 
     // INV-3: a settings path outside the home folder is refused before any
@@ -1258,6 +1262,13 @@ cat > "$FAKE_WRITTEN$out"
             QVERIFY2(!member.contains(QLatin1String("cupsd.conf")), qPrintable(member));
         }
         QVERIFY(!QFile::exists(m_state + QStringLiteral("/groundwork/system.tar")));
+        // GRND-0128: root writes nothing in the user's own folders, where
+        // another program running as the user could put a link.
+        for (const QString &call : std::as_const(r.calls)) {
+            if (call.startsWith(QLatin1String("sudo")))
+                QVERIFY2(!call.contains(m_state) && !call.contains(m_dir->path() + QStringLiteral("/saved")), qPrintable(call));
+        }
+        QVERIFY(QDir(m_root + QStringLiteral("/run")).entryList(QDir::NoDotAndDotDot | QDir::AllEntries).isEmpty());
     }
 
     void aRefusedPasswordSavesNothing()

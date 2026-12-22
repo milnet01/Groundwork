@@ -629,8 +629,16 @@
         <translation>सेव की गई फ़ाइल में %1 है, जिसे Groundwork वापस नहीं लाएगा, इसलिए यह हिस्सा जैसा था वैसा ही छोड़ दिया गया।</translation>
     </message>
     <message>
+        <source>This part of the saved file is larger than Groundwork allows, so it was left alone.</source>
+        <translation>सेव की गई फ़ाइल का यह हिस्सा Groundwork की अनुमत सीमा से बड़ा है, इसलिए इसे जैसा था वैसा ही छोड़ दिया गया।</translation>
+    </message>
+    <message>
         <source>%1 is not carried: it asks for a password.</source>
         <translation>%1 साथ नहीं ले जाया जाता: यह पासवर्ड माँगता है।</translation>
+    </message>
+    <message>
+        <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
+        <translation>%1 साथ नहीं ले जाया जाता: इसमें “%2” सेटिंग है, जिसे Groundwork साथ नहीं ले जा सकता।</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -2838,6 +2846,10 @@
     <message>
         <source>The setup list could not be written to %1.</source>
         <translation>सेटअप सूची %1 में लिखी नहीं जा सकी।</translation>
+    </message>
+    <message>
+        <source>The setup file could not be written to %1.</source>
+        <translation>सेटअप फ़ाइल %1 में लिखी नहीं जा सकी।</translation>
     </message>
     <message>
         <source>Writing the setup file</source>
