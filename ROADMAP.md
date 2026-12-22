@@ -1788,7 +1788,7 @@ built as 0.4.0 instead.
 
 ## 0.6.2 — Fixes from the 2026-12-22 review
 
-- 📋 [GRND-0124] **A tampered saved setup can make the computer run a program as administrator when connecting a drive.**
+- ✅ [GRND-0124] **A tampered saved setup can make the computer run a program as administrator when connecting a drive.**
   Review type: Codebase. Severity: HIGH. From: V-001 (RC-01).
   src/carry/systemparts.cpp:167,178
   Read: any fstype of letters and dots passes; only fuse.sshfs of the
@@ -1800,7 +1800,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0125] **No test proves a saved file cannot bring control characters into a software source name or address.**
+- ✅ [GRND-0125] **No test proves a saved file cannot bring control characters into a software source name or address.**
   Review type: Test. Severity: HIGH. From: V-002 (T-05).
   src/carry/carry.cpp:581 (baseurl via :121-125);
   tests/tst_carry.cpp:282,297-311
@@ -1835,7 +1835,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0128] **Saving printer/firewall settings can let another program running as you take over any system file.**
+- ✅ [GRND-0128] **Saving printer/firewall settings can let another program running as you take over any system file.**
   Review type: Codebase. Severity: HIGH. From: V-005 (RC-02).
   src/worker/worker.cpp:498, :599-601
   Root tar writes, then root chowns, `system.tar` inside the user-owned
@@ -1845,7 +1845,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: worker.
 
-- 📋 [GRND-0129] **The saved file is checked and then read again by an administrator step, so it can be swapped in between.**
+- ✅ [GRND-0129] **The saved file is checked and then read again by an administrator step, so it can be swapped in between.**
   Review type: Codebase. Severity: MEDIUM. From: V-006 (RC-09).
   src/carry/carrieditems.cpp:344-365,449-462
   Read: systemMembers runs before the steps; root tar re-opens the same
@@ -1856,7 +1856,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0130] **Restored printer and firewall files keep whatever permissions the saved file gives them.**
+- ✅ [GRND-0130] **Restored printer and firewall files keep whatever permissions the saved file gives them.**
   Review type: Codebase. Severity: MEDIUM. From: V-007 (RC-10).
   src/carry/carrieditems.cpp:360-364,463-470
   Read: root tar has --no-same-owner but not --no-same-permissions; tar
@@ -1877,7 +1877,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0132] **A share that was look-only can be restored as one anyone may change.**
+- ✅ [GRND-0132] **A share that was look-only can be restored as one anyone may change.**
   Review type: Codebase. Severity: MEDIUM. From: V-009 (RC-39, RD-38,
   lead systemparts.cpp:67-69).
   src/carry/systemparts.cpp:66-69
@@ -1889,7 +1889,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0133] **A shared folder limited to certain people can come back open to everyone.**
+- ✅ [GRND-0133] **A shared folder limited to certain people can come back open to everyone.**
   Review type: Codebase. Severity: MEDIUM. From: V-010 (RC-08).
   src/carry/systemparts.cpp:56-72,218-227
   Read: only path, guest ok, read only, writable are parsed; valid
@@ -1947,7 +1947,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0138] **Saved setup file (holds passwords, keys, printer settings) is readable by other accounts.**
+- ✅ [GRND-0138] **Saved setup file (holds passwords, keys, printer settings) is readable by other accounts.**
   Review type: Codebase. Severity: MEDIUM. From: V-015 (RC-14).
   src/worker/worker.cpp:587-592, :638; src/carry/carry.cpp:695-701
   No permission is set anywhere (grep setPermissions/umask: only the
@@ -1959,7 +1959,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: worker.
 
-- 📋 [GRND-0139] **A tampered saved file can fill the disk with an oversized system file.**
+- ✅ [GRND-0139] **A tampered saved file can fill the disk with an oversized system file.**
   Review type: Codebase. Severity: LOW. From: V-016 (RC-41).
   src/carry/systemparts.cpp:120-159; src/carry/carrieditems.cpp:360
   Read: members are checked for name and type only; no size cap before
@@ -1969,7 +1969,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0140] **Names read from a saved file may end in a line break and still be accepted.**
+- ✅ [GRND-0140] **Names read from a saved file may end in a line break and still be accepted.**
   Review type: Codebase. Severity: LOW. From: V-017 (RC-42).
   src/carry/carry.cpp:105,111,117
   Read: patterns are ^...$ without DollarEndOnly, so $ matches before a
@@ -2114,7 +2114,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0153] **No test proves a saved file is refused when a member climbs out of an allowed folder with.**
+- ✅ [GRND-0153] **No test proves a saved file is refused when a member climbs out of an allowed folder with.**
   Review type: Test. Severity: HIGH. From: V-091 (T-03).
   tests/tst_carry.cpp:497-515; src/carry/carry.cpp:680
   "../x" and the absolute member are also refused by the "not listed"
