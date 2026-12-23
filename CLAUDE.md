@@ -3,7 +3,7 @@
 ## Where this project is
 
 **State:** 4 — Between items.
-**In flight:** review of 2026-12-22 filed GRND-0124–0230 (section 0.6.2), fixed in nine batches (batches 1 and 2 done 2026-12-23), no push until all are done. 0.6.1 released 2026-11-06 (GitHub and OBS), GRND-0066's Windows step and GRND-0111 in a VM still untried; the v0.5.0 tag exists but was never published (its GitHub check failed). Unreleased: GRND-0118, 0121, 0122; GRND-0119, 0120, 0123 open from the 2026-11-07 reinstall. GRND-0096 waits for an Ants Terminal 0.8.0 tag. Translations wait for checks (GRND-0033 a fluent Afrikaans reader; zh_CN, zh_TW, ja, ko, hi, zu, xh a machine check: Gemini, or DeepSeek in Chrome for Chinese, user 2026-10-16).
+**In flight:** review of 2026-12-22 filed GRND-0124–0230 (section 0.6.2), all nine fix batches committed 2026-12-23 (gate 53/53); GRND-0157, 0210, 0213, 0215, 0219–0221, 0223–0228, 0230 hold parts left for user decisions or a translation pass; the plan's End step (debt-sweep, tag, push) not yet run. 0.6.1 released 2026-11-06 (GitHub and OBS), GRND-0066's Windows step and GRND-0111 in a VM still untried; the v0.5.0 tag exists but was never published (its GitHub check failed). Unreleased: GRND-0118, 0121, 0122; GRND-0119, 0120, 0123 open from the 2026-11-07 reinstall. GRND-0096 waits for an Ants Terminal 0.8.0 tag. Translations wait for checks (GRND-0033 a fluent Afrikaans reader; zh_CN, zh_TW, ja, ko, hi, zu, xh a machine check: Gemini, or DeepSeek in Chrome for Chinese, user 2026-10-16).
 
 > Keep the two lines above true, and keep them to two lines. They are
 > the only position this project records. Everything else about where

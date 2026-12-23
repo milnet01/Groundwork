@@ -2745,7 +2745,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: worker.
 
-- 📋 [GRND-0211] **Small fixes in the build and packaging code.**
+- ✅ [GRND-0211] **Small fixes in the build and packaging code.**
   Review type: Codebase. Severity: LOW. From: V-049, V-050.
   - V-049 scripts/local-ci.sh:172-180; CMakeLists.txt:11, :151: The
   local check can pass without running any test
@@ -2767,7 +2767,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: build.
 
-- 📋 [GRND-0213] **Small fixes in the save and restore code.**
+- 🚧 [GRND-0213] **Small fixes in the save and restore code.**
   Review type: Codebase. Severity: LOW. From: V-051, V-052, V-053,
   V-054, V-055, V-056, V-057, V-058, V-059, V-155.
   - V-051 src/carry/systemparts.cpp:183: A sub-volume line of automatic
@@ -2794,12 +2794,15 @@ built as 0.4.0 instead.
   - V-155 src/carry/systemparts.cpp:239-240;
   src/items/networksharesitem.cpp:226-264: Gathering runs a full
   file-sharing check just to read one value
+  2026-12-23: fixed in part (batch 8). Left: V-055 (Firewall/Printers
+  names not translated, and stored in the saved file; needs wording and
+  a translation pass).
   **Layman:** A handful of minor faults in saving and restoring your set-up.
   Kind: review-fix.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0214] **Small test gaps in the save and restore tests.**
+- ✅ [GRND-0214] **Small test gaps in the save and restore tests.**
   Review type: Test. Severity: LOW. From: V-156, V-157, V-158, V-159,
   V-160, V-161.
   - V-156 src/carry/carry.cpp:153: Control characters in a settings path
@@ -2819,7 +2822,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0215] **Small fixes in the core and background helper code.**
+- 🚧 [GRND-0215] **Small fixes in the core and background helper code.**
   Review type: Codebase. Severity: LOW. From: V-060, V-084, V-085,
   V-168, V-261.
   - V-060 src/core/filereader.cpp:35; src/carry/carry.cpp:690-694: A
@@ -2833,12 +2836,15 @@ built as 0.4.0 instead.
   - V-261 src/worker/worker.cpp:289, :367-370;
   src/carry/carrieditems.cpp:295-312: After restoring settings the whole
   saved file is compared again only to look for an error message
+  2026-12-23: fixed in part (batch 8). Left: V-084 (naming the skipped
+  software source: new wording), V-168 (needs a way to cancel the checks
+  thread), V-261 (speed, not measured).
   **Layman:** A few minor faults behind the scenes.
   Kind: review-fix.
   Source: review-2026-12-22.
   Lanes: core, worker.
 
-- 📋 [GRND-0216] **Small test gaps in the core and background helper tests.**
+- ✅ [GRND-0216] **Small test gaps in the core and background helper tests.**
   Review type: Test. Severity: LOW. From: V-169, V-170, V-262, V-263.
   - V-169 src/core/selection.cpp:61,87-89: Two-step dependency chain
   untested in the selection tests
@@ -2853,7 +2859,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: core, worker.
 
-- 📋 [GRND-0217] **A small fix in the GitHub code.**
+- ✅ [GRND-0217] **A small fix in the GitHub code.**
   Review type: Codebase. Severity: LOW. From: V-061.
   - V-061 src/github/github.cpp:72; src/gui/githubpages.cpp:65: A
   nonsense project size from GitHub is not checked before use
@@ -2862,7 +2868,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: github.
 
-- 📋 [GRND-0218] **A small test gap in the GitHub tests.**
+- ✅ [GRND-0218] **A small test gap in the GitHub tests.**
   Review type: Test. Severity: LOW. From: V-197.
   - V-197 src/github/github.cpp:131: Removable-drive folders allowed
   under /run/media untested
@@ -2871,7 +2877,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: github.
 
-- 📋 [GRND-0219] **Small fixes in the wizard code.**
+- 🚧 [GRND-0219] **Small fixes in the wizard code.**
   Review type: Codebase. Severity: LOW. From: V-062, V-063, V-064,
   V-065, V-066, V-067, V-068, V-069, V-070, V-071, V-072, V-073, V-074,
   V-075, V-202.
@@ -2908,12 +2914,16 @@ built as 0.4.0 instead.
   written" message stays after choosing another folder
   - V-202 src/gui/wizard.cpp:713: Opening the GitHub job re-runs every
   check in the background
+  2026-12-23: fixed in part (batch 8). Left: V-063 (saved-setup flow),
+  V-065 (CJK column width, needs a look at the real window), V-071 and
+  V-074 (new wording), V-075 (no hook to stand in for the file dialog),
+  V-202 (design: removing the re-check leaves stale rows).
   **Layman:** A handful of minor faults in the screens you use.
   Kind: review-fix.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0220] **Small test gaps in the wizard tests.**
+- 🚧 [GRND-0220] **Small test gaps in the wizard tests.**
   Review type: Test. Severity: LOW. From: V-203, V-204, V-205, V-206,
   V-207, V-208, V-209, V-210, V-211, V-212, V-213.
   - V-203 src/gui/passwordchannel.cpp:114-117: No test for a password
@@ -2937,12 +2947,14 @@ built as 0.4.0 instead.
   - V-212 src/gui/githubpages.cpp:408: "Enough room" case not asserted
   - V-213 src/gui/themes.cpp:190-195: Startup with a saved theme that no
   longer exists untested
+  2026-12-23: fixed in part (batch 8). Left: V-210 (saved-setup flow
+  test).
   **Layman:** Adds missing automatic checks for the screens you use.
   Kind: review-fix.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0221] **Small fixes in the setup item code.**
+- 🚧 [GRND-0221] **Small fixes in the setup item code.**
   Review type: Codebase. Severity: LOW. From: V-076, V-077, V-078,
   V-079, V-080, V-081, V-082, V-230.
   - V-076 src/items/extradrivesitem.cpp:215-216: If a drive cannot be
@@ -2965,12 +2977,16 @@ built as 0.4.0 instead.
   install
   - V-230 src/items/extradrivesitem.cpp:214-217: Setting up extra drives
   runs a small shell script, which the design says never to do
+  2026-12-23: fixed in part (batch 8). Left: V-079 second half
+  (unreadable folder; needs a new file-reading function), V-081 (Samba
+  share folders that appear later: design), V-230 (new step type or an
+  accepted exception to the no-shell rule).
   **Layman:** A handful of minor faults in the individual set-up choices.
   Kind: review-fix.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0222] **Small test gaps in the setup item tests.**
+- ✅ [GRND-0222] **Small test gaps in the setup item tests.**
   Review type: Test. Severity: LOW. From: V-231, V-232, V-233, V-234,
   V-235.
   - V-231 src/items/wakeitem.cpp:26-28,40-44: A changed timer file or
@@ -2988,7 +3004,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0223] **Small repairs to the shared tests.**
+- 🚧 [GRND-0223] **Small repairs to the shared tests.**
   Review type: Test. Severity: LOW. From: V-244, V-245, V-246, V-247,
   V-248, V-249, V-250, V-251, V-252, V-253, V-254, V-255, V-256, V-257,
   V-258, V-259.
@@ -3028,6 +3044,11 @@ built as 0.4.0 instead.
   tst_appitems.cpp:37,94; tst_networksharesitem.cpp:295;
   tst_carry.cpp:350,388; t…: Some tests check several unrelated things
   and could be split
+  2026-12-23: fixed in part (batch 8). V-250 partly: the endless loop is
+  bounded; short fixed waits that check something does not happen are
+  kept. Left: V-244, V-245 (window-size tests), V-257 (test reads the
+  real home folder), V-258, V-259 (readability opinions; recommend
+  closing without change).
   **Layman:** Makes the automatic checks more trustworthy.
   Kind: review-fix.
   Source: review-2026-12-22.
