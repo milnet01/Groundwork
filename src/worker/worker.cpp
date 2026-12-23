@@ -171,9 +171,10 @@ QString Worker::fullDisk()
     // Asked after the failure, so it holds in every language: zypper's and
     // tar's own words for a full disk are translated (GRND-0087).
     QStringList lines;
-    const int code = runCommand({QStringLiteral("df"), QStringLiteral("--output=avail,target"),
+    const int code = runCommand(QStringList{QStringLiteral("df"), QStringLiteral("--output=avail,target"),
                                  QStringLiteral("--block-size=1"), QStringLiteral("/"), QStringLiteral("/opt"),
-                                 QStringLiteral("/usr"), QStringLiteral("/var"), QDir::homePath()},
+                                 QStringLiteral("/usr"), QStringLiteral("/var"), QDir::homePath()}
+                                    + m_filesGoTo,
                                 {}, &lines, false);
     if (code < 0)
         return {};
@@ -533,6 +534,7 @@ int Worker::saveSetup(const QString &choicesPath)
     const QFileInfo outputInfo(output);
     if (output.isEmpty() || !outputInfo.isAbsolute() || !outputInfo.dir().exists())
         return end(false, tr("The folder to save in was not found.") + QLatin1Char(' ') + nothing);
+    m_filesGoTo = {outputInfo.absolutePath()};
     const QString home = QDir::homePath();
     for (const SettingsRow &row : std::as_const(manifest->settings)) {
         for (const QString &path : row.paths) {
@@ -835,6 +837,7 @@ int Worker::copyGithub(const QString &choicesPath)
         say(formatMarker(QStringLiteral("SETUP_REFUSED"), {detail}));
         return Failed;
     }
+    m_filesGoTo = {folder};
     // So a later git push in a copied project works; the copies do not need it.
     if (!runStep(setup, setupGitStep(), &detail))
         say(formatMarker(QStringLiteral("HINT"), {setup, tr("git could not be set up to use your sign-in, so git push "

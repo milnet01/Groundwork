@@ -96,6 +96,9 @@ private:
     QString m_stateDir;
     QFile m_log;
     Privilege m_privilege;
+    // Where a save or a copy puts the user's files, such as a USB stick;
+    // fullDisk asks about it too (GRND-0173).
+    QStringList m_filesGoTo;
     enum class Auth { NotAsked, Ok, Failed } m_auth = Auth::NotAsked;
 };
 

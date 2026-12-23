@@ -607,6 +607,30 @@ private slots:
         QCOMPARE(r.count(QStringLiteral("df ")), 1);
     }
 
+    // GRND-0173: a failed save or copy looks for a full disk where its files
+    // go too, such as a USB stick, not only where the system keeps its own.
+    void aFullDiskIsLookedForWhereTheFilesGo()
+    {
+        writeFile(m_bin + QStringLiteral("/df"), "#!/bin/sh\necho \"df $*\" >> \"$FAKE_LOG\"\n", true);
+        const QString folder = m_dir->filePath(QStringLiteral("Projects"));
+        m_env.insert(QStringLiteral("FAKE_GH_FAIL"), QStringLiteral("someone/first"));
+        Run r = copyGithub(folder, {"someone/first"});
+        QCOMPARE(r.endsFor(QStringLiteral("github:someone/first")).value(1), QStringLiteral("fail"));
+        QStringList df = r.calls.filter(QRegularExpression(QStringLiteral("^df ")));
+        QCOMPARE(df.size(), 1);
+        QVERIFY2(df.first().endsWith(QLatin1Char(' ') + folder), qPrintable(df.first()));
+
+        QFile::remove(m_log);
+        const QString usb = m_dir->filePath(QStringLiteral("usb"));
+        QVERIFY(QDir().mkpath(usb));
+        m_env.insert(QStringLiteral("FAKE_TAR_FAIL"), QStringLiteral("1"));
+        r = save(saveSetup(QJsonArray{".config/dolphinrc"}, usb + QStringLiteral("/saved.tar")));
+        QCOMPARE(r.endsFor(QStringLiteral("save-setup")).value(1), QStringLiteral("fail"));
+        df = r.calls.filter(QRegularExpression(QStringLiteral("^df ")));
+        QCOMPARE(df.size(), 1);
+        QVERIFY2(df.first().endsWith(QLatin1Char(' ') + usb), qPrintable(df.first()));
+    }
+
     // GRND-0099: a dependency left out of the run blocks unless its check
     // reads already done or not needed here; "couldn't tell" blocks too.
     void aDependencyLeftOutThatCannotTellBlocks()
