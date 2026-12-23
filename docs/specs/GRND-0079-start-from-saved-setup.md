@@ -156,7 +156,8 @@ id.
 
 `carried-packages` installs packages, so it depends on `system-update`
 (`Catalogue::dependencies`). `carried-flatpaks` depends on `flathub` when
-a kept app comes from `flathub`. No carried item depends on a carried
+a kept app for everyone comes from `flathub`; an app just for the user
+adds Flathub for the user. No carried item depends on a carried
 source: a failed source would otherwise skip every program.
 
 An item with nothing kept is not built.

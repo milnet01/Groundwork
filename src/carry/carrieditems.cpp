@@ -632,8 +632,12 @@ CarriedItems carriedItems(const Manifest &kept, const QString &file, const Catal
     if (!kept.packages.isEmpty())
         carried.owned.push_back(std::make_unique<PackagesItem>(kept.packages));
     if (!kept.flatpaks.isEmpty()) {
-        const bool fromFlathub = std::any_of(kept.flatpaks.cbegin(), kept.flatpaks.cend(),
-                                             [](const FlatpakApp &app) { return app.remote == QLatin1String("flathub"); });
+        // The flathub item adds Flathub for everyone, which only an app for
+        // everyone needs; an app just for the user adds it for the user
+        // (GRND-0157).
+        const bool fromFlathub = std::any_of(kept.flatpaks.cbegin(), kept.flatpaks.cend(), [](const FlatpakApp &app) {
+            return app.remote == QLatin1String("flathub") && app.installation == QLatin1String("system");
+        });
         carried.owned.push_back(
             std::make_unique<FlatpaksItem>(kept.flatpaks, fromFlathub && catalogue.find(QStringLiteral("flathub"))));
     }

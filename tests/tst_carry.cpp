@@ -1057,6 +1057,20 @@ private slots:
         QVERIFY(!steps[2].needsRoot);
     }
 
+    // GRND-0157: apps just for the user need no Flathub for everyone, so
+    // restoring them alone waits for no item that asks for the password.
+    void userAppsAloneNeedNoFlathubItem()
+    {
+        gw::Manifest m;
+        m.flatpaks = {{QStringLiteral("org.kde.kate"), QStringLiteral("flathub"), QStringLiteral("user")}};
+        const gw::CarriedItems forUser = gw::carriedItems(m, QStringLiteral("f.tar"), gw::catalogue());
+        QCOMPARE(forUser.owned.size(), size_t(1));
+        QVERIFY2(forUser.owned[0]->dependsOn().isEmpty(), qPrintable(forUser.owned[0]->dependsOn().join(u' ')));
+        m.flatpaks << gw::FlatpakApp{QStringLiteral("com.spotify.Client"), QStringLiteral("flathub"), QStringLiteral("system")};
+        const gw::CarriedItems forAll = gw::carriedItems(m, QStringLiteral("f.tar"), gw::catalogue());
+        QCOMPARE(forAll.owned[0]->dependsOn(), QStringList{QStringLiteral("flathub")});
+    }
+
     // GRND-0100: an app already installed for everyone, as a Groundwork
     // item installs it, is not installed again just for the user.
     void anAppInstalledForAnyoneIsNotInstalledAgain()
