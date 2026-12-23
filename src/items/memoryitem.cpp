@@ -83,7 +83,10 @@ CheckResult MemoryItem::check(const CheckContext &context) const
         return {CheckState::Done, {}};
     if (!s.found)
         return {CheckState::NotDone, tr("The memory watchdog, systemd-oomd, is not installed.")};
-    return {CheckState::NotDone, tr("Nothing closes an app before memory runs out.")};
+    // Installed already, so applying installs nothing and needs no update first.
+    CheckResult result{CheckState::NotDone, tr("Nothing closes an app before memory runs out.")};
+    result.nothingToInstall = true;
+    return result;
 }
 
 QList<Step> MemoryItem::applySteps(const SystemIdentity &, const CheckContext &context) const

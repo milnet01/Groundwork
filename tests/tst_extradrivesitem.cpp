@@ -337,6 +337,72 @@ private slots:
         runOn(full);
         QVERIFY(!QFile::exists(full + QStringLiteral("/chowned")));
     }
+    // GRND-0221 (V-076): a drive that cannot be looked into may hold files,
+    // so its owner is left alone.
+    void aDriveThatCannotBeLookedIntoKeepsItsOwner()
+    {
+        if (getuid() == 0)
+            QSKIP("root can look into every folder");
+        drives(kSystem + ',' + kGames);
+        const QList<gw::Step> steps = gw::ExtraDrivesItem().applySteps(gw::SystemIdentity(), context());
+        const auto ownerStep = std::find_if(steps.cbegin(), steps.cend(), [](const gw::Step &s) { return s.argv[0] == QLatin1String("sh"); });
+        QVERIFY(ownerStep != steps.cend());
+        const QString log = m_root->filePath(QStringLiteral("chowned"));
+        write(m_bin.filePath(QStringLiteral("chown")), "#!/bin/sh\necho \"$@\" >> '" + log.toUtf8() + "'\n", true);
+        write(m_bin.filePath(QStringLiteral("find")), "#!/bin/sh\nexec /usr/bin/find \"$@\"\n", true);
+        const QString locked = m_root->filePath(QStringLiteral("locked"));
+        write(locked + QStringLiteral("/game.iso"), "x");
+        QVERIFY(QFile::setPermissions(locked, {}));
+        QStringList argv = ownerStep->argv;
+        argv[argv.size() - 2] = locked;
+        QProcess p;
+        p.start(QStringLiteral("/bin/sh"), argv.mid(1));
+        QVERIFY(p.waitForFinished());
+        QVERIFY(QFile::setPermissions(locked, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        QVERIFY2(!QFile::exists(log), "an unreadable drive was handed over");
+    }
+
+    // GRND-0221 (V-078): a drive already in fstab under an escaped or quoted
+    // label, or a /dev/disk/by-id link, is listed.
+    void aDriveListedInAnotherSpellingIsListed_data()
+    {
+        QTest::addColumn<QByteArray>("line");
+        QTest::newRow("escaped space") << QByteArray("LABEL=My\\040Disk /mnt/My_Disk ext4 defaults 0 2\n");
+        QTest::newRow("quoted") << QByteArray("LABEL=\"My Disk\" /mnt/My_Disk ext4 defaults 0 2\n");
+        QTest::newRow("by-id link") << QByteArray("/dev/disk/by-id/ata-Disk_123 /mnt/My_Disk ext4 defaults 0 2\n");
+    }
+    void aDriveListedInAnotherSpellingIsListed()
+    {
+        QFETCH(QByteArray, line);
+        drives(kSystem + ',' + row("sdb", nullptr, "disk", "ext4", "86b91583-0c00-418a-8257-fdd28be2daae", "My Disk"));
+        QVERIFY(QDir().mkpath(m_root->filePath(QStringLiteral("dev/disk/by-id"))));
+        write(m_root->filePath(QStringLiteral("dev/sdb")), "");
+        QVERIFY(QFile::link(QStringLiteral("../../sdb"), m_root->filePath(QStringLiteral("dev/disk/by-id/ata-Disk_123"))));
+        QCOMPARE(check().state, gw::CheckState::NotDone);
+        fstab(kSystemFstab + line);
+        QCOMPARE(check().state, gw::CheckState::Done);
+    }
+
+    // GRND-0221 (V-079): a folder fstab names with a slash at the end is
+    // taken all the same.
+    void aFolderWrittenWithASlashIsTaken()
+    {
+        drives(kSystem + ',' + kGames);
+        fstab(kSystemFstab + "/dev/sdz1 /mnt/Games/ ext4 defaults 0 0\n");
+        const QList<gw::ExtraDrive> found = missing();
+        QCOMPARE(found.size(), 1);
+        QCOMPARE(found[0].mountPoint, QStringLiteral("/mnt/Games-86b91583"));
+    }
+
+    // GRND-0222 (V-233): a drive mounted under /media was set up by someone,
+    // not the system, so once fstab lists it, it counts as done.
+    void aListedDriveMountedUnderMediaIsDone()
+    {
+        drives(kSystem + ',' + row("sdb", nullptr, "disk", "ext4", "86b91583-0c00-418a-8257-fdd28be2daae", "Games",
+                                   "/media/Games"));
+        fstab(kSystemFstab + "UUID=86b91583-0c00-418a-8257-fdd28be2daae /media/Games ext4 defaults 0 2\n");
+        QCOMPARE(check().state, gw::CheckState::Done);
+    }
 };
 
 QTEST_GUILESS_MAIN(TstExtraDrivesItem)

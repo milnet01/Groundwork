@@ -149,10 +149,17 @@ private slots:
         QCOMPARE(state(), gw::CheckState::Done);
     }
 
-    void listedInTheCatalogueInOrder()
+    // The catalogue's order is checked once, for every item, in tst_appitems.
+    void listedInTheCatalogue() { QVERIFY(gw::catalogue().find(QStringLiteral("hibernate-not-sleep"))); }
+    // GRND-0222 (V-232): a memory size that cannot be read gives "couldn't
+    // tell", never an answer worked out from nothing.
+    void anUnreadableMemorySizeCouldNotTell()
     {
-        QVERIFY(gw::catalogue().find(QStringLiteral("hibernate-not-sleep")));
-        QVERIFY(gw::catalogue().orderProblems().isEmpty());
+        offerable();
+        write(QStringLiteral("proc/meminfo"), "MemFree:         1000 kB\n");
+        const gw::CheckResult r = gw::HibernateItem().check(gw::CheckContext(gw::FileReader(m_root->path())));
+        QCOMPARE(r.state, gw::CheckState::CouldNotTell);
+        QVERIFY2(r.detail.contains(QLatin1String("memory")), qPrintable(r.detail));
     }
 };
 

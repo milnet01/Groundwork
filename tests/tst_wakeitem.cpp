@@ -109,6 +109,22 @@ private slots:
         for (const gw::Step &s : steps)
             QVERIFY(s.needsRoot);
     }
+    // GRND-0222 (V-231): a timer file under /etc replaces the system's, and a
+    // drop-in under /etc replaces the system's drop-in of the same name.
+    void aChangedTimerOrSameNamedDropInReplacesTheSystems()
+    {
+        timer(QStringLiteral("snapper-timeline"), "OnCalendar=hourly\nRandomizedDelaySec=10min\n");
+        QCOMPARE(state(), gw::CheckState::Done);
+        write(QStringLiteral("etc/systemd/system/snapper-timeline.timer"), "[Timer]\nOnCalendar=hourly\n");
+        QCOMPARE(state(), gw::CheckState::NotDone);
+
+        timer(QStringLiteral("logrotate"), "OnCalendar=daily\n");
+        write(QStringLiteral("etc/systemd/system/snapper-timeline.timer"), "[Timer]\nRandomizedDelaySec=10min\n");
+        write(QStringLiteral("usr/lib/systemd/system/logrotate.timer.d/50-delay.conf"), "[Timer]\nRandomizedDelaySec=1h\n");
+        QCOMPARE(state(), gw::CheckState::Done);
+        write(QStringLiteral("etc/systemd/system/logrotate.timer.d/50-delay.conf"), "[Timer]\n");
+        QCOMPARE(state(), gw::CheckState::NotDone);
+    }
 };
 
 QTEST_MAIN(TstWakeItem)

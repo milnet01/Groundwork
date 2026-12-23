@@ -187,6 +187,18 @@ private slots:
         QCOMPARE(gw::MemoryItem::floorFor(3LL * 1024 * 1024), QStringLiteral("512M"));
         QCOMPARE(gw::MemoryItem::floorFor(0), QStringLiteral("512M")); // unreadable: the safe end
     }
+    // GRND-0221 (V-082): with the watchdog installed there is nothing to
+    // install, so no system update is asked for first.
+    void anInstalledWatchdogNeedsNoUpdate()
+    {
+        oomd("disabled", "inactive");
+        const gw::CheckResult installed = gw::MemoryItem().check(context());
+        QCOMPARE(installed.state, gw::CheckState::NotDone);
+        QVERIFY(installed.nothingToInstall);
+        QFile::remove(m_units->filePath(QStringLiteral("systemd-oomd.enabled")));
+        QFile::remove(m_units->filePath(QStringLiteral("systemd-oomd.active")));
+        QVERIFY(!gw::MemoryItem().check(context()).nothingToInstall);
+    }
 };
 
 QTEST_MAIN(TstMemoryItem)

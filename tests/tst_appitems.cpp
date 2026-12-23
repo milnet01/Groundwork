@@ -144,6 +144,26 @@ private slots:
         for (const gw::Item *item : all.items())
             QVERIFY2(!ids.contains(item->id()) && (ids.insert(item->id()), true), qPrintable(item->id()));
     }
+    // GRND-0222 (V-234): without Flatpak, and the app not installed the
+    // ordinary way, the row says Flatpak is missing.
+    void aMissingFlatpakIsSaid()
+    {
+        const gw::FlathubAppItem app(QStringLiteral("app-x"), "X", "Installs X.", QStringLiteral("org.example.X"));
+        QFile::remove(m_bin.filePath(QStringLiteral("flatpak")));
+        fake(QStringLiteral("rpm"), "exit 1");
+        const gw::CheckResult r = app.check(context());
+        QCOMPARE(r.state, gw::CheckState::NotDone);
+        QCOMPARE(r.detail, QStringLiteral("Flatpak is not installed."));
+    }
+
+    // GRND-0222 (V-235): without rpm, whether the packages are here cannot
+    // be told.
+    void aMissingRpmCouldNotTell()
+    {
+        QFile::remove(m_bin.filePath(QStringLiteral("rpm")));
+        const gw::PackageItem item(QStringLiteral("pkg-x"), "X", "Installs X.", {QStringLiteral("a")});
+        QCOMPARE(item.check(context()).state, gw::CheckState::CouldNotTell);
+    }
 };
 
 QTEST_GUILESS_MAIN(TstAppItems)

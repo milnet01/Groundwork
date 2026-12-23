@@ -3,12 +3,16 @@
 #include "core/translations.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSet>
+
+#include <algorithm>
 
 #include <unistd.h>
 
@@ -40,22 +44,53 @@ struct Fstab
     QSet<QString> mountPoints;
 };
 
+// A line's fields as mount reads them: a space inside double quotes stays,
+// the quotes go, and an octal escape such as \040 becomes its character.
+QStringList fstabFields(const QString &line)
+{
+    QStringList fields;
+    QString field;
+    bool quoted = false, inField = false;
+    for (qsizetype i = 0; i < line.size(); ++i) {
+        const QChar c = line[i];
+        if (c == QLatin1Char('"')) {
+            quoted = !quoted;
+            inField = true;
+        } else if (!quoted && c.isSpace()) {
+            if (inField)
+                fields << field;
+            field.clear();
+            inField = false;
+        } else if (c == QLatin1Char('\\') && i + 3 < line.size() && line.mid(i + 1, 3).toInt(nullptr, 8) > 0) {
+            field += QChar(line.mid(i + 1, 3).toInt(nullptr, 8));
+            i += 3;
+            inField = true;
+        } else {
+            field += c;
+            inField = true;
+        }
+    }
+    if (inField)
+        fields << field;
+    return fields;
+}
+
 Fstab readFstab(const QByteArray &text)
 {
     Fstab fstab{QString::fromUtf8(text), {}, {}};
     for (const QString &line : fstab.text.split(QLatin1Char('\n'))) {
-        const QStringList fields = line.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        const QStringList fields = fstabFields(line);
         if (fields.size() < 2 || fields[0].startsWith(QLatin1Char('#')))
             continue;
         fstab.specs << fields[0];
-        fstab.mountPoints << fields[1];
+        fstab.mountPoints << QDir::cleanPath(fields[1]); // "/mnt/Games/" is "/mnt/Games"
     }
     return fstab;
 }
 
 // A UUID anywhere in fstab counts, a commented-out line included: the
 // owner comments out a failing drive's line, and that choice stands.
-bool listed(const Fstab &fstab, const QJsonObject &device)
+bool listed(const CheckContext &context, const Fstab &fstab, const QJsonObject &device)
 {
     const QString uuid = device.value(QStringLiteral("uuid")).toString();
     if (fstab.text.contains(uuid, Qt::CaseInsensitive))
@@ -70,7 +105,11 @@ bool listed(const Fstab &fstab, const QJsonObject &device)
     for (const QString &name : names)
         if (fstab.specs.contains(name, Qt::CaseInsensitive))
             return true;
-    return false;
+    // Any other /dev/disk link, such as by-id, by where it leads.
+    const QString kernelName = QFileInfo(names.first()).fileName();
+    return std::any_of(fstab.specs.cbegin(), fstab.specs.cend(), [&](const QString &spec) {
+        return spec.startsWith(QLatin1String("/dev/disk/")) && context.linkTargetName(spec) == kernelName;
+    });
 }
 
 // /mnt/<label>, keeping only characters fstab and a shell take as they are.
@@ -156,7 +195,7 @@ QList<ExtraDrive> ExtraDrivesItem::missing(const CheckContext &context, QString 
         QString openAt;
         bool byHand = false, system = false, isListed = false;
         for (const QJsonObject &member : group) {
-            isListed = isListed || listed(fstab, member);
+            isListed = isListed || listed(context, fstab, member);
             for (const QJsonValue &m : member.value(QStringLiteral("mountpoints")).toArray()) {
                 const QString point = m.toString();
                 if (m.isNull())
@@ -227,9 +266,10 @@ QList<Step> ExtraDrivesItem::applySteps(const SystemIdentity &, const CheckConte
                            QStringLiteral("UUID=") + d.uuid, d.mountPoint},
                           true, Step::Tool::Generic, label};
         // An empty drive becomes the user's; one holding files keeps its owner.
+        // A drive find cannot look into may hold files, so it keeps its owner too.
         steps << Step{{QStringLiteral("sh"), QStringLiteral("-c"),
-                       QStringLiteral("if [ -z \"$(find \"$1\" -mindepth 1 -maxdepth 1 ! -name lost+found -print "
-                                      "-quit)\" ]; then chown \"$2\" \"$1\"; fi"),
+                       QStringLiteral("if found=$(find \"$1\" -mindepth 1 -maxdepth 1 ! -name lost+found -print "
+                                      "-quit) && [ -z \"$found\" ]; then chown \"$2\" \"$1\"; fi"),
                        QStringLiteral("sh"), d.openAt.isEmpty() ? d.mountPoint : d.openAt, owner},
                       true, Step::Tool::Generic, label};
         steps << appendFileStep(
