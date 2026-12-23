@@ -2,6 +2,7 @@
 // file, with a fake gh recording every command. These prove what Groundwork
 // asks of gh, not what GitHub does (spec 7).
 #include "core/filereader.h"
+#include "core/realpath.h"
 #include "fakesfirst.h"
 #include "github/github.h"
 #include "gui/githubpages.h"
@@ -21,6 +22,8 @@
 #include <QTemporaryDir>
 #include <QUrl>
 #include <QtTest>
+
+#include <unistd.h>
 #include <QWizard>
 
 namespace {
@@ -300,12 +303,21 @@ private slots:
         QFETCH(bool, usable);
         QCOMPARE(gw::githubFolderProblem(folder).isEmpty(), usable);
     }
+    // GRND-0218 (V-197): a removable drive the desktop opened, under
+    // /run/media, is not a system folder; the rest of /run is.
+    void aRemovableDriveIsNotASystemFolder()
+    {
+        QVERIFY(!gw::isSystemFolder(QStringLiteral("/run/media/someone/Stick/projects")));
+        QVERIFY(gw::isSystemFolder(QStringLiteral("/run/user/1000/projects")));
+    }
     void aFileOrAnUnwritableParentIsRefused()
     {
         const QString file = m_dir->filePath(QStringLiteral("a-file"));
         writeFile(file, "x");
         QVERIFY(!gw::githubFolderProblem(file).isEmpty());
         QVERIFY(!gw::githubFolderProblem(file + QStringLiteral("/below")).isEmpty());
+        if (::getuid() == 0)
+            QSKIP("root writes into a folder it cannot write to");
         const QString locked = m_dir->filePath(QStringLiteral("locked"));
         QVERIFY(QDir().mkpath(locked));
         QVERIFY(QFile::setPermissions(locked, QFile::ReadOwner | QFile::ExeOwner));
@@ -635,6 +647,23 @@ private slots:
         QTRY_VERIFY(start->isEnabled());
         QVERIFY2(status->text().contains(QLatin1String("did not finish")), qPrintable(status->text()));
         QVERIFY(!page->isComplete());
+    }
+    // GRND-0217 (V-061): a project size GitHub could not mean is held to a
+    // bound, so adding sizes up cannot overflow.
+    void aNonsenseSizeIsBounded()
+    {
+        const auto list = gw::parseRepositories(R"([
+            {"nameWithOwner":"someone/huge","isPrivate":false,"isFork":false,"diskUsage":1e18},
+            {"nameWithOwner":"someone/beyond","isPrivate":false,"isFork":false,"diskUsage":1e300},
+            {"nameWithOwner":"someone/less","isPrivate":false,"isFork":false,"diskUsage":-5}])");
+        QVERIFY(list);
+        QCOMPARE(list->size(), 3);
+        for (const gw::Repository &repository : *list) {
+            QVERIFY2(repository.diskKiB >= 0 && repository.diskKiB <= gw::kMaxRepositoryKiB,
+                     qPrintable(repository.nameWithOwner));
+        }
+        QCOMPARE(list->at(0).diskKiB, gw::kMaxRepositoryKiB);
+        QCOMPARE(list->at(2).diskKiB, qint64(0));
     }
 };
 

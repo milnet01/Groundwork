@@ -11,6 +11,7 @@
 #include <QRegularExpression>
 #include <QSet>
 
+#include <algorithm>
 #include <future>
 
 namespace gw {
@@ -71,9 +72,10 @@ std::optional<QList<Repository>> parseRepositories(const QByteArray &ghOut)
     for (const QJsonArray entries = document.array(); const QJsonValue &entry : entries) {
         const QJsonObject object = entry.toObject();
         const QString name = object.value("nameWithOwner").toString();
+        // Bounded as a double: converting a figure past qint64 first is undefined.
+        const double kiB = std::clamp(object.value("diskUsage").toDouble(), 0.0, double(kMaxRepositoryKiB));
         if (isRepositoryName(name))
-            repositories.append({name, object.value("isPrivate").toBool(), object.value("isFork").toBool(),
-                                 qMax(qint64(0), qint64(object.value("diskUsage").toDouble()))});
+            repositories.append({name, object.value("isPrivate").toBool(), object.value("isFork").toBool(), qint64(kiB)});
     }
     return repositories;
 }

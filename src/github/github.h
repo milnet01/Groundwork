@@ -21,6 +21,11 @@ inline constexpr int kGithubListLimit = 1000;
 // The folder a project is copied into: the last part of owner/name.
 inline QString repositoryFolderName(const QString &nameWithOwner) { return nameWithOwner.section(QLatin1Char('/'), 1); }
 
+// The largest project size taken from GitHub, in KiB (1 TiB): a figure
+// past it is not one GitHub could mean, and capping it keeps sums of sizes
+// from overflowing.
+inline constexpr qint64 kMaxRepositoryKiB = qint64(1) << 30;
+
 struct Repository
 {
     QString nameWithOwner; // passes isRepositoryName
