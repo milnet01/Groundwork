@@ -1,7 +1,8 @@
 #include "wakeitem.h"
 
+#include "systemdconfig.h"
+
 #include <QCoreApplication>
-#include <QMap>
 
 namespace gw {
 namespace {
@@ -19,37 +20,14 @@ const QStringList kTimers = {
     QStringLiteral("snapper-cleanup"),  QStringLiteral("snapper-timeline"), QStringLiteral("unbound-anchor"),
 };
 
-// The unit file the system uses: one in /etc replaces the distribution's.
-QString unitFile(const CheckContext &context, const QString &timer)
-{
-    const QString name = timer + QStringLiteral(".timer");
-    if (context.fileExists(kAdmin + name))
-        return kAdmin + name;
-    if (context.fileExists(kVendor + name))
-        return kVendor + name;
-    return {};
-}
+// The system unit folders, lowest priority first (systemd.unit(5)).
+const QStringList kUnitDirs = {kVendor, QStringLiteral("/usr/local/lib/systemd/system/"),
+                               QStringLiteral("/run/systemd/system/"), kAdmin};
 
-// systemd reads the unit, then its drop-ins in file-name order; one in
-// /etc replaces a drop-in of the same name elsewhere. The last setting wins.
-bool hasDelay(const CheckContext &context, const QString &unit, const QString &timer)
+bool hasDelay(const CheckContext &context, const SystemdFiles &files)
 {
-    QStringList files = {unit};
-    QMap<QString, QString> dropIns;
-    const QString dir = timer + QStringLiteral(".timer.d/");
-    for (const QString &base : {kVendor, kAdmin})
-        for (const QStringList names = context.entries(base + dir); const QString &name : names)
-            if (name.endsWith(QLatin1String(".conf")))
-                dropIns.insert(name, base + dir + name);
-    files += dropIns.values();
-
-    QByteArray delay;
-    for (const QString &file : std::as_const(files))
-        for (const QList<QByteArray> lines = context.readFile(file).value_or(QByteArray()).split('\n'); const QByteArray &line : lines) {
-            const QByteArray trimmed = line.trimmed();
-            if (trimmed.startsWith("RandomizedDelaySec="))
-                delay = trimmed.mid(int(qstrlen("RandomizedDelaySec="))).trimmed();
-        }
+    const QByteArray delay =
+        systemdSettings(context, files.inReadingOrder(), {"RandomizedDelaySec"}).value("RandomizedDelaySec");
     return !delay.isEmpty() && delay != "0";
 }
 
@@ -64,12 +42,12 @@ QStringList timersWithoutDelay(const CheckContext &context, bool *anyFound)
 {
     QStringList missing;
     for (const QString &timer : kTimers) {
-        const QString unit = unitFile(context, timer);
-        if (unit.isEmpty())
+        const SystemdFiles files = systemdFiles(context, kUnitDirs, timer + QStringLiteral(".timer"));
+        if (files.main.isEmpty())
             continue;
         *anyFound = true;
         // A switched-off timer never runs, so it cannot pile up after a wake.
-        if (switchedOn(context, timer) && !hasDelay(context, unit, timer))
+        if (switchedOn(context, timer) && !hasDelay(context, files))
             missing << timer;
     }
     return missing;

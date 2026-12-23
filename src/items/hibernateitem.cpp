@@ -1,5 +1,7 @@
 #include "hibernateitem.h"
 
+#include "systemdconfig.h"
+
 #include <QCoreApplication>
 #include <QMap>
 
@@ -64,36 +66,13 @@ qint64 memoryKiB(const CheckContext &context)
     return 0;
 }
 
-// The sleep settings systemd uses: the first main file found, then the
-// drop-ins in file-name order, one in a later folder replacing a drop-in of
-// the same name in an earlier one; the last setting wins (man sleep.conf.d).
+// The sleep settings systemd uses (man sleep.conf.d).
 QMap<QByteArray, QByteArray> sleepSettings(const CheckContext &context)
 {
-    QStringList files;
-    for (const QString &dir : {QStringLiteral("/etc/systemd/"), QStringLiteral("/run/systemd/"),
-                               QStringLiteral("/usr/local/lib/systemd/"), QStringLiteral("/usr/lib/systemd/")})
-        if (context.fileExists(dir + QStringLiteral("sleep.conf"))) {
-            files << dir + QStringLiteral("sleep.conf");
-            break;
-        }
-    QMap<QString, QString> dropIns;
-    for (const QString &dir : {QStringLiteral("/usr/lib/systemd/sleep.conf.d/"),
-                               QStringLiteral("/usr/local/lib/systemd/sleep.conf.d/"),
-                               QStringLiteral("/run/systemd/sleep.conf.d/"), QStringLiteral("/etc/systemd/sleep.conf.d/")})
-        for (const QStringList names = context.entries(dir); const QString &name : names)
-            if (name.endsWith(QLatin1String(".conf")))
-                dropIns.insert(name, dir + name);
-    files += dropIns.values();
-
-    QMap<QByteArray, QByteArray> settings;
-    for (const QString &file : std::as_const(files))
-        for (const QList<QByteArray> lines = context.readFile(file).value_or(QByteArray()).split('\n'); const QByteArray &line : lines) {
-            const qsizetype eq = line.indexOf('=');
-            const QByteArray key = line.left(eq).trimmed();
-            if (eq > 0 && kWanted.contains(key))
-                settings.insert(key, line.mid(eq + 1).trimmed());
-        }
-    return settings;
+    const QStringList dirs = {QStringLiteral("/usr/lib/systemd/"), QStringLiteral("/usr/local/lib/systemd/"),
+                              QStringLiteral("/run/systemd/"), QStringLiteral("/etc/systemd/")};
+    return systemdSettings(context, systemdFiles(context, dirs, QStringLiteral("sleep.conf")).inReadingOrder(),
+                           kWanted.keys());
 }
 
 // systemd reads yes, true, on and 1 alike, and no, false, off and 0.

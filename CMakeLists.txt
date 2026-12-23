@@ -79,6 +79,7 @@ add_library(groundwork_items STATIC
     src/items/extradrivesitem.cpp
     src/items/networksharesitem.cpp
     src/items/hibernateitem.cpp
+    src/items/systemdconfig.cpp
     src/items/wakeitem.cpp
     src/items/logcapitem.cpp
     src/items/bootmenuitem.cpp

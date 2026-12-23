@@ -1,7 +1,8 @@
 #include "logcapitem.h"
 
+#include "systemdconfig.h"
+
 #include <QCoreApplication>
-#include <QMap>
 #include <QRegularExpression>
 
 #include <optional>
@@ -20,32 +21,10 @@ const QStringList kDirs = {
     QStringLiteral("/run/systemd/"),     QStringLiteral("/etc/systemd/"),
 };
 
-// systemd reads the first journald.conf found from the highest-priority
-// directory, then the drop-ins in file-name order, where one in a higher
-// directory replaces a drop-in of the same name. The last setting wins.
 QByteArray systemMaxUse(const CheckContext &context)
 {
-    QStringList files;
-    for (auto dir = kDirs.crbegin(); dir != kDirs.crend(); ++dir)
-        if (context.fileExists(*dir + QStringLiteral("journald.conf"))) {
-            files << *dir + QStringLiteral("journald.conf");
-            break;
-        }
-    QMap<QString, QString> dropIns;
-    for (const QString &dir : kDirs)
-        for (const QStringList names = context.entries(dir + QStringLiteral("journald.conf.d/")); const QString &name : names)
-            if (name.endsWith(QLatin1String(".conf")))
-                dropIns.insert(name, dir + QStringLiteral("journald.conf.d/") + name);
-    files += dropIns.values();
-
-    QByteArray value;
-    for (const QString &file : std::as_const(files))
-        for (const QList<QByteArray> lines = context.readFile(file).value_or(QByteArray()).split('\n'); const QByteArray &line : lines) {
-            const QByteArray trimmed = line.trimmed();
-            if (trimmed.startsWith("SystemMaxUse="))
-                value = trimmed.mid(int(qstrlen("SystemMaxUse="))).trimmed();
-        }
-    return value;
+    const QStringList files = systemdFiles(context, kDirs, QStringLiteral("journald.conf")).inReadingOrder();
+    return systemdSettings(context, files, {"SystemMaxUse"}).value("SystemMaxUse");
 }
 
 // A size as systemd writes one: a number and a power-of-1024 unit.

@@ -54,6 +54,20 @@ private slots:
         QCOMPARE(state(), gw::CheckState::NotDone);
     }
 
+    // GRND-0167: systemd allows spaces around "=", and reads drop-ins under
+    // /run as well as /etc and /usr/lib.
+    void aDelayWithSpacesOrUnderRunCounts()
+    {
+        timer(QStringLiteral("snapper-timeline"), "OnCalendar=hourly\n");
+        write(QStringLiteral("etc/systemd/system/snapper-timeline.timer.d/50-mine.conf"),
+              "[Timer]\nRandomizedDelaySec = 10min\n");
+        QCOMPARE(state(), gw::CheckState::Done);
+        QVERIFY(QFile::remove(m_root->filePath(QStringLiteral("etc/systemd/system/snapper-timeline.timer.d/50-mine.conf"))));
+        QCOMPARE(state(), gw::CheckState::NotDone);
+        write(QStringLiteral("run/systemd/system/snapper-timeline.timer.d/50-mine.conf"), "[Timer]\nRandomizedDelaySec=10min\n");
+        QCOMPARE(state(), gw::CheckState::Done);
+    }
+
     // A switched-off timer never runs, so it cannot pile up after a wake
     // (user's machine, packagekit-background, 2026-10-29).
     void aSwitchedOffTimerIsNotCounted()

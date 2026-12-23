@@ -50,6 +50,13 @@ private slots:
         QCOMPARE(state(), gw::CheckState::Done);
     }
 
+    // GRND-0167: systemd allows spaces around "=".
+    void aCapWithSpacesCounts()
+    {
+        write(QStringLiteral("etc/systemd/journald.conf.d/50-mine.conf"), "[Journal]\nSystemMaxUse = 500M\n");
+        QCOMPARE(state(), gw::CheckState::Done);
+    }
+
     // A larger cap is not done, and the setting systemd would use decides:
     // the later drop-in by name, and /etc's over a vendor file of that name.
     void theCapSystemdUsesDecides()
