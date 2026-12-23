@@ -145,7 +145,8 @@ void RunPage::start(const QString &program, const QStringList &arguments,
         m_rows->addWidget(label);
         m_status.insert(id, label);
     }
-    m_progress->setRange(0, int(titles.size()));
+    // One step moves the bar only when it ends, so until then it shows busy.
+    m_progress->setRange(0, titles.size() > 1 ? int(titles.size()) : 0);
     m_progress->setValue(0);
     // A later run on this page, such as removing secrets, says its own outcome.
     m_summary->clear();
@@ -230,8 +231,11 @@ void RunPage::handleLine(const QString &line)
                                                           : tr("failed");
         if (!f.value(2).isEmpty())
             text += QStringLiteral(" — ") + f.value(2);
-        if (setStatus(f.value(0), text))
+        if (setStatus(f.value(0), text)) {
+            if (m_progress->maximum() == 0) // a one-step run, shown busy
+                m_progress->setRange(0, 1);
             m_progress->setValue(m_progress->value() + 1);
+        }
     } else if (marker->name == QLatin1String("HINT")) {
         m_hints << f.value(1);
         m_hintLabel->setText(m_hints.join(QLatin1Char('\n')));

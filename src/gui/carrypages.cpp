@@ -90,9 +90,9 @@ void GatherPage::initializePage()
     // du over the home folder can take a while, so off the window's thread.
     // What is found reaches this page only while it exists: changing the
     // language replaces the window while gathering may still run.
-    runOffThread<Gathered>(
+    waitAtTheEnd(runOffThread<Gathered>(
         this, [gather = m_choice->gather] { return gather ? gather() : Gathered{}; },
-        [this](const Gathered &found) { showFound(found); });
+        [this](const Gathered &found) { showFound(found); }));
 }
 
 bool GatherPage::isComplete() const { return m_choice->gathered; }

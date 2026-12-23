@@ -4,6 +4,7 @@
 #include "core/translations.h"
 #include "folderlistfield.h"
 #include "itemrow.h"
+#include "offthread.h"
 #include "runpage.h"
 #include "savedsetuppage.h"
 #include "scrolledpage.h"
@@ -45,14 +46,6 @@
 
 namespace gw {
 namespace {
-
-// The checks and a saved file's read use the static catalogue, so the
-// program's end waits for their thread rather than run its destructors
-// under it.
-void waitAtTheEnd(QThread *thread)
-{
-    QObject::connect(qApp, &QCoreApplication::aboutToQuit, thread, [thread] { thread->wait(); });
-}
 
 // Setting up and carrying a setup over read the items' checks: the first to
 // offer them, the second to record which are done. The other jobs need none.

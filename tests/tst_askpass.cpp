@@ -7,11 +7,13 @@
 #include "gui/runpage.h"
 
 #include <QDialogButtonBox>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QProcess>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -19,8 +21,14 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
+#include <cstring>
 #include <functional>
 #include <thread>
+
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
 
 namespace {
 // askWindow on a thread of its own; its answer is read only once done()
@@ -55,6 +63,41 @@ private:
     std::atomic<gw::Asked> m_asked{gw::Asked::NoChannel};
     std::atomic_bool m_done{false};
     std::thread m_thread; // last, so it starts once the rest exists
+};
+
+// Connects to path and, every gapMs (never, for 0), sends one byte; hangs
+// up after forMs. It never shuts its sending side, so only a time limit
+// ends the reader's wait.
+class SlowClient
+{
+public:
+    SlowClient(const QString &path, int gapMs, int forMs)
+        : m_thread([path, gapMs, forMs] {
+              const int fd = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+              sockaddr_un address{};
+              address.sun_family = AF_UNIX;
+              const QByteArray bytes = QFile::encodeName(path);
+              std::memcpy(address.sun_path, bytes.constData(), std::min(size_t(bytes.size()), sizeof address.sun_path - 1));
+              if (fd < 0 || ::connect(fd, reinterpret_cast<const sockaddr *>(&address), sizeof address) != 0) {
+                  if (fd >= 0)
+                      ::close(fd);
+                  return;
+              }
+              for (int waited = 0; waited < forMs; waited += 100) {
+                  std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                  if (gapMs > 0 && waited % gapMs == 0)
+                      (void)::send(fd, "r", 1, MSG_NOSIGNAL);
+              }
+              ::close(fd);
+          })
+    {
+    }
+    ~SlowClient() { m_thread.join(); }
+    SlowClient(const SlowClient &) = delete;
+    SlowClient &operator=(const SlowClient &) = delete;
+
+private:
+    std::thread m_thread;
 };
 } // namespace
 
@@ -353,6 +396,59 @@ private slots:
         QVERIFY(!QFileInfo::exists(QFileInfo(path).path()));
         QByteArray reply;
         QCOMPARE(gw::askWindow(path, QStringLiteral("root"), &reply), gw::Asked::NoChannel);
+    }
+    // GRND-0220 (V-203): a client that connects and sends nothing still lets
+    // the window go on: the read gives up within two seconds.
+    void aClientThatSendsNothingDoesNotHoldTheWindow()
+    {
+        gw::PasswordChannel channel;
+        QVERIFY(channel.listen());
+        bool asked = false;
+        connect(&channel, &gw::PasswordChannel::asked, &channel, [&] { asked = true; });
+        QElapsedTimer clock;
+        clock.start();
+        SlowClient client(channel.path(), 0, 6000);
+        QTRY_VERIFY_WITH_TIMEOUT(asked, 8000);
+        QVERIFY2(clock.elapsed() < 4000, qPrintable(QString::number(clock.elapsed())));
+    }
+
+    // GRND-0219 (V-062): a client sending a byte at a time, each inside the
+    // per-read wait, still gets no more than two seconds of the window.
+    void aSlowSenderDoesNotHoldTheWindow()
+    {
+        gw::PasswordChannel channel;
+        QVERIFY(channel.listen());
+        bool asked = false;
+        connect(&channel, &gw::PasswordChannel::asked, &channel, [&] { asked = true; });
+        QElapsedTimer clock;
+        clock.start();
+        SlowClient client(channel.path(), 500, 6000);
+        QTRY_VERIFY_WITH_TIMEOUT(asked, 8000);
+        QVERIFY2(clock.elapsed() < 4000, qPrintable(QString::number(clock.elapsed())));
+    }
+    // GRND-0219 (V-068): a run of one step shows a busy bar while it runs,
+    // not 0 % throughout, and a full one when it ends.
+    void aOneStepRunShowsBusyUntilItEnds()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString go = dir.filePath(QStringLiteral("go"));
+        gw::RunPage page;
+        QSignalSpy finished(&page, &gw::RunPage::runFinished);
+        page.start(QStringLiteral("sh"),
+                   {QStringLiteral("-c"), QStringLiteral("echo '@@STEP_BEGIN@@|one|1|1|One'; "
+                                                         "while [ ! -e \"$1\" ]; do sleep 0.05; done; "
+                                                         "echo '@@STEP_END@@|one|ok|'"),
+                    QStringLiteral("sh"), go},
+                   {{QStringLiteral("one"), QStringLiteral("One")}});
+        QTRY_VERIFY(page.statusOf(QStringLiteral("one")).contains(QLatin1String("working")));
+        auto *bar = page.findChild<QProgressBar *>();
+        QVERIFY(bar);
+        QCOMPARE(bar->maximum(), 0); // busy
+        QVERIFY(QFile(go).open(QIODevice::WriteOnly));
+        QTRY_COMPARE(finished.size(), 1);
+        QVERIFY(bar->maximum() > 0);
+        QCOMPARE(bar->value(), bar->maximum());
     }
 };
 

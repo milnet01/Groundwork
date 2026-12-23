@@ -77,6 +77,8 @@ void FolderListField::removeFolder(const QString &path)
 void FolderListField::removeLine(QWidget *widget)
 {
     m_lines.removeIf([widget](const Line &line) { return line.widget == widget; });
+    m_refusal->clear(); // it was about an earlier Add
+    m_refusal->hide();
     widget->deleteLater();
     updateAddButton();
 }

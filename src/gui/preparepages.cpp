@@ -188,7 +188,7 @@ void WindowsPage::initializePage()
     QStringList bitlocker;
     for (const Partition &p : drive.partitions) {
         if (p.fstype == QLatin1String("BitLocker"))
-            bitlocker << p.path;
+            bitlocker << isolated(p.path);
     }
     QStringList steps{
         tr("Back up everything on this drive you want to keep."),
@@ -242,6 +242,10 @@ void CustomLayoutEditor::addPartition(const PlannedPartition &partition)
     row.size->setSuffix(QStringLiteral(" GiB"));
     row.size->setAccessibleName(tr("Size"));
     row.size->setValue(double(partition.size.value_or(10 * kGiB)) / kGiB);
+    // A size the box cannot show, such as BIOS boot's 8 MiB under its 0.1 GiB
+    // least, stays exact until the user types another.
+    if (partition.size)
+        row.size->setProperty("exactBytes", *partition.size);
     row.rest = new Switch(tr("The rest"), row.widget);
     row.rest->setChecked(!partition.size);
     row.size->setEnabled(partition.size.has_value());
@@ -257,7 +261,10 @@ void CustomLayoutEditor::addPartition(const PlannedPartition &partition)
     m_rows << row;
 
     connect(row.use, &QComboBox::currentIndexChanged, this, &CustomLayoutEditor::changed);
-    connect(row.size, &QDoubleSpinBox::valueChanged, this, &CustomLayoutEditor::changed);
+    connect(row.size, &QDoubleSpinBox::valueChanged, this, [this, size = row.size] {
+        size->setProperty("exactBytes", QVariant());
+        emit changed();
+    });
     connect(row.rest, &QCheckBox::toggled, this, [this, size = row.size](bool on) {
         size->setEnabled(!on);
         emit changed();
@@ -284,6 +291,8 @@ QList<PlannedPartition> CustomLayoutEditor::partitions() const
         const Use use = Use(row.use->currentData().toInt());
         if (row.rest->isChecked())
             out << PlannedPartition{use, std::nullopt};
+        else if (const QVariant exact = row.size->property("exactBytes"); exact.isValid())
+            out << PlannedPartition{use, exact.toLongLong()};
         else // typed in GiB; the layout needs whole MiB
             out << PlannedPartition{use, qRound64(row.size->value() * 1024) * kMiB};
     }
@@ -497,7 +506,7 @@ bool ConfirmPage::validatePage()
                        && file.write(QJsonDocument(layoutFile(m_choice->layout, *m_choice->drive)).toJson()) >= 0
                        && file.commit();
     if (!saved) {
-        m_error->setText(tr("The layout could not be saved to %1, so nothing was written.").arg(m_choice->layoutPath));
+        m_error->setText(tr("The layout could not be saved to %1, so nothing was written.").arg(isolated(m_choice->layoutPath)));
         m_error->show();
     }
     return saved;

@@ -96,6 +96,7 @@ private slots:
     void aChosenThemeIsKeptForTheNextRun()
     {
         QTemporaryDir config;
+        QVERIFY(config.isValid()); // else the real settings would be written
         qputenv("XDG_CONFIG_HOME", config.path().toUtf8());
         gw::chooseTheme(QStringLiteral("nord"));
         QVERIFY(QFile::exists(config.filePath(QStringLiteral("groundwork/settings.conf"))));
@@ -120,8 +121,26 @@ private slots:
     void nothingSavedFollowsTheDesktop()
     {
         QTemporaryDir config;
+        QVERIFY(config.isValid()); // else the real settings would be written
         qputenv("XDG_CONFIG_HOME", config.path().toUtf8());
         gw::applyTheme(QStringLiteral("dark"));
+        gw::restoreTheme();
+        QCOMPARE(gw::currentTheme(), QString::fromLatin1(gw::kFollowDesktop));
+        QCOMPARE(qgetenv("GROUNDWORK_THEME"), QByteArray(gw::kFollowDesktop));
+        qunsetenv("XDG_CONFIG_HOME");
+        qunsetenv("GROUNDWORK_THEME");
+    }
+    // GRND-0220 (V-213): a saved theme a later version no longer offers
+    // starts the next run following the desktop, and the password box is
+    // told that, not the old name.
+    void aSavedThemeNoLongerOfferedFollowsTheDesktop()
+    {
+        QTemporaryDir config;
+        QVERIFY(config.isValid());
+        qputenv("XDG_CONFIG_HOME", config.path().toUtf8());
+        gw::chooseTheme(QStringLiteral("gone-in-a-later-version"));
+        gw::applyTheme(QStringLiteral("dark"));
+        qunsetenv("GROUNDWORK_THEME");
         gw::restoreTheme();
         QCOMPARE(gw::currentTheme(), QString::fromLatin1(gw::kFollowDesktop));
         QCOMPARE(qgetenv("GROUNDWORK_THEME"), QByteArray(gw::kFollowDesktop));

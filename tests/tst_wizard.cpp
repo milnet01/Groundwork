@@ -5,6 +5,8 @@
 #include "core/translations.h"
 #include "gui/carrypages.h"
 #include "gui/folderlistfield.h"
+#include "gui/githubpages.h"
+#include "gui/preparepages.h"
 #include "gui/itemrow.h"
 #include "gui/passwordchannel.h"
 #include "gui/runpage.h"
@@ -18,6 +20,7 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDir>
+#include <QDoubleSpinBox>
 #include <QLabel>
 #include <QLocale>
 #include <QMessageBox>
@@ -36,6 +39,8 @@
 #include <QLockFile>
 #include <QTemporaryDir>
 #include <QtTest>
+
+#include <unistd.h>
 
 #include <algorithm>
 #include <atomic>
@@ -1343,8 +1348,8 @@ private slots:
         m_github = signedInSurvey();
         auto w = make(QStringLiteral("en"), &catalogue, {gw::Job::SetUp, gw::Job::GitHubProjects});
         QTRY_VERIFY(w->checksDone());
-        while (w->currentPage() != w->runPage())
-            w->next();
+        goToRunPage(*w);
+        QCOMPARE(w->currentPage(), w->runPage());
         auto *offer = w->runPage()->findChild<QPushButton *>(QStringLiteral("copyGithub"));
         QVERIFY(offer);
         QVERIFY(!offer->isVisible());
@@ -1427,6 +1432,7 @@ private slots:
             QStringLiteral("suggestion%1").arg(int(gw::Suggestion::Beside))));
 
         auto blank = pickDrive(QStringLiteral("/dev/sdb"));
+        QVERIFY(blank);
         QVERIFY(blank->currentPage()->findChild<QWidget *>(QStringLiteral("hibernate")));
     }
 
@@ -1497,6 +1503,7 @@ private slots:
     void roomToHibernateStartsByItsShare()
     {
         auto w = pickDrive(QStringLiteral("/dev/sdb"));
+        QVERIFY(w);
         auto *hibernate = w->currentPage()->findChild<QCheckBox *>(QStringLiteral("hibernate"));
         QVERIFY(hibernate);
         QVERIFY(!hibernate->isChecked());
@@ -1511,6 +1518,7 @@ private slots:
         QVERIFY(shownLabel(w->currentPage(), QStringLiteral("hibernateNote")));
 
         auto big = pickDrive(QStringLiteral("/dev/sdc"));
+        QVERIFY(big);
         big->next(); // past Windows' checklist
         QVERIFY(big->currentPage()->findChild<QCheckBox *>(QStringLiteral("hibernate"))->isChecked());
         QVERIFY(!shownLabel(big->currentPage(), QStringLiteral("hibernateNote")));
@@ -1592,11 +1600,16 @@ private slots:
         auto *bar = page.findChild<QProgressBar *>();
         auto *now = page.findChild<QLabel *>(QStringLiteral("nowDoing"));
         QVERIFY(bar && now);
+        // Step b runs until the test has looked, then ends: no fixed wait.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString go = dir.filePath(QStringLiteral("go"));
         page.start(QStringLiteral("sh"),
                    {QStringLiteral("-c"),
                     QStringLiteral("echo '@@STEP_BEGIN@@|a'; echo '@@STEP_END@@|a|ok'; echo '@@STEP_BEGIN@@|b'; "
-                                   "echo '@@ACTION@@|b|Installing'; sleep 2; echo '@@STEP_END@@|b|skip'; "
-                                   "echo '@@DONE@@|1|0|0'")},
+                                   "echo '@@ACTION@@|b|Installing'; while [ ! -e \"$1\" ]; do sleep 0.05; done; "
+                                   "echo '@@STEP_END@@|b|skip'; echo '@@DONE@@|1|0|0'"),
+                    QStringLiteral("sh"), go},
                    {{QStringLiteral("a"), QStringLiteral("First")}, {QStringLiteral("b"), QStringLiteral("Second")}});
         QCOMPARE(bar->maximum(), 2);
         QTRY_COMPARE(now->text(), QStringLiteral("Second: Installing"));
@@ -1604,6 +1617,7 @@ private slots:
         QVERIFY(now->font().bold());
         QVERIFY(now->font().pointSizeF() > page.font().pointSizeF());
         QCOMPARE(now->textFormat(), Qt::PlainText);
+        QVERIFY(QFile(go).open(QIODevice::WriteOnly));
         QTRY_COMPARE(finished.size(), 1);
         QCOMPARE(bar->value(), 2);
         QVERIFY(now->text().isEmpty());
@@ -1652,6 +1666,7 @@ private slots:
     {
         QApplication::setLayoutDirection(Qt::RightToLeft);
         auto w = pickDrive(QStringLiteral("/dev/sdc"));
+        QVERIFY(w);
         QApplication::setLayoutDirection(Qt::LeftToRight);
         QVERIFY(w);
         w->back(); // the drive page, where the lines were read right to left
@@ -1674,6 +1689,7 @@ private slots:
     void aCustomLayoutMustBeValid()
     {
         auto w = pickDrive(QStringLiteral("/dev/sdb"));
+        QVERIFY(w);
         w->currentPage()->findChild<QRadioButton *>(QStringLiteral("custom"))->click();
         auto *editor = w->currentPage()->findChild<gw::CustomLayoutEditor *>();
         QVERIFY(editor && !editor->isHidden());
@@ -1692,6 +1708,7 @@ private slots:
     void applyWaitsForTheIUnderstandSwitch()
     {
         auto w = pickDrive(QStringLiteral("/dev/sdb"));
+        QVERIFY(w);
         w->next();
         QVERIFY(w->currentPage()->isCommitPage());
         auto *understand = w->currentPage()->findChild<QCheckBox *>(QStringLiteral("understand"));
@@ -1742,6 +1759,8 @@ private slots:
     // Worker is never told, so the window stays and says the run goes on.
     void aStopThatCannotBeAskedKeepsTheWindowSayingSo()
     {
+        if (::getuid() == 0)
+            QSKIP("root writes into a folder it cannot write to");
         const QString state = m_dir.filePath(QStringLiteral("state"));
         const QString release = m_dir.filePath(QStringLiteral("release-the-fake-worker"));
         QFile::remove(QDir(state).filePath(QStringLiteral("stop.request")));
@@ -2107,10 +2126,12 @@ private slots:
     // itself or another account's media folder.
     void theUsualFolderIgnoresAMissingUser()
     {
+        const bool hadUser = qEnvironmentVariableIsSet("USER");
         const QByteArray user = qgetenv("USER");
         qunsetenv("USER");
         const QString folder = gw::usualSetupFolder();
-        qputenv("USER", user);
+        if (hadUser) // else USER stays unset, not set to nothing
+            qputenv("USER", user);
         QVERIFY2(folder == QDir::homePath() || folder.startsWith(QStringLiteral("/run/media/") + user + QLatin1Char('/')),
                  qPrintable(folder));
     }
@@ -2471,6 +2492,215 @@ private slots:
         const QSize size = gw::openingSize({3000, 2000}, screen, QFontMetrics(QApplication::font()), 30);
         QVERIFY2(size.width() <= 1280, qPrintable(QString::number(size.width())));
         QVERIFY2(size.height() <= 690, qPrintable(QString::number(size.height())));
+    }
+    // GRND-0219 (V-073): a refusal is about the last Add; removing a line
+    // clears it.
+    void removingALineClearsTheRefusal()
+    {
+        gw::ItemRow row(shares, {gw::CheckState::NotDone, {}});
+        gw::FolderListField *list = row.folderList();
+        QVERIFY(list);
+        list->addFolder(QStringLiteral("/mnt/a"));
+        list->addFolder(QStringLiteral("/etc"));
+        QVERIFY(!list->refusal().isEmpty());
+        const auto buttons = list->findChildren<QPushButton *>();
+        for (QPushButton *button : buttons)
+            if (button->text() == QLatin1String("Remove"))
+                button->click();
+        QCOMPARE(list->refusal(), QString());
+    }
+
+    // GRND-0220 (V-207): the window's list stops at the folder limit, and its
+    // Add button goes grey.
+    void theFolderListStopsAtItsLimit()
+    {
+        gw::ItemRow row(shares, {gw::CheckState::NotDone, {}});
+        gw::FolderListField *list = row.folderList();
+        QVERIFY(list);
+        for (int i = 0; i < gw::kMaxListedFolders; ++i)
+            QVERIFY(list->addFolder(QStringLiteral("/mnt/f%1").arg(i)));
+        QVERIFY(!list->addFolder(QStringLiteral("/mnt/more")));
+        QVERIFY(!row.value().contains(QLatin1String("/mnt/more")));
+        const auto buttons = list->findChildren<QPushButton *>();
+        const auto add = std::find_if(buttons.cbegin(), buttons.cend(),
+                                      [](const QPushButton *b) { return b->text() != QLatin1String("Remove"); });
+        QVERIFY(add != buttons.cend());
+        QVERIFY(!(*add)->isEnabled());
+    }
+
+    // GRND-0219 (V-064): a size the box cannot show, BIOS boot's 8 MiB, is
+    // kept exact until the user types another.
+    void aBiosBootPartitionKeepsItsSize()
+    {
+        gw::CustomLayoutEditor editor;
+        editor.setPartitions({{gw::Use::BiosBoot, 8 * gw::kMiB}, {gw::Use::System, std::nullopt}});
+        QCOMPARE(editor.partitions().first().size, std::optional<qint64>(8 * gw::kMiB));
+        auto *size = editor.findChild<QDoubleSpinBox *>();
+        QVERIFY(size);
+        size->setValue(2.0);
+        QCOMPARE(editor.partitions().first().size, std::optional<qint64>(2 * gw::kGiB));
+    }
+
+    // GRND-0219 (V-069, V-070): a path in the BitLocker reminder and in the
+    // layout's write error keeps its own direction in right-to-left text.
+    void preparePagePathsKeepTheirDirection()
+    {
+        gw::PrepareChoice choice;
+        gw::Drive drive;
+        drive.path = QStringLiteral("/dev/sda");
+        gw::Partition locked;
+        locked.path = QStringLiteral("/dev/sda3");
+        locked.size = gw::kGiB;
+        locked.fstype = QStringLiteral("BitLocker");
+        drive.partitions = {locked};
+        choice.drive = drive;
+        choice.layoutPath = QStringLiteral("/proc/groundwork-no-such/layout.json");
+        auto shows = [](const QWidget &page, const QString &text) {
+            const auto labels = page.findChildren<QLabel *>();
+            return std::any_of(labels.cbegin(), labels.cend(), [&](const QLabel *l) { return l->text().contains(text); });
+        };
+        gw::WindowsPage windows(&choice);
+        windows.initializePage();
+        QVERIFY(shows(windows, gw::isolated(QStringLiteral("/dev/sda3"))));
+        gw::ConfirmPage confirm(&choice);
+        QVERIFY(!confirm.validatePage());
+        QVERIFY(shows(confirm, gw::isolated(choice.layoutPath)));
+    }
+
+    // GRND-0220 (V-205): an account with no projects says so.
+    void theProjectsPageSaysWhenThereAreNone()
+    {
+        m_github = signedInSurvey();
+        m_github.repositories.clear();
+        auto w = githubJob();
+        QVERIFY(w);
+        w->next();
+        QVERIFY2(pageText(w->currentPage()).contains(QLatin1String("owns no projects")), qPrintable(pageText(w->currentPage())));
+        QVERIFY(!w->currentPage()->isComplete());
+    }
+
+    // GRND-0220 (V-206): back and on again, with the same list, the switches
+    // keep what the user chose.
+    void theProjectsPageKeepsItsSwitchesOnTheSameList()
+    {
+        m_github = signedInSurvey();
+        auto w = githubJob();
+        QVERIFY(w);
+        w->next();
+        auto *mine = w->currentPage()->findChild<QCheckBox *>(QStringLiteral("repo:someone/mine"));
+        QVERIFY(mine);
+        mine->click();
+        QVERIFY(!mine->isChecked());
+        // Back to the page before and on again opens the projects page afresh.
+        QWizardPage *projects = w->currentPage();
+        w->back();
+        QVERIFY(w->currentPage() != projects);
+        w->next();
+        QTRY_COMPARE(w->currentPage(), projects);
+        mine = w->currentPage()->findChild<QCheckBox *>(QStringLiteral("repo:someone/mine"));
+        QVERIFY(mine);
+        QVERIFY(!mine->isChecked());
+    }
+
+    // GRND-0220 (V-211, V-212): with no folder chosen, the projects go to
+    // Projects in the home folder; with room enough, no warning shows.
+    void theFolderPageStartsAtProjectsAndWarnsOnlyWhenShort()
+    {
+        m_github = signedInSurvey();
+        auto w = githubJob();
+        QVERIFY(w);
+        w->next();
+        w->next();
+        QCOMPARE(w->githubChoice().folder, QDir::homePath() + QStringLiteral("/Projects"));
+        QTRY_VERIFY2(pageText(w->currentPage()).contains(QLatin1String("free")), qPrintable(pageText(w->currentPage())));
+        QVERIFY(!shownLabel(w->currentPage(), QStringLiteral("githubRoom")));
+    }
+    // GRND-0220 (V-204): with a value still missing, the review page says why
+    // Apply stays grey.
+    void theReviewPageSaysAValueIsMissing()
+    {
+        auto w = make();
+        QTRY_VERIFY(w->checksDone());
+        gw::ItemRow *row = w->row(QStringLiteral("hostname"));
+        QVERIFY(row && row->valueField());
+        row->toggle()->click();
+        row->valueField()->setText(QStringLiteral("bad name"));
+        // next() does not stop at a page whose Apply is grey, so stop at the words.
+        const QLatin1String missing("still needs a value");
+        for (int i = 0; i < 10 && w->currentPage() != w->runPage() && !pageText(w->currentPage()).contains(missing); ++i)
+            w->next();
+        QVERIFY2(pageText(w->currentPage()).contains(missing), qPrintable(pageText(w->currentPage())));
+        QVERIFY(!w->currentPage()->isComplete());
+    }
+
+    // GRND-0220 (V-208): printers switched on reach the saved choices.
+    void printersSwitchedOnAreSaved()
+    {
+        m_systemFound.printers = {QStringLiteral("Office")};
+        auto w = gathered();
+        QVERIFY(w);
+        auto *printers = w->currentPage()->findChild<gw::Switch *>(QStringLiteral("system:printers"));
+        QVERIFY(printers);
+        printers->click();
+        w->next(); // the save page
+        QCOMPARE(w->carryChoice().systemKinds, QStringList{"printers"});
+    }
+
+    // GRND-0219 (V-072): the program's end waits for gathering and for
+    // GitHub's survey, which read file-level statics, rather than run its
+    // destructors under them. Last here: it runs the event loop to its end.
+    void quittingWaitsForGatheringAndTheGithubSurvey()
+    {
+        static std::atomic_bool gatherDone{false}, surveyDone{false};
+        gw::CarryChoice carry;
+        carry.gather = [] {
+            QThread::msleep(500);
+            gatherDone = true;
+            return gw::Gathered{};
+        };
+        gw::GithubChoice github;
+        github.survey = [] {
+            QThread::msleep(500);
+            surveyDone = true;
+            return gw::GithubSurvey{};
+        };
+        {
+            gw::GatherPage gather(&carry);
+            gather.initializePage();
+            gw::GithubStartPage start(&github);
+            start.initializePage();
+            QTimer::singleShot(0, qApp, &QCoreApplication::quit);
+            QCoreApplication::exec();
+        }
+        QVERIFY(gatherDone);
+        QVERIFY(surveyDone);
+    }
+    // GRND-0220 (V-209): when the run page starts the GitHub job, the first
+    // page's choice shows that job, not the set-up job it started with.
+    void theFirstPageShowsTheJobARunPageChose()
+    {
+        m_github = signedInSurvey();
+        auto w = make(QStringLiteral("en"), &catalogue, {gw::Job::SetUp, gw::Job::GitHubProjects});
+        QTRY_VERIFY(w->checksDone());
+        auto checkedChoice = [&] {
+            QWizardPage *first = w->page(w->startId());
+            for (auto *choice : first->findChildren<QRadioButton *>())
+                if (choice->isChecked())
+                    return choice->text();
+            return QString();
+        };
+        const QString setUp = checkedChoice();
+        QVERIFY(!setUp.isEmpty());
+        goToRunPage(*w);
+        QCOMPARE(w->currentPage(), w->runPage());
+        auto *offer = w->runPage()->findChild<QPushButton *>(QStringLiteral("copyGithub"));
+        QVERIFY(offer);
+        QTRY_VERIFY(offer->isVisible());
+        offer->click();
+        QTRY_COMPARE(w->chosenJob(), gw::Job::GitHubProjects);
+        const QString shown = checkedChoice();
+        QVERIFY(!shown.isEmpty());
+        QVERIFY2(shown != setUp, qPrintable(shown));
     }
 };
 

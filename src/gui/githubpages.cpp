@@ -35,12 +35,12 @@ namespace {
 // network. What is found reaches the page only while it exists.
 void surveyThen(QWizardPage *page, GithubChoice *choice, std::function<void()> then)
 {
-    runOffThread<GithubSurvey>(
+    waitAtTheEnd(runOffThread<GithubSurvey>(
         page, [survey = choice->survey] { return survey ? survey() : GithubSurvey{}; },
         [choice, then = std::move(then)](const GithubSurvey &found) {
             choice->found = found;
             then();
-        });
+        }));
 }
 
 qint64 keptBytes(const QList<Repository> &kept)

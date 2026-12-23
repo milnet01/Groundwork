@@ -1,5 +1,6 @@
 #include "passwordchannel.h"
 
+#include <QDeadlineTimer>
 #include <QDir>
 #include <QFile>
 #include <QSocketNotifier>
@@ -29,14 +30,22 @@ bool fillAddress(const QString &path, sockaddr_un *address)
     return true;
 }
 
-// Reads until the other end shuts its side, or limit bytes.
-QByteArray readAll(int fd, qsizetype limit)
+// Reads until the other end shuts its side, or limit bytes, or the
+// deadline passes: each read waits only for what is left of it.
+QByteArray readAll(int fd, qsizetype limit, QDeadlineTimer deadline = QDeadlineTimer(QDeadlineTimer::Forever))
 {
     QByteArray data;
     constexpr qsizetype kChunk = 512;
     data.reserve(limit + kChunk); // no regrowth leaves a stray copy of a password
     char buffer[kChunk];
     while (data.size() < limit) {
+        if (!deadline.isForever()) {
+            const qint64 left = deadline.remainingTime();
+            if (left <= 0)
+                break;
+            timeval wait{time_t(left / 1000), suseconds_t((left % 1000) * 1000)};
+            ::setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &wait, sizeof wait);
+        }
         const ssize_t got = ::read(fd, buffer, sizeof buffer);
         if (got < 0 && errno == EINTR)
             continue;
@@ -115,10 +124,8 @@ void PasswordChannel::take()
     if (client < 0)
         return;
     // Askpass mode sends its prompt as soon as it connects; one that sends
-    // nothing must not hold the window.
-    timeval wait{2, 0};
-    ::setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &wait, sizeof wait);
-    const QString prompt = QString::fromLocal8Bit(readAll(client, kMaxPrompt));
+    // nothing, or a byte at a time, must not hold the window past 2 s.
+    const QString prompt = QString::fromLocal8Bit(readAll(client, kMaxPrompt, QDeadlineTimer(2000)));
     refuse();
     m_client = client;
     emit asked(prompt);
