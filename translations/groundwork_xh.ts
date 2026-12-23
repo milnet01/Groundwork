@@ -394,7 +394,7 @@
     </message>
     <message>
         <source>%1 already holds another software source.</source>
-        <translation>U-%1 sele ene mthombo wesoftwe owahlukileyo.</translation>
+        <translation>U-%1 sele enomthombo wesoftwe owahlukileyo.</translation>
     </message>
     <message>
         <source>Installs the programs you had. Any that cannot be installed is skipped and named at the end.</source>
@@ -426,7 +426,7 @@
     </message>
     <message>
         <source>Adding Flathub for you</source>
-        <translation>Kongezwa iFlathub ngenxa yakho</translation>
+        <translation>Kongezwa i-Flathub ngenxa yakho</translation>
     </message>
     <message>
         <source>Settings from your saved file</source>
@@ -2598,7 +2598,7 @@
     </message>
     <message>
         <source>Groundwork is an independent project, not an official openSUSE or SUSE product, and is not endorsed by the openSUSE Project or SUSE.</source>
-        <translation>IGroundwork yiprojekthi ezimeleyo, ayiyomveliso esemthethweni ye-openSUSE okanye yeSUSE, kwaye ayixhaswanga yiProjekthi ye-openSUSE okanye yiSUSE.</translation>
+        <translation>I-Groundwork yiprojekthi ezimeleyo, ayiyomveliso esemthethweni ye-openSUSE okanye ye-SUSE, kwaye ayixhaswanga yiProjekthi ye-openSUSE okanye yi-SUSE.</translation>
     </message>
     <message>
         <source>Start from a saved setup</source>

@@ -1178,7 +1178,7 @@
     </message>
     <message>
         <source>Choose a folder to share</source>
-        <translation>Khetha ifolda ozoyabelana</translation>
+        <translation>Khetha ifolda ozoyabelana ngayo</translation>
     </message>
 </context>
 <context>
@@ -1232,7 +1232,7 @@
     </message>
     <message>
         <source>Reading Groundwork&apos;s built-in freeze recorder script</source>
-        <translation>Kufundwa iskripthi esakhelwe ngaphakathi ku-Groundwork esirekhoda ukuma</translation>
+        <translation>Kufundwa iskripthi esakhelwe ngaphakathi ku-Groundwork esiqopha ukuqhwa</translation>
     </message>
 </context>
 <context>
@@ -1598,7 +1598,7 @@
     </message>
     <message>
         <source>The computer is not set up to wake from hibernation. This item never changes start-up settings.</source>
-        <translation>Ikhompyutha ayisethelwe ukuvuka ekulaleni okujulile. Lesi sinto asisoze sashintsha izilungiselelo zokuqalisa.</translation>
+        <translation>Ikhompyutha ayisethelwe ukuvuka ekulaleni okujulile. Le nto ayisoze yashintsha izilungiselelo zokuqalisa.</translation>
     </message>
     <message>
         <source>How much memory the computer has could not be read.</source>
@@ -1610,7 +1610,7 @@
     </message>
     <message>
         <source>The sleep settings are not yet the ones this item sets.</source>
-        <translation>Izilungiselelo zokulala azikabi yilezo lesi sinto esizisethayo.</translation>
+        <translation>Izilungiselelo zokulala azikabi yilezo le nto ezisethayo.</translation>
     </message>
     <message>
         <source>Turning sleep off and keeping hibernate</source>
@@ -2178,7 +2178,7 @@
     </message>
     <message>
         <source>The system&apos;s file system could not be read.</source>
-        <translation>Isistimu yamafayela yesistimu ayikwazanga ukufundwa.</translation>
+        <translation>Isistimu yamafayela yale sistimu ayikwazanga ukufundwa.</translation>
     </message>
     <message>
         <source>Snapshots need the Btrfs file system, which this system does not use.</source>

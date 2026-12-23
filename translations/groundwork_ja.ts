@@ -335,7 +335,7 @@
     </message>
     <message>
         <source>“%1” can&apos;t be carried: its signing key is not fetched over https.</source>
-        <translation>「%1」は引き継げません。署名鍵が https で取得されません。</translation>
+        <translation>「%1」は引き継げません。署名鍵が HTTPS 経由で取得されません。</translation>
     </message>
     <message>
         <source>“%1” can&apos;t be carried: its priority is not a number from 1 to 200.</source>
@@ -1042,7 +1042,7 @@
     </message>
     <message>
         <source>Not yet connected at start-up: %1.</source>
-        <translation>まだ起動時に接続されていません: %1。</translation>
+        <translation>まだ起動時に接続されていません：%1。</translation>
     </message>
     <message>
         <source>Connecting extra drives at start-up</source>
@@ -1588,7 +1588,7 @@
     </message>
     <message>
         <source>Secure Boot is on, and it stops the computer hibernating.</source>
-        <translation>セキュアブートがオンになっていて、休止状態を妨げています。</translation>
+        <translation>Secure Boot がオンになっていて、休止状態を妨げています。</translation>
     </message>
     <message>
         <source>This computer cannot hibernate.</source>
@@ -1795,7 +1795,7 @@
     </message>
     <message>
         <source>Folders to share:</source>
-        <translation>共有するフォルダー:</translation>
+        <translation>共有するフォルダー：</translation>
     </message>
     <message>
         <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
@@ -1811,11 +1811,11 @@
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>
-        <translation>他の共有はそのままです: %1。</translation>
+        <translation>他の共有はそのままです：%1。</translation>
     </message>
     <message>
         <source>Not found, so not shared until it is back: %1.</source>
-        <translation>見つからないため、戻るまで共有されません: %1。</translation>
+        <translation>見つからないため、戻るまで共有されません：%1。</translation>
     </message>
     <message>
         <source>Installing file sharing</source>
@@ -2634,7 +2634,7 @@
     </message>
     <message>
         <source>Something you switched on still needs a value, such as a folder to share. Go back and fill it in.</source>
-        <translation>オンにしたものに、まだ値が必要です (共有するフォルダーなど)。戻って入力してください。</translation>
+        <translation>オンにしたものに、まだ値が必要です（共有するフォルダーなど）。戻って入力してください。</translation>
     </message>
     <message>
         <source>What to restore could not be written to %1, so nothing was changed.</source>
@@ -2730,7 +2730,7 @@
     </message>
     <message>
         <source>Groundwork could not ask the run to stop (%1), so it goes on to its end.</source>
-        <translation>Groundwork は実行の停止を要求できませんでした (%1)。そのため最後まで続行します。</translation>
+        <translation>Groundwork は実行の停止を要求できませんでした（%1）。そのため最後まで続行します。</translation>
     </message>
 </context>
 <context>
@@ -2745,7 +2745,7 @@
     </message>
     <message>
         <source>The disk holding %1 is full: %2 free.</source>
-        <translation>%1 のあるディスクがいっぱいです: 空き %2。</translation>
+        <translation>%1 のあるディスクがいっぱいです：空き %2。</translation>
     </message>
     <message>
         <source>Already done.</source>

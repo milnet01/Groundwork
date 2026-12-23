@@ -827,7 +827,7 @@
     </message>
     <message>
         <source>Keeps the desktop smooth while a spinning hard drive is busy, by sharing the drive&apos;s time more fairly.</source>
-        <translation>जब कोई घूमने वाली हार्ड ड्राइव व्यस्त हो, तब ड्राइव का समय अधिक न्यायपूर्ण ढंग से बाँटकर डेस्कटॉप को सहज बनाए रखता है।</translation>
+        <translation>जब कोई घूमने वाली हार्ड ड्राइव व्यस्त हो, तब ड्राइव का समय ज़्यादा बराबर ढंग से बाँटकर डेस्कटॉप को सहज बनाए रखता है।</translation>
     </message>
     <message>
         <source>A drive&apos;s details could not be read.</source>
@@ -1189,7 +1189,7 @@
     </message>
     <message>
         <source>Downloads Microsoft&apos;s free web fonts, such as Arial and Times New Roman, under Microsoft&apos;s licence, so documents and websites look as intended.</source>
-        <translation>Microsoft के लाइसेंस के तहत Microsoft के मुफ़्त वेब फ़ॉन्ट, जैसे Arial और Times New Roman, डाउनलोड करता है, ताकि दस्तावेज़ और वेबसाइटें वैसी ही दिखें जैसी उन्हें दिखना चाहिए।</translation>
+        <translation>Microsoft के लाइसेंस के तहत Microsoft के मुफ़्त वेब फ़ॉन्ट, जैसे Arial और Times New Roman, डाउनलोड करता है, ताकि दस्तावेज़ और वेबसाइटें वैसी ही दिखें जैसी दिखनी चाहिए।</translation>
     </message>
     <message>
         <source>The software sources could not be searched.</source>
@@ -1365,7 +1365,7 @@
     </message>
     <message>
         <source>This folder is reached through a link that cannot be followed. Choose another.</source>
-        <translation>यह फ़ोल्डर एक ऐसे लिंक से पहुँचा जाता है जिसका पालन नहीं किया जा सकता। कोई दूसरा चुनें।</translation>
+        <translation>यह फ़ोल्डर एक ऐसे लिंक से खुलता है जिसका पीछा नहीं किया जा सकता। कोई दूसरा चुनें।</translation>
     </message>
     <message>
         <source>%1 is a file, not a folder.</source>
@@ -1801,7 +1801,7 @@
     </message>
     <message>
         <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
-        <translation>यह फ़ोल्डर एक ऐसे लिंक से पहुँचा जाता है जिसका पालन नहीं किया जा सकता, इसलिए इसकी जाँच नहीं की जा सकती।</translation>
+        <translation>यह फ़ोल्डर एक ऐसे लिंक से खुलता है जिसका पीछा नहीं किया जा सकता, इसलिए इसकी जाँच नहीं की जा सकती।</translation>
     </message>
     <message>
         <source>The service manager did not answer.</source>
@@ -2010,7 +2010,7 @@
     </message>
     <message>
         <source>Groundwork stopped unexpectedly. The details below say why.</source>
-        <translation>Groundwork अनपेक्षित रूप से रुक गया। नीचे दिए गए विवरण बताते हैं क्यों।</translation>
+        <translation>Groundwork अचानक रुक गया। नीचे दिए गए विवरण इसकी वजह बताते हैं।</translation>
     </message>
     <message>
         <source>%1: waiting</source>

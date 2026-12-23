@@ -258,7 +258,7 @@
     </message>
     <message>
         <source>OK</source>
-        <translation>OK</translation>
+        <translation>确定</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -316,7 +316,7 @@
     </message>
     <message>
         <source>Secure Boot is on, so you may be asked to approve a key at the next restart.</source>
-        <translation>Secure Boot 已开启，因此下次重启时可能会要求你批准一个密钥。</translation>
+        <translation>安全启动已开启，因此下次重启时可能会要求你批准一个密钥。</translation>
     </message>
     <message>
         <source>Installing the Broadcom Wi-Fi driver</source>
@@ -1011,7 +1011,7 @@
     </message>
     <message>
         <source>OK</source>
-        <translation>OK</translation>
+        <translation>确定</translation>
     </message>
     <message>
         <source>Please start Groundwork as yourself, not as root. It asks for the password when it needs it.</source>
@@ -1230,7 +1230,7 @@
     </message>
     <message>
         <source>Reading Groundwork&apos;s built-in freeze recorder script</source>
-        <translation>正在读取 Groundwork 内置的卡死记录脚本</translation>
+        <translation>正在读取 Groundwork 内置的死机记录脚本</translation>
     </message>
 </context>
 <context>
@@ -1889,7 +1889,7 @@
     </message>
     <message>
         <source>Secure Boot is on, so you may be asked to approve a key at the next restart.</source>
-        <translation>Secure Boot 已开启，因此下次重启时可能会要求你批准一个密钥。</translation>
+        <translation>安全启动已开启，因此下次重启时可能会要求你批准一个密钥。</translation>
     </message>
     <message>
         <source>Switching on NVIDIA&apos;s software source</source>
@@ -2578,7 +2578,7 @@
     </message>
     <message>
         <source>What would you like to do?</source>
-        <translation>您想做什么？</translation>
+        <translation>你想做什么？</translation>
     </message>
     <message>
         <source>Checking this computer…</source>
@@ -2614,7 +2614,7 @@
     </message>
     <message>
         <source>Saved setups (groundwork-setup-*.tar)</source>
-        <translation>保存的配置 (groundwork-setup-*.tar)</translation>
+        <translation>保存的配置（groundwork-setup-*.tar）</translation>
     </message>
     <message>
         <source>Ready to apply</source>

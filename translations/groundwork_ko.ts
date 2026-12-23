@@ -250,7 +250,7 @@
     </message>
     <message>
         <source>Type your password (the password for %1).</source>
-        <translation>내 비밀번호(%1의 비밀번호)를 입력하세요.</translation>
+        <translation>비밀번호(%1의 비밀번호)를 입력하세요.</translation>
     </message>
     <message>
         <source>Password</source>
@@ -258,7 +258,7 @@
     </message>
     <message>
         <source>OK</source>
-        <translation>OK</translation>
+        <translation>확인</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -316,7 +316,7 @@
     </message>
     <message>
         <source>Secure Boot is on, so you may be asked to approve a key at the next restart.</source>
-        <translation>Secure Boot가 켜져 있으므로 다음에 다시 시작할 때 키를 승인하라는 요청이 나타날 수 있습니다.</translation>
+        <translation>보안 부팅이 켜져 있으므로 다음에 다시 시작할 때 키를 승인하라는 요청이 나타날 수 있습니다.</translation>
     </message>
     <message>
         <source>Installing the Broadcom Wi-Fi driver</source>
@@ -1011,7 +1011,7 @@
     </message>
     <message>
         <source>OK</source>
-        <translation>OK</translation>
+        <translation>확인</translation>
     </message>
     <message>
         <source>Please start Groundwork as yourself, not as root. It asks for the password when it needs it.</source>
@@ -1678,7 +1678,7 @@
     </message>
     <message>
         <source>Room to hibernate takes %1, %2 % of the space this layout uses.</source>
-        <translation>&quot;최대 절전 모드용 공간&quot;은 %1을(를) 차지합니다. 이 레이아웃이 쓰는 공간의 %2 %입니다.</translation>
+        <translation>&quot;최대 절전 모드용 공간&quot;은 %1을(를) 차지합니다. 이 레이아웃이 쓰는 공간의 %2%입니다.</translation>
     </message>
     <message>
         <source>The drive will hold:</source>
@@ -1889,7 +1889,7 @@
     </message>
     <message>
         <source>Secure Boot is on, so you may be asked to approve a key at the next restart.</source>
-        <translation>Secure Boot가 켜져 있으므로 다음에 다시 시작할 때 키를 승인하라는 요청이 나타날 수 있습니다.</translation>
+        <translation>보안 부팅이 켜져 있으므로 다음에 다시 시작할 때 키를 승인하라는 요청이 나타날 수 있습니다.</translation>
     </message>
     <message>
         <source>Switching on NVIDIA&apos;s software source</source>

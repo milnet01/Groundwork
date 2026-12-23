@@ -458,7 +458,7 @@
     </message>
     <message>
         <source>Changes system settings: puts back your firewall&apos;s zones and services, and its default zone. A file it replaces is kept beside it as a numbered copy.</source>
-        <translation>Verander stelselinstellings: sit jou brandmuur se sones en dienste, en sy verstek-sone, terug. &apos;n Lêer wat dit vervang, word langsaan as &apos;n genommerde kopie gehou.</translation>
+        <translation>Verander stelselinstellings: sit jou brandmuur se sones en dienste, en sy versteksone, terug. &apos;n Lêer wat dit vervang, word langsaan as &apos;n genommerde kopie gehou.</translation>
     </message>
     <message>
         <source>Putting your firewall rules back</source>
@@ -649,7 +649,7 @@
     <name>gw::CheckRunner</name>
     <message>
         <source>The check gave no reason.</source>
-        <translation>Geen rede is deur die kontrole gegee nie.</translation>
+        <translation>Die kontrole het geen rede gegee nie.</translation>
     </message>
     <message>
         <source>already done</source>
@@ -843,7 +843,7 @@
     </message>
     <message>
         <source>Setting up the spinning hard drives</source>
-        <translation>Stel die draaiende hardeskywe op</translation>
+        <translation>Besig om die draaiende hardeskywe op te stel</translation>
     </message>
 </context>
 <context>
@@ -873,7 +873,7 @@
     </message>
     <message>
         <source>In use: %1 is swap.</source>
-        <translation>In gebruik: %1 is aktiewe ruilspasie.</translation>
+        <translation>In gebruik: %1 is ruilspasie.</translation>
     </message>
     <message>
         <source>Groundwork could not list the drives: lsblk did not work. Press Look again.</source>
@@ -965,7 +965,7 @@
     </message>
     <message>
         <source>%1, system: mount it at / and format it as Btrfs, with snapshots on.</source>
-        <translation>%1, stelsel: koppel dit by / en formateer dit as Btrfs, met kiekies aan.</translation>
+        <translation>%1, stelsel: koppel dit by / en formateer dit as Btrfs, met momentopnames aan.</translation>
     </message>
     <message>
         <source>%1, home: mount it at /home, and do not format it.</source>
@@ -1365,7 +1365,7 @@
     </message>
     <message>
         <source>This folder is reached through a link that cannot be followed. Choose another.</source>
-        <translation>Hierdie gids word bereik deur ’n skakel wat nie gevolg kan word nie. Kies ’n ander een.</translation>
+        <translation>Hierdie vouer word bereik deur &apos;n skakel wat nie gevolg kan word nie. Kies &apos;n ander een.</translation>
     </message>
     <message>
         <source>%1 is a file, not a folder.</source>
@@ -1614,7 +1614,7 @@
     </message>
     <message>
         <source>Turning sleep off and keeping hibernate</source>
-        <translation>Skakel slaap af en hou hibernasie</translation>
+        <translation>Besig om slaap af te skakel en hibernasie te hou</translation>
     </message>
 </context>
 <context>
@@ -1680,7 +1680,7 @@
     </message>
     <message>
         <source>Room to hibernate takes %1, %2 % of the space this layout uses.</source>
-        <translation>Ruimte vir hibernasie neem %1, %2 % van die spasie wat hierdie uitleg gebruik.</translation>
+        <translation>Ruimte vir hibernasie neem %1, %2% van die spasie wat hierdie uitleg gebruik.</translation>
     </message>
     <message>
         <source>The drive will hold:</source>
@@ -1738,19 +1738,19 @@
     </message>
     <message>
         <source>Writing the RAM protection settings</source>
-        <translation>Skryf die RAM-beskerming se instellings</translation>
+        <translation>Besig om die RAM-beskerming se instellings te skryf</translation>
     </message>
     <message>
         <source>Installing the memory watchdog</source>
-        <translation>Installeer die geheuewaghond</translation>
+        <translation>Besig om die geheuewaghond te installeer</translation>
     </message>
     <message>
         <source>Reloading the service manager</source>
-        <translation>Herlaai die diensbestuurder</translation>
+        <translation>Besig om die diensbestuurder te herlaai</translation>
     </message>
     <message>
         <source>Switching the memory watchdog on</source>
-        <translation>Skakel die geheuewaghond aan</translation>
+        <translation>Besig om die geheuewaghond aan te skakel</translation>
     </message>
 </context>
 <context>
@@ -1801,7 +1801,7 @@
     </message>
     <message>
         <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
-        <translation>Hierdie gids word bereik deur ’n skakel wat nie gevolg kan word nie, so dit kan nie nagegaan word nie.</translation>
+        <translation>Hierdie vouer word bereik deur &apos;n skakel wat nie gevolg kan word nie, so dit kan nie nagegaan word nie.</translation>
     </message>
     <message>
         <source>The service manager did not answer.</source>
@@ -2104,7 +2104,7 @@
     </message>
     <message>
         <source>The largest: %1.</source>
-        <translation>Die grootstes: %1.</translation>
+        <translation>Die grootste: %1.</translation>
     </message>
     <message>
         <source>What to save could not be written to %1, so nothing was saved.</source>
@@ -2298,7 +2298,7 @@
     </message>
     <message>
         <source>Lets you restart a frozen computer safely from the keyboard, instead of holding the power button.</source>
-        <translation>Laat jou toe om &apos;n rekenaar wat gevries het veilig van die sleutelbord af te herbegin, eerder as om die aan-knoppie in te hou.</translation>
+        <translation>Laat jou toe om &apos;n rekenaar wat gevries het veilig van die sleutelbord af te herbegin, eerder as om die aanknoppie in te hou.</translation>
     </message>
     <message>
         <source>The kernel&apos;s setting could not be read.</source>
@@ -2314,7 +2314,7 @@
     </message>
     <message>
         <source>Switching the emergency keys on</source>
-        <translation>Skakel die noodsleutels aan</translation>
+        <translation>Besig om die noodsleutels aan te skakel</translation>
     </message>
 </context>
 <context>
@@ -2402,7 +2402,7 @@
     </message>
     <message>
         <source>Refreshing the software sources</source>
-        <translation>Besig om die sagtewarebronne te verfris</translation>
+        <translation>Besig om die sagtewarebronne te vernuwe</translation>
     </message>
     <message>
         <source>Installing the waiting updates</source>
@@ -2460,7 +2460,7 @@
     </message>
     <message>
         <source>Spreading out the maintenance jobs</source>
-        <translation>Versprei die onderhoudstake</translation>
+        <translation>Besig om die onderhoudstake te versprei</translation>
     </message>
 </context>
 <context>
@@ -2483,7 +2483,7 @@
     </message>
     <message>
         <source>Turn off Fast Startup, in Windows&apos; Power Options. Otherwise Windows leaves its partition half-closed, and Linux must not touch it.</source>
-        <translation>Skakel Fast Startup af, in Windows se Power Options. Anders laat Windows sy partisie halfoop, en Linux mag dit nie aanraak nie.</translation>
+        <translation>Skakel Fast Startup af, in Windows se Power Options. Anders laat Windows sy partisie half toe, en Linux mag dit nie aanraak nie.</translation>
     </message>
     <message>
         <source>Check whether BitLocker is on. If it is, write down its recovery key.</source>
@@ -2522,7 +2522,7 @@
     </message>
     <message>
         <source>What a desktop needs for things to work.</source>
-        <translation>Wat &apos;n rekenaar nodig het sodat dinge werk.</translation>
+        <translation>Wat &apos;n werkskerm nodig het sodat dinge werk.</translation>
     </message>
     <message>
         <source>That the system can recover and is protected.</source>
@@ -2558,7 +2558,7 @@
     </message>
     <message>
         <source>Groundwork sets up this computer the way you want. Each page offers a level of choices, from essentials to extras. Nothing changes until you press Apply.</source>
-        <translation>Groundwork stel jou rekenaar in soos jy verkies. Elke bladsy bied keuses, van die noodsaaklike tot die ekstras. Niks verander voor jy op Pas toe klik nie.</translation>
+        <translation>Groundwork stel hierdie rekenaar op soos jy wil. Elke bladsy bied &apos;n vlak van keuses, van noodsaaklikhede tot ekstras. Niks verander voor jy Pas toe druk nie.</translation>
     </message>
     <message>
         <source>Language:</source>

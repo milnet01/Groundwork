@@ -258,7 +258,7 @@
     </message>
     <message>
         <source>OK</source>
-        <translation>OK</translation>
+        <translation>確定</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -991,7 +991,7 @@
     </message>
     <message>
         <source>OK</source>
-        <translation>OK</translation>
+        <translation>確定</translation>
     </message>
     <message>
         <source>System: %1</source>
@@ -1403,7 +1403,7 @@
     </message>
     <message>
         <source>Putting the project in place</source>
-        <translation>正在把專案放到定位</translation>
+        <translation>正在將專案放到正確位置</translation>
     </message>
 </context>
 <context>
@@ -1584,7 +1584,7 @@
     </message>
     <message>
         <source>Turns sleep off and keeps hibernate, which saves your work to the disk and switches the computer off. For computers that do not wake properly from sleep.</source>
-        <translation>關閉睡眠並保留休眠。休眠會把你的工作儲存到磁碟，然後關閉電腦。適用於無法從睡眠中正常喚醒的電腦。</translation>
+        <translation>關閉睡眠並保留休眠。休眠會把您的工作儲存到磁碟，然後關閉電腦。適用於無法從睡眠中正常喚醒的電腦。</translation>
     </message>
     <message>
         <source>Secure Boot is on, and it stops the computer hibernating.</source>
@@ -1716,7 +1716,7 @@
     </message>
     <message>
         <source>When memory runs short, keeps the desktop working and closes the app using the most memory, instead of letting the whole computer freeze. Takes full effect after you next log in.</source>
-        <translation>當記憶體不足時，讓桌面持續運作，並關閉使用最多記憶體的應用程式，而不是讓整台電腦當住。您下次登入後完全生效。</translation>
+        <translation>當記憶體不足時，讓桌面持續運作，並關閉使用最多記憶體的應用程式，而不是讓整台電腦當機。您下次登入後完全生效。</translation>
     </message>
     <message>
         <source>The service manager did not answer.</source>
@@ -2295,7 +2295,7 @@
     </message>
     <message>
         <source>Lets you restart a frozen computer safely from the keyboard, instead of holding the power button.</source>
-        <translation>讓您在電腦當住時用鍵盤安全地重新啟動，而不必長按電源鍵。</translation>
+        <translation>讓您在電腦當機時用鍵盤安全地重新啟動，而不必長按電源鍵。</translation>
     </message>
     <message>
         <source>The kernel&apos;s setting could not be read.</source>
@@ -2881,7 +2881,7 @@
     </message>
     <message>
         <source>Putting the setup file in place</source>
-        <translation>正在將組態檔案放到定位</translation>
+        <translation>正在放置組態檔案</translation>
     </message>
     <message>
         <source>Saved to %1.</source>
