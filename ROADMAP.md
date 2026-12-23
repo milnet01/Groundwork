@@ -2010,7 +2010,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0144] **A restored drive can lose its old folder, so shares pointing there find nothing.**
+- ✅ [GRND-0144] **A restored drive can lose its old folder, so shares pointing there find nothing.**
   Review type: Codebase. Severity: HIGH. From: V-022 (RC-04 (3-verify
   "drives before sharing")).
   src/carry/carrieditems.cpp:606-617,554-567;
@@ -2126,7 +2126,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0154] **The print service can restart itself while printers are being restored.**
+- ✅ [GRND-0154] **The print service can restart itself while printers are being restored.**
   Review type: Codebase. Severity: MEDIUM. From: V-029 (RC-11).
   src/carry/carrieditems.cpp:458-460
   Ran: systemctl show cups.service gives TriggeredBy=cups.path
@@ -2136,7 +2136,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0155] **The same drive written two ways can be added to the start-up list twice.**
+- ✅ [GRND-0155] **The same drive written two ways can be added to the start-up list twice.**
   Review type: Codebase. Severity: MEDIUM. From: V-030 (RC-12).
   src/carry/carrieditems.cpp:545-566
   Read: sources compared as text; LABEL=, UUID= and by-uuid path never
@@ -2146,7 +2146,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0156] **Swapped drive folders are reported as already set up, with no note.**
+- ✅ [GRND-0156] **Swapped drive folders are reported as already set up, with no note.**
   Review type: Codebase. Severity: MEDIUM. From: V-031 (RC-13 + lead
   carrieditems.cpp:559-560 (also RD-09 comment); RD-09).
   src/carry/carrieditems.cpp:559-560; src/carry/carrieditems.cpp:559-560
@@ -2159,18 +2159,22 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0157] **Restoring apps installed just for you still asks for the password, and refusing stops everything.**
+- 🚧 [GRND-0157] **Restoring apps installed just for you still asks for the password, and refusing stops everything.**
   Review type: Codebase. Severity: MEDIUM. From: V-032 (A2).
   src/carry/carrieditems.cpp:207,587-592; src/worker/worker.cpp:347-360
   Read: any flathub app adds the system-wide flathub item (which pulls
   system-update) even if all apps are user ones; a refused password
   returns AuthFailed for the whole run.
+  2026-12-23: apps installed just for you no longer wait for the
+  password (3661262). Open: a refused password still ends the whole run
+  (worker.cpp Auth::Failed); carrying on with items that need no
+  password is a decision for the user.
   **Layman:** Restoring your own apps asks for a password it does not need, and saying no stops the whole restore.
   Kind: review-fix.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0158] **One settings folder that is a shortcut stops all settings being restored.**
+- ✅ [GRND-0158] **One settings folder that is a shortcut stops all settings being restored.**
   Review type: Codebase. Severity: MEDIUM. From: V-033 (A3).
   src/carry/carrieditems.cpp:41-57,309-312
   Ran tar --diff with a symlinked folder: exit 2, "Cannot stat: Invalid
@@ -2181,7 +2185,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0159] **On computers set to keep new files private, settings the app writes cannot be read back, so lists and protections are lost.**
+- ✅ [GRND-0159] **On computers set to keep new files private, settings the app writes cannot be read back, so lists and protections are lost.**
   Review type: Codebase. Severity: MEDIUM. From: V-034 (RC-21).
   src/core/item.h:68-79; src/items/networksharesitem.cpp:290
   dd and mkdir set no mode; man sudoers: umask_override is off by
@@ -2192,7 +2196,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: core.
 
-- 📋 [GRND-0160] **A project copy can stop for ever waiting for a password typed in a terminal.**
+- ✅ [GRND-0160] **A project copy can stop for ever waiting for a password typed in a terminal.**
   Review type: Codebase. Severity: MEDIUM. From: V-035 (RC-23).
   src/github/github.cpp:218-224; src/worker/worker.cpp:86-129;
   src/gui/wizard.cpp:885-886
@@ -2204,7 +2208,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: github.
 
-- 📋 [GRND-0161] **One old GitHub account with a dead sign-in blocks the whole job.**
+- ✅ [GRND-0161] **One old GitHub account with a dead sign-in blocks the whole job.**
   Review type: Codebase. Severity: MEDIUM. From: V-036 (RC-24).
   src/github/github.cpp:93; src/worker/worker.cpp:852
   gh 2.108.0 auth status --help: "If an account on any host ... has
@@ -2271,7 +2275,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0167] **Settings readers for system services disagree, so a wake delay written with spaces or kept in /run is not noticed.**
+- ✅ [GRND-0167] **Settings readers for system services disagree, so a wake delay written with spaces or kept in /run is not noticed.**
   Review type: Debt. Severity: MEDIUM. From: V-042 (RD-04; Readability:
   wakeitem.cpp:40).
   src/items/wakeitem.cpp:35-53; logcapitem.cpp:26-49;
@@ -2284,7 +2288,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0168] **Drives that share one ID (two-disk btrfs, copied disks) get repeated start-up entries.**
+- ✅ [GRND-0168] **Drives that share one ID (two-disk btrfs, copied disks) get repeated start-up entries.**
   Review type: Codebase. Severity: MEDIUM. From: V-043 (RC-17).
   src/items/extradrivesitem.cpp:163-164 (and :88)
   Probe, three devices with one UUID: three fstab lines, two identical,
@@ -2294,7 +2298,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0169] **If one drive fails to connect, the others are left unconnected but the item still shows as done.**
+- ✅ [GRND-0169] **If one drive fails to connect, the others are left unconnected but the item still shows as done.**
   Review type: Codebase. Severity: MEDIUM. From: V-044 (RC-18).
   src/items/extradrivesitem.cpp:202-218; src/worker/worker.cpp:347-355;
   extradrivesitem.cpp:181-182
@@ -2305,7 +2309,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0170] **An empty new drive that is open on the desktop is never handed to you, so you cannot save files to it.**
+- ✅ [GRND-0170] **An empty new drive that is open on the desktop is never handed to you, so you cannot save files to it.**
   Review type: Codebase. Severity: MEDIUM. From: V-045 (RC-19).
   src/items/extradrivesitem.cpp:210-211
   Probe with a /run/media mount point: fstab line and daemon-reload
@@ -2315,7 +2319,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0171] **Hand-edited software source files are misread (enabled=yes, spaces round =), and two readers disagree.**
+- ✅ [GRND-0171] **Hand-edited software source files are misread (enabled=yes, spaces round =), and two readers disagree.**
   Review type: Debt. Severity: MEDIUM. From: V-046 (RD-26; Readability:
   packman.cpp:45).
   src/items/packman.cpp:42-45; carry/carry.cpp:238-253;
@@ -2341,7 +2345,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0173] **A full USB stick or save folder is not reported as full.**
+- ✅ [GRND-0173] **A full USB stick or save folder is not reported as full.**
   Review type: Codebase. Severity: MEDIUM. From: V-048 (RC-15, A5).
   src/worker/worker.cpp:169-196
   `df` is asked only about / /opt /usr /var and home; the save-setup
