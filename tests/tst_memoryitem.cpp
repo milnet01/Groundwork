@@ -110,6 +110,25 @@ private slots:
         QVERIFY(r.detail.contains(QStringLiteral("earlyoom")));
     }
 
+    // earlyoom installed but not both switched on and running is no watchdog.
+    void anIdleEarlyoomIsNotDone_data()
+    {
+        QTest::addColumn<QByteArray>("enabled");
+        QTest::addColumn<QByteArray>("active");
+        QTest::newRow("on, not running") << QByteArray("enabled") << QByteArray("inactive");
+        QTest::newRow("running, not on") << QByteArray("disabled") << QByteArray("active");
+    }
+    void anIdleEarlyoomIsNotDone()
+    {
+        QFETCH(QByteArray, enabled);
+        QFETCH(QByteArray, active);
+        write(m_units->filePath(QStringLiteral("earlyoom.enabled")), enabled);
+        write(m_units->filePath(QStringLiteral("earlyoom.active")), active);
+        const gw::CheckResult r = gw::MemoryItem().check(context());
+        QCOMPARE(r.state, gw::CheckState::NotDone);
+        QVERIFY2(!r.detail.contains(QStringLiteral("earlyoom")), qPrintable(r.detail));
+    }
+
     void aMissingWatchdogIsInstalledFirst()
     {
         const gw::CheckResult r = gw::MemoryItem().check(context());
@@ -151,7 +170,12 @@ private slots:
         QVERIFY(!session.contains("ManagedOOM"));
         QVERIFY(inputFor(s, QStringLiteral("/etc/systemd/system/user@.service.d/50-groundwork-memory.conf"))
                     .contains("Delegate=pids memory cpu io\n"));
-        QVERIFY(!inputFor(s, QStringLiteral("/etc/systemd/oomd.conf.d/50-groundwork-memory.conf")).isEmpty());
+        // systemd-oomd acts well before swap is full (oomd.conf(5)'s [OOM] keys).
+        const QByteArray oomd = inputFor(s, QStringLiteral("/etc/systemd/oomd.conf.d/50-groundwork-memory.conf"));
+        QVERIFY2(oomd.contains("\n[OOM]\n"), oomd.constData());
+        QVERIFY2(oomd.contains("\nSwapUsedLimit=40%\n"), oomd.constData());
+        QVERIFY2(oomd.contains("\nDefaultMemoryPressureLimit=50%\n"), oomd.constData());
+        QVERIFY2(oomd.contains("\nDefaultMemoryPressureDurationSec=20s\n"), oomd.constData());
     }
 
     // A small machine's desktop gets a smaller floor, so apps keep room.

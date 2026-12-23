@@ -41,6 +41,16 @@ private slots:
         QCOMPARE(state(), gw::CheckState::NotNeeded);
     }
 
+    // A timer the system maker switched on, by a link under /usr/lib, runs
+    // too, so it needs the delay.
+    void aTimerSwitchedOnByTheSystemMakerCounts()
+    {
+        timer(QStringLiteral("logrotate"), "OnCalendar=daily\n", false);
+        QCOMPARE(state(), gw::CheckState::Done); // off: it cannot pile up
+        write(QStringLiteral("usr/lib/systemd/system/timers.target.wants/logrotate.timer"), {});
+        QCOMPARE(state(), gw::CheckState::NotDone);
+    }
+
     // A delay in the unit file or in a drop-in counts; a later 0 cancels it.
     void doneOnlyWhenEveryTimerFoundHasADelay()
     {
