@@ -7,6 +7,8 @@
 #include "gui/githubpages.h"
 
 #include <QDir>
+#include <QClipboard>
+#include <QDesktopServices>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
@@ -17,6 +19,7 @@
 #include <QProcess>
 #include <QPushButton>
 #include <QTemporaryDir>
+#include <QUrl>
 #include <QtTest>
 #include <QWizard>
 
@@ -39,7 +42,8 @@ case "$1 $2" in
     touch "$FAKE_SIGNED_IN"
     exit 0;;
   "api user") echo someone; exit 0;;
-  "repo list") echo '[{"nameWithOwner":"someone/project","isPrivate":false,"isFork":false,"diskUsage":10}]'; exit 0;;
+  "repo list") if [ -n "$FAKE_LIST_FAILS" ]; then echo '[]'; exit 1; fi
+    echo '[{"nameWithOwner":"someone/project","isPrivate":false,"isFork":false,"diskUsage":10}]'; exit 0;;
   "auth setup-git") exit 0;;
   "repo clone") mkdir "$4"; exit 0;;
 esac
@@ -63,6 +67,10 @@ case " $* " in *" -v "*) exit 0;; esac
 while [ $# -gt 0 ]; do case "$1" in -n|-A) shift;; --) shift; break;; *) break;; esac; done
 exec "$@"
 )";
+
+// What this program logged, kept by keepMessage while a test installs it.
+QStringList g_messages;
+void keepMessage(QtMsgType, const QMessageLogContext &, const QString &text) { g_messages << text; }
 
 } // namespace
 
@@ -98,7 +106,12 @@ class TstGithub : public QObject
         QProcess p;
         p.setProcessEnvironment(m_env);
         p.start(QStringLiteral(GROUNDWORK_BIN), QStringList{QStringLiteral("--worker")} + args);
-        p.waitForFinished(30000);
+        // A Worker that hangs or crashes is never read as exit 0.
+        if (!p.waitForFinished(30000) || p.exitStatus() != QProcess::NormalExit) {
+            p.kill();
+            p.waitForFinished();
+            return -1;
+        }
         if (out)
             *out = p.readAllStandardOutput();
         return p.exitCode();
@@ -109,17 +122,29 @@ class TstGithub : public QObject
         writeFile(path, QJsonDocument(QJsonObject{{"folder", folder}, {"repos", repos}}).toJson());
         return path;
     }
+    // Every file under the test's folder but the fakes themselves.
     QByteArray everythingWritten() const
     {
         QByteArray all;
-        QDirIterator it(m_state, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+        QDirIterator it(m_dir->path(), QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
         while (it.hasNext()) {
-            QFile f(it.next());
+            const QString path = it.next();
+            if (path.startsWith(m_bin + QLatin1Char('/')))
+                continue;
+            QFile f(path);
             if (f.open(QIODevice::ReadOnly))
                 all += f.readAll();
         }
         return all;
     }
+
+public slots:
+    // Stands in for the browser (GRND-0176).
+    void openUrl(const QUrl &url) { m_opened = url; }
+
+private:
+    QUrl m_opened;
+
 
 private slots:
     void init()
@@ -149,6 +174,7 @@ private slots:
         qputenv("FAKE_GH_CONTINUE", m_dir->filePath(QStringLiteral("continue")).toUtf8());
         qunsetenv("FAKE_LOGIN_FAILS");
         qunsetenv("FAKE_NO_GH");
+        qunsetenv("FAKE_LIST_FAILS");
         // This process runs gh itself, through the same PATH.
         QVERIFY(gw_test::fakesFirst(m_bin, m_env.value(QStringLiteral("PATH")), {QStringLiteral("sudo")}));
     }
@@ -482,11 +508,80 @@ private slots:
         }
     }
 
-    // INV-1: the code reaches the page and nothing else.
+    // INV-1: the code reaches the page and nothing else: no message this
+    // program logs and no file it writes, through to a finished sign-in.
     void theCodeIsNotLogged()
     {
-        QVERIFY(QDir().mkpath(m_state + QStringLiteral("/groundwork/logs")));
-        writeFile(m_state + QStringLiteral("/groundwork/logs/earlier.log"), "a line\n");
+        g_messages.clear();
+        const QtMessageHandler old = qInstallMessageHandler(keepMessage);
+        const auto restore = qScopeGuard([old] { qInstallMessageHandler(old); });
+        gw::GithubChoice choice;
+        choice.survey = [] { return gw::surveyGithub(gw::CheckContext(gw::FileReader())); };
+        QWizard wizard;
+        auto *page = new gw::GithubSignInPage(&choice);
+        wizard.addPage(page);
+        wizard.addPage(new QWizardPage);
+        wizard.show();
+        page->findChild<QPushButton *>(QStringLiteral("signIn"))->click();
+        QTRY_COMPARE(page->findChild<QLabel *>(QStringLiteral("oneTimeCode"))->text(), QStringLiteral("ABCD-1234"));
+        writeFile(qEnvironmentVariable("FAKE_GH_CONTINUE"), "");
+        QTRY_VERIFY_WITH_TIMEOUT(wizard.currentPage() != page, 10000);
+        QVERIFY(choice.found.signedIn);
+        for (const QString &message : std::as_const(g_messages))
+            QVERIFY2(!message.contains(QLatin1String("ABCD-1234")), qPrintable(message));
+        QVERIFY(!everythingWritten().contains("ABCD-1234"));
+    }
+
+    // GRND-0176: a list gh could not give is damaged, never an empty one.
+    void aListGhCouldNotGiveIsDamaged()
+    {
+        writeFile(qEnvironmentVariable("FAKE_SIGNED_IN"), "");
+        qputenv("FAKE_LIST_FAILS", "1");
+        const gw::GithubSurvey survey = gw::surveyGithub(gw::CheckContext(gw::FileReader()));
+        QVERIFY(survey.signedIn);
+        QVERIFY(survey.listDamaged);
+        QVERIFY(survey.repositories.isEmpty());
+    }
+
+    // GRND-0176: choices that cannot be written stop the copy, saying where.
+    void choicesThatCannotBeWrittenStopTheCopy()
+    {
+        const QString notAFolder = m_dir->filePath(QStringLiteral("a-file"));
+        writeFile(notAFolder, "x");
+        gw::GithubChoice choice;
+        choice.choicesPath = notAFolder + QStringLiteral("/github-choices.json");
+        gw::GithubFolderPage page(&choice);
+        QVERIFY(!page.validatePage());
+        bool said = false;
+        for (const QLabel *label : page.findChildren<QLabel *>())
+            said = said || (!label->isHidden() && label->text().contains(QLatin1String("could not be written")));
+        QVERIFY(said);
+    }
+
+    // GRND-0176: the plain-file warning from signing in shows on the
+    // projects page.
+    void theSignInWarningShowsWithTheProjects()
+    {
+        gw::GithubChoice choice;
+        choice.signInNote = QStringLiteral("kept in a plain file");
+        choice.found.signedIn = true;
+        choice.found.repositories = *gw::parseRepositories(
+            R"([{"nameWithOwner":"someone/project","isPrivate":false,"isFork":false,"diskUsage":10}])");
+        gw::GithubProjectsPage page(&choice);
+        page.initializePage();
+        bool shown = false;
+        for (const QLabel *label : page.findChildren<QLabel *>())
+            shown = shown || (!label->isHidden() && label->text().contains(choice.signInNote));
+        QVERIFY(shown);
+    }
+
+    // GRND-0176: Copy puts the code on the clipboard; Open opens GitHub's
+    // device page.
+    void copyAndOpenDoWhatTheySay()
+    {
+        QDesktopServices::setUrlHandler(QStringLiteral("https"), this, "openUrl");
+        const auto unset = qScopeGuard([] { QDesktopServices::unsetUrlHandler(QStringLiteral("https")); });
+        m_opened.clear();
         gw::GithubChoice choice;
         QWizard wizard;
         auto *page = new gw::GithubSignInPage(&choice);
@@ -494,11 +589,29 @@ private slots:
         wizard.show();
         page->findChild<QPushButton *>(QStringLiteral("signIn"))->click();
         QTRY_COMPARE(page->findChild<QLabel *>(QStringLiteral("oneTimeCode"))->text(), QStringLiteral("ABCD-1234"));
-        const QString folder = m_dir->filePath(QStringLiteral("Projects"));
-        QByteArray out;
-        QCOMPARE(worker({QStringLiteral("--copy-github"), choices(folder, {"someone/project"})}, &out), 0);
-        QVERIFY(!out.contains("ABCD-1234"));
-        QVERIFY(!everythingWritten().contains("ABCD-1234"));
+        QApplication::clipboard()->clear();
+        page->findChild<QPushButton *>(QStringLiteral("copyCode"))->click();
+        QCOMPARE(QApplication::clipboard()->text(), QStringLiteral("ABCD-1234"));
+        page->findChild<QPushButton *>(QStringLiteral("openBrowser"))->click();
+        QCOMPARE(m_opened, QUrl(QStringLiteral("https://github.com/login/device")));
+    }
+
+    // GRND-0176: gh that cannot start ends the sign-in, and it can be tried again.
+    void ghThatCannotStartCanBeTriedAgain()
+    {
+        QVERIFY(QFile::remove(m_bin + QStringLiteral("/gh")));
+        qputenv("PATH", m_bin.toUtf8()); // cleanup() puts it back
+        gw::GithubChoice choice;
+        QWizard wizard;
+        auto *page = new gw::GithubSignInPage(&choice);
+        wizard.addPage(page);
+        wizard.show();
+        auto *start = page->findChild<QPushButton *>(QStringLiteral("signIn"));
+        auto *status = page->findChild<QLabel *>(QStringLiteral("signInStatus"));
+        start->click();
+        QTRY_VERIFY(start->isEnabled());
+        QVERIFY2(status->text().contains(QLatin1String("did not finish")), qPrintable(status->text()));
+        QVERIFY(!page->isComplete());
     }
 };
 
