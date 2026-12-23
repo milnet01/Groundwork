@@ -170,7 +170,7 @@ off, and Save is unavailable while it is on.
 
 The same table marks secrets. At least: `.ssh`, `.gnupg`, `.pki`,
 `.password-store`, `.netrc`, `.git-credentials`, `.docker`, `.aws`,
-`.kube`, `.mozilla`, `.thunderbird`, `.claude`, `.claude.json`,
+`.kube`, `.mozilla`, `.thunderbird`, `.claude`, `.claude.json*`,
 `.oscrc`, `.npmrc`, `.pypirc`, `.cargo` (GRND-0112); in `.config`:
 `google-chrome*`, `chromium`, `BraveSoftware`, `microsoft-edge*`,
 `vivaldi`, `opera`, `gh`, `gcloud`, `rclone`, `discord`, `osc`; and the `.var/app` folders of

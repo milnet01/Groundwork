@@ -37,9 +37,10 @@ const QStringList kSecrets{
     QStringLiteral(".docker"),
     QStringLiteral(".aws"),
     QStringLiteral(".kube"),
-    // Sign-ins for Claude Code, OBS, npm, PyPI and Cargo (GRND-0112).
+    // Sign-ins for Claude Code, OBS, npm, PyPI and Cargo (GRND-0112), and
+    // Claude Code's backup and half-written copies of its file (GRND-0131).
     QStringLiteral(".claude"),
-    QStringLiteral(".claude.json"),
+    QStringLiteral(".claude.json*"),
     QStringLiteral(".config/osc"),
     QStringLiteral(".oscrc"),
     QStringLiteral(".npmrc"),

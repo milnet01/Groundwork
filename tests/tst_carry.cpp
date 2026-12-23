@@ -388,7 +388,9 @@ private slots:
             QVERIFY2(one.size() == 1 && one.first().secret, path);
         }
         // GRND-0112: sign-ins for Claude Code, OBS, npm, PyPI and Cargo.
-        for (const char *path : {".claude", ".claude.json", ".config/osc", ".oscrc", ".npmrc", ".pypirc", ".cargo"}) {
+        // GRND-0131: Claude Code's backup and half-written copies hold the same sign-in.
+        for (const char *path : {".claude", ".claude.json", ".claude.json.backup", ".claude.json.bak.1",
+                                 ".claude.json.tmp.123", ".config/osc", ".oscrc", ".npmrc", ".pypirc", ".cargo"}) {
             const QList<gw::SettingsRow> one = gw::groupSettings({QString::fromLatin1(path)});
             QVERIFY2(one.size() == 1 && one.first().secret, path);
         }
