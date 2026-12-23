@@ -48,7 +48,17 @@ esac
 # shellcheck source=scripts/ci-tools.env
 . scripts/ci-tools.env
 
-step() { printf '\n=== %s ===\n' "$1" >&2; }
+# Progress for quiet-machine, which GitHub's runner does not have: each
+# step after the first marks the one before it finished, and report() marks
+# the last. Six steps in --docs, eight in the full gate.
+STEPS_STARTED=0
+progress() { command -v quiet-machine >/dev/null && quiet-machine tasks "$1" || true; }
+if (( DOCS_ONLY )); then progress 6; else progress 8; fi
+
+step() {
+    if (( STEPS_STARTED++ > 0 )); then progress +1; fi
+    printf '\n=== %s ===\n' "$1" >&2
+}
 fail() { printf 'local-ci: %s\n' "$1" >&2; exit 1; }
 
 # A check that did not run must not look like one that passed. Locally a
@@ -142,6 +152,7 @@ fi
 printf 'none found\n' >&2
 
 report() {
+    progress +1
     if (( ${#PROBLEMS[@]} )); then
         printf '\nlocal-ci: %s passed, but NOT everything GitHub checks ran as GitHub runs it:\n' "$1" >&2
         printf '  - %s\n' "${PROBLEMS[@]}" >&2
