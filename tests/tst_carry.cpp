@@ -445,6 +445,32 @@ private slots:
                                        QStringLiteral(".var/app/org.kde.kate/config")}));
     }
 
+    // GRND-0203: the package list and the settings' sizes each take seconds
+    // (5 s and 14 s measured 2026-12-23), so the two are read at once.
+    void theProgramsAndTheSettingsAreGatheredTogether()
+    {
+        // Each waits up to 3 s for the other to start, and says when it did.
+        const QByteArray meet = "meet() { touch \"$FAKE_MEET.$1\"; i=0; "
+                                "while [ ! -f \"$FAKE_MEET.$2\" ] && [ $i -lt 30 ]; do sleep 0.1; i=$((i+1)); done; "
+                                "[ -f \"$FAKE_MEET.$2\" ] && echo \"met $1\" >> \"$FAKE_MEET.log\"; }\n";
+        writeFile(m_bin + QStringLiteral("/zypper"), "#!/bin/sh\n" + meet + "meet zypper du\ncat \"$FAKE_ZYPPER_OUT\"\n", true);
+        writeFile(m_bin + QStringLiteral("/du"), "#!/bin/sh\n" + meet + "meet du zypper\nexec /usr/bin/du \"$@\"\n", true);
+        writeFile(m_dir->filePath(QStringLiteral("zypper-out")), kZypperOut);
+        writeFile(home(QStringLiteral(".config/dolphinrc")), "[General]\n");
+        const QString log = m_dir->filePath(QStringLiteral("meet.log"));
+        qputenv("FAKE_ZYPPER_OUT", m_dir->filePath(QStringLiteral("zypper-out")).toUtf8());
+        qputenv("FAKE_MEET", m_dir->filePath(QStringLiteral("meet")).toUtf8());
+        const auto unset = qScopeGuard([] { qunsetenv("FAKE_MEET"); });
+        const gw::Gathered found =
+            gw::gatherSetup(gw::CheckContext(gw::FileReader(m_root)), gw::CheckContext(gw::FileReader()), m_home);
+        QCOMPARE(found.packages, (QStringList{QStringLiteral("act"), QStringLiteral("android-tools")}));
+        QCOMPARE(found.settings.size(), 1);
+        QFile met(log);
+        QVERIFY(met.open(QIODevice::ReadOnly));
+        const QByteArray said = met.readAll();
+        QVERIFY2(said.contains("met zypper") && said.contains("met du"), said.constData());
+    }
+
     // GRND-0199, GRND-0200: a large saved file is checked, and its secrets
     // found, in well under a second. Each member was compared with every
     // listed path, building a new string each time: 2.5 s and 0.9 s for

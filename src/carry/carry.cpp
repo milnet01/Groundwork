@@ -14,6 +14,7 @@
 #include <QRegularExpression>
 
 #include <algorithm>
+#include <future>
 
 namespace gw {
 namespace {
@@ -404,6 +405,20 @@ QList<SettingsRow> gatherSettings(const CheckContext &context, const QString &ho
         }
     }
     return rows;
+}
+
+Gathered gatherSetup(const CheckContext &system, const CheckContext &user, const QString &home)
+{
+    // The package list and the settings' sizes each take seconds, so the
+    // two are read at once.
+    std::future<QList<SettingsRow>> settings =
+        std::async(std::launch::async, [&user, &home] { return gatherSettings(user, home); });
+    Gathered found;
+    gatherPrograms(system, &found);
+    gatherSources(system, &found);
+    gatherSystem(system, &found);
+    found.settings = settings.get();
+    return found;
 }
 
 bool startsOn(const SettingsRow &row) { return !row.secret && row.bytes >= 0 && row.bytes <= kLargeSettings; }

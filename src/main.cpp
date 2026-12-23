@@ -131,12 +131,7 @@ int wizardMode(int argc, char *argv[])
         setup.surveyDrives = [files] { return gw::surveyDrives(gw::CheckContext(files)); };
         // Settings are the user's own, read from the real home folder.
         setup.gatherSetup = [files] {
-            gw::Gathered found;
-            gw::gatherPrograms(gw::CheckContext(files), &found);
-            gw::gatherSources(gw::CheckContext(files), &found);
-            gw::gatherSystem(gw::CheckContext(files), &found);
-            found.settings = gw::gatherSettings(gw::CheckContext(gw::FileReader()), QDir::homePath());
-            return found;
+            return gw::gatherSetup(gw::CheckContext(files), gw::CheckContext(gw::FileReader()), QDir::homePath());
         };
         setup.folderSpace = [](const QString &dir) { return gw::readFolderSpace(gw::CheckContext(gw::FileReader()), dir); };
         setup.system = identity;

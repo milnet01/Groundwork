@@ -164,6 +164,9 @@ void gatherSources(const CheckContext &context, Gathered *into);
 QList<SettingsRow> gatherSettings(const CheckContext &context, const QString &home);
 // The system-wide settings, with no password (GRND-0073 spec 4.2, INV-1).
 void gatherSystem(const CheckContext &context, Gathered *into);
+// All of the above: programs, sources and system settings read through
+// system, the settings rows of home read through user.
+Gathered gatherSetup(const CheckContext &system, const CheckContext &user, const QString &home);
 // Whether a row starts switched on (spec 4.4, INV-2): not when its size
 // is unknown.
 bool startsOn(const SettingsRow &row);
