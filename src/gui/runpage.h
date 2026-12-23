@@ -38,6 +38,9 @@ public:
     QString statusOf(const QString &id) const;
     QString summary() const;
     QStringList hints() const { return m_hints; }
+    // The window is gone: a password asked now, or later in this run, is
+    // refused, so sudo gives up rather than waiting on a box no one can see.
+    void refusePasswords();
     // Offered when a run ends and OneUp is installed (GRND-0024).
     QPushButton *oneUpButton() const { return m_oneUp; }
     // Off where nothing was set up to keep up to date, as after preparing a drive.
@@ -57,6 +60,7 @@ private:
     QPointer<AskpassDialog> m_passwordForm;
     QString m_pending;
     bool m_started = false;
+    bool m_refusingPasswords = false;
     QHash<QString, QLabel *> m_status;
     QStringList m_hints;
     QVBoxLayout *m_rows;

@@ -1167,6 +1167,10 @@ bool Wizard::stopForClose()
         return true;
     }
     hide();
+    // No one can answer a password now, so sudo is told Cancel rather than
+    // left waiting on the hidden window.
+    for (RunPage *page : pages)
+        page->refusePasswords();
     return true;
 }
 

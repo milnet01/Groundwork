@@ -96,6 +96,10 @@ void RunPage::finish()
 // over it, so nothing pops up (GRND-0108).
 void RunPage::askPassword(const QString &sudoPrompt)
 {
+    if (m_refusingPasswords) {
+        m_passwords->refuse();
+        return;
+    }
     delete m_passwordForm;
     auto *form = new AskpassDialog(sudoPrompt, this);
     form->setWindowFlags(Qt::Widget);
@@ -112,6 +116,13 @@ void RunPage::askPassword(const QString &sudoPrompt)
     m_passwordForm = form;
     form->show();
     form->passwordField()->setFocus();
+}
+
+void RunPage::refusePasswords()
+{
+    m_refusingPasswords = true;
+    delete m_passwordForm;
+    m_passwords->refuse();
 }
 
 RunPage::~RunPage()
@@ -137,6 +148,7 @@ void RunPage::start(const QString &program, const QStringList &arguments,
     // A later run on this page, such as removing secrets, says its own outcome.
     m_summary->clear();
     m_started = true;
+    m_refusingPasswords = false;
     // The Worker's sudo passes this on to askpass mode, which then asks
     // this page for the password (GRND-0102, GRND-0108).
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();

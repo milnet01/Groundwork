@@ -6,6 +6,7 @@
 #include "gui/carrypages.h"
 #include "gui/folderlistfield.h"
 #include "gui/itemrow.h"
+#include "gui/passwordchannel.h"
 #include "gui/runpage.h"
 #include "gui/switch.h"
 #include "gui/themes.h"
@@ -15,6 +16,7 @@
 #include <QAccessible>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDialog>
 #include <QDir>
 #include <QLabel>
 #include <QLocale>
@@ -120,6 +122,7 @@ const gw::Catalogue restoringIncluding({&update, &parser, &terminal});
 
 const QByteArray kFakeWorker = R"(#!/bin/sh
 if [ -n "$FAKE_WORKER_LOG" ]; then echo "$*" >> "$FAKE_WORKER_LOG"; fi
+if [ -n "$FAKE_ASK" ]; then echo "$GROUNDWORK_ASKPASS_SOCKET" > "$FAKE_ASK"; fi
 shift 3
 n=0
 for id in "$@"; do
@@ -332,6 +335,8 @@ private slots:
         m_refused.clear();
         qunsetenv("FAKE_WORKER_LOG");
         qunsetenv("FAKE_STOP"); // a stop test that failed early leaves it set
+        qunsetenv("FAKE_ASK");
+        m_holdChecks = false;
     }
 
     // Qt has no words of its own for Afrikaans, so the Wizard labels its
@@ -2129,6 +2134,44 @@ private slots:
                    && QString::fromUtf8(f.readAll()).contains(QLatin1String("--delete-setup-file"));
         }));
     }
+    // A file's first line, trimmed, or empty.
+    static QString firstLine(const QString &path)
+    {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readLine()).trimmed() : QString();
+    }
+    // GRND-0145: closed while the password is asked, the window refuses it,
+    // so sudo gives up rather than waiting on a window no one can see.
+    void closingWhileThePasswordIsAskedRefusesIt()
+    {
+        const QString socketFile = m_dir.filePath(QStringLiteral("askpass-socket"));
+        const QString release = m_dir.filePath(QStringLiteral("release-the-asking-worker"));
+        QFile::remove(socketFile);
+        QFile::remove(release);
+        qputenv("FAKE_ASK", socketFile.toUtf8());
+        qputenv("FAKE_STOP", release.toUtf8()); // the Worker waits on sudo, which waits on the password
+        auto w = make();
+        QTRY_VERIFY(w->checksDone());
+        goToRunPage(*w);
+        QString socket;
+        QTRY_VERIFY(!(socket = firstLine(socketFile)).isEmpty());
+        std::atomic_int asked = -1;
+        QByteArray typed;
+        std::unique_ptr<QThread> asker(
+            QThread::create([&] { asked = int(gw::askWindow(socket, QStringLiteral("Password:"), &typed)); }));
+        const auto end = qScopeGuard([&] {
+            QFile done(release);
+            (void)done.open(QIODevice::WriteOnly);
+            w.reset();
+            asker->wait();
+        });
+        asker->start();
+        QTRY_VERIFY(w->runPage()->findChild<QDialog *>());
+        w->close();
+        QVERIFY(!w->isVisible());
+        QTRY_COMPARE(asked.load(), int(gw::Asked::Cancelled));
+    }
+
 };
 
 QTEST_MAIN(TstWizard)
