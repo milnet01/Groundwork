@@ -754,12 +754,12 @@ int Worker::removeSecrets(const QString &file)
     if (!text.open(QIODevice::WriteOnly) || text.write(QJsonDocument(manifestJson(kept)).toJson()) < 0 || !text.commit())
         return endOne(id, false, tr("The setup list could not be written to %1.").arg(m_stateDir));
     const QString label = tr("Removing them from the file");
+    // The secrets and the old setup list in one pass, since each pass
+    // rewrites the file from the first member it deletes.
     const QList<Step> steps{
         {QStringList{QStringLiteral("tar"), QStringLiteral("--delete"), QStringLiteral("--file"), file}
-             + secretMembers(members, *manifest),
+             + secretMembers(members, *manifest) + QStringList{kManifestName},
          false, Step::Tool::Generic, label},
-        {{QStringLiteral("tar"), QStringLiteral("--delete"), QStringLiteral("--file"), file, kManifestName}, false,
-         Step::Tool::Generic, label},
         {{QStringLiteral("tar"), QStringLiteral("--append"), QStringLiteral("--file"), file, QStringLiteral("-C"),
           m_stateDir, kManifestName},
          false, Step::Tool::Generic, label}};

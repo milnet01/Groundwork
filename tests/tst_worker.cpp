@@ -1273,6 +1273,8 @@ cat > "$FAKE_WRITTEN$out"
         QCOMPARE(removed.endsFor(QStringLiteral("remove-secrets")).value(1), QStringLiteral("ok"));
         QCOMPARE(removed.exitCode, 0);
         QCOMPARE(removed.count(QStringLiteral("sudo")), 0);
+        // The secrets and the old setup list go in one pass over the file (GRND-0209).
+        QCOMPARE(removed.count(QStringLiteral("tar --delete")), 1);
         QProcess list;
         list.start(QStringLiteral("/usr/bin/tar"), {QStringLiteral("--list"), QStringLiteral("--file"), file});
         list.waitForFinished();
