@@ -13,11 +13,50 @@
 #include <QPlainTextEdit>
 #include <QProcess>
 #include <QPushButton>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
 
 #include <algorithm>
+#include <atomic>
+#include <functional>
 #include <thread>
+
+namespace {
+// askWindow on a thread of its own; its answer is read only once done()
+// says it returned. Leaving scope first hangs up with hangUp, so a check
+// that fails early never leaves the thread waiting or unjoined.
+class Asking
+{
+public:
+    Asking(const QString &path, std::function<void()> hangUp)
+        : m_hangUp(std::move(hangUp)), m_thread([this, path] {
+              m_asked = gw::askWindow(path, QStringLiteral("root"), &m_reply);
+              m_done = true;
+          })
+    {
+    }
+    ~Asking()
+    {
+        if (!m_done)
+            m_hangUp();
+        (void)QTest::qWaitFor([this] { return m_done.load(); }, 5000);
+        m_thread.join();
+    }
+    Asking(const Asking &) = delete;
+    Asking &operator=(const Asking &) = delete;
+    bool done() const { return m_done; }
+    gw::Asked asked() const { return m_asked; }
+    QByteArray reply() const { return m_done ? m_reply : QByteArray(); }
+
+private:
+    std::function<void()> m_hangUp;
+    QByteArray m_reply;
+    std::atomic<gw::Asked> m_asked{gw::Asked::NoChannel};
+    std::atomic_bool m_done{false};
+    std::thread m_thread; // last, so it starts once the rest exists
+};
+} // namespace
 
 class TstAskpass : public QObject
 {
@@ -98,8 +137,13 @@ private slots:
     {
         gw::AskpassDialog d(QStringLiteral("prompt"));
         d.show();
+        d.setResult(QDialog::Accepted); // a new box reads Rejected before any press
+        QSignalSpy finished(&d, &QDialog::finished);
         d.findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Cancel)->click();
+        QCOMPARE(finished.size(), 1);
+        QCOMPARE(finished.first().first().toInt(), int(QDialog::Rejected));
         QCOMPARE(d.result(), int(QDialog::Rejected));
+        QVERIFY(!d.isVisible());
     }
 
     // Qt has no words of its own for Afrikaans, so the box labels its own
@@ -126,13 +170,11 @@ private slots:
             channel.reply(QStringLiteral("s3cret"));
         });
 
-        QByteArray reply;
-        gw::Asked asked = gw::Asked::NoChannel;
-        std::thread askpass([&] { asked = gw::askWindow(channel.path(), QStringLiteral("root"), &reply); });
+        Asking asking(channel.path(), [&] { channel.close(); });
         QTRY_COMPARE(prompt, QStringLiteral("root"));
-        askpass.join();
-        QCOMPARE(asked, gw::Asked::Answered);
-        QCOMPARE(reply, QByteArray("s3cret\n"));
+        QTRY_VERIFY(asking.done());
+        QCOMPARE(asking.asked(), gw::Asked::Answered);
+        QCOMPARE(asking.reply(), QByteArray("s3cret\n"));
     }
 
     void refusedInTheWindowReadsAsCancel()
@@ -140,12 +182,9 @@ private slots:
         gw::PasswordChannel channel;
         QVERIFY(channel.listen());
         connect(&channel, &gw::PasswordChannel::asked, &channel, [&] { channel.refuse(); });
-        QByteArray reply;
-        gw::Asked asked = gw::Asked::NoChannel;
-        std::thread askpass([&] { asked = gw::askWindow(channel.path(), QStringLiteral("root"), &reply); });
-        QTRY_VERIFY(asked != gw::Asked::NoChannel);
-        askpass.join();
-        QCOMPARE(asked, gw::Asked::Cancelled);
+        Asking asking(channel.path(), [&] { channel.close(); });
+        QTRY_VERIFY(asking.done());
+        QCOMPARE(asking.asked(), gw::Asked::Cancelled);
     }
 
     // A second request before an answer replaces the first, which reads as
@@ -156,17 +195,15 @@ private slots:
         QVERIFY(channel.listen());
         int requests = 0;
         connect(&channel, &gw::PasswordChannel::asked, &channel, [&] { ++requests; });
-        QByteArray first, second;
-        gw::Asked firstAsked = gw::Asked::NoChannel;
-        std::thread one([&] { firstAsked = gw::askWindow(channel.path(), QStringLiteral("root"), &first); });
+        Asking one(channel.path(), [&] { channel.close(); });
         QTRY_COMPARE(requests, 1);
-        std::thread two([&] { gw::askWindow(channel.path(), QStringLiteral("root"), &second); });
+        Asking two(channel.path(), [&] { channel.close(); });
         QTRY_COMPARE(requests, 2);
-        one.join();
-        QCOMPARE(firstAsked, gw::Asked::Cancelled);
+        QTRY_VERIFY(one.done());
+        QCOMPARE(one.asked(), gw::Asked::Cancelled);
         channel.reply(QStringLiteral("s3cret"));
-        two.join();
-        QCOMPARE(second, QByteArray("s3cret\n"));
+        QTRY_VERIFY(two.done());
+        QCOMPARE(two.reply(), QByteArray("s3cret\n"));
     }
 
     // The run page asks in a field of its own, not a box that pops up
@@ -182,19 +219,72 @@ private slots:
         QTRY_VERIFY(!details->toPlainText().trimmed().isEmpty());
         const QString path = details->toPlainText().trimmed();
 
-        QByteArray reply;
-        gw::Asked asked = gw::Asked::NoChannel;
-        std::thread askpass([&] { asked = gw::askWindow(path, QStringLiteral("root"), &reply); });
+        Asking asking(path, [&] { page.refusePasswords(); });
         gw::AskpassDialog *form = nullptr;
         QTRY_VERIFY((form = page.findChild<gw::AskpassDialog *>()) && form->isVisible());
         QVERIFY(!form->isWindow());
         QVERIFY2(allText(*form).contains(QLatin1String("administrator password")), qPrintable(allText(*form)));
         QTest::keyClicks(form->passwordField(), QStringLiteral("s3cret"));
         QTest::keyClick(form->passwordField(), Qt::Key_Return);
-        askpass.join();
-        QCOMPARE(asked, gw::Asked::Answered);
-        QCOMPARE(reply, QByteArray("s3cret\n"));
+        QTRY_VERIFY(asking.done());
+        QCOMPARE(asking.asked(), gw::Asked::Answered);
+        QCOMPARE(asking.reply(), QByteArray("s3cret\n"));
         QTRY_VERIFY(!page.findChild<gw::AskpassDialog *>());
+    }
+
+    // The run page's own Cancel reads as Cancel to sudo, takes the field
+    // away, and the run goes on (GRND-0172).
+    void cancelInTheRunPagesFieldRefusesThePassword()
+    {
+        gw::RunPage page;
+        page.show();
+        page.start(QStringLiteral("sh"),
+                   {QStringLiteral("-c"), QStringLiteral("echo \"$GROUNDWORK_ASKPASS_SOCKET\"; sleep 10")}, {});
+        auto *details = page.findChild<QPlainTextEdit *>();
+        QTRY_VERIFY(!details->toPlainText().trimmed().isEmpty());
+        Asking asking(details->toPlainText().trimmed(), [&] { page.refusePasswords(); });
+        gw::AskpassDialog *form = nullptr;
+        QTRY_VERIFY((form = page.findChild<gw::AskpassDialog *>()) && form->isVisible());
+        form->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Cancel)->click();
+        QTRY_VERIFY(asking.done());
+        QCOMPARE(asking.asked(), gw::Asked::Cancelled);
+        QTRY_VERIFY(!page.findChild<gw::AskpassDialog *>());
+        QVERIFY(page.isRunning());
+    }
+
+    // A run that ends while the field waits takes the field away, and the
+    // waiting askpass reads Cancel rather than waiting for ever (GRND-0172).
+    void aRunEndingWhileThePasswordIsAskedRefusesIt()
+    {
+        QTemporaryDir dir;
+        const QString stop = dir.filePath(QStringLiteral("stop"));
+        gw::RunPage page;
+        page.show();
+        page.start(QStringLiteral("sh"),
+                   {QStringLiteral("-c"),
+                    QStringLiteral("echo \"$GROUNDWORK_ASKPASS_SOCKET\"; while [ ! -e \"$1\" ]; do sleep 0.05; done"),
+                    QStringLiteral("sh"), stop},
+                   {});
+        auto *details = page.findChild<QPlainTextEdit *>();
+        QTRY_VERIFY(!details->toPlainText().trimmed().isEmpty());
+        Asking asking(details->toPlainText().trimmed(), [&] { page.refusePasswords(); });
+        QTRY_VERIFY(page.findChild<gw::AskpassDialog *>());
+        QVERIFY(QFile(stop).open(QIODevice::WriteOnly));
+        QTRY_VERIFY(!page.isRunning());
+        QTRY_VERIFY(!page.findChild<gw::AskpassDialog *>());
+        QTRY_VERIFY(asking.done());
+        QCOMPARE(asking.asked(), gw::Asked::Cancelled);
+    }
+
+    // A run that exits with an error is over, but did not end well (GRND-0177).
+    void aRunExitingWithAnErrorDidNotEndOk()
+    {
+        gw::RunPage page;
+        QSignalSpy finished(&page, &gw::RunPage::runFinished);
+        page.start(QStringLiteral("sh"), {QStringLiteral("-c"), QStringLiteral("exit 3")}, {});
+        QTRY_COMPARE(finished.size(), 1);
+        QVERIFY(page.isComplete());
+        QVERIFY(!page.endedOk());
     }
 
     // GRND-0127: the built program, run by sudo -A in askpass mode, prints
