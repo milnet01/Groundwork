@@ -445,6 +445,34 @@ private slots:
                                        QStringLiteral(".var/app/org.kde.kate/config")}));
     }
 
+    // GRND-0199, GRND-0200: a large saved file is checked, and its secrets
+    // found, in well under a second. Each member was compared with every
+    // listed path, building a new string each time: 2.5 s and 0.9 s for
+    // 50 000 members in a debug build (measured 2026-12-23).
+    void aLargeFileIsCheckedQuickly()
+    {
+        gw::Manifest manifest;
+        QStringList members{QStringLiteral("groundwork-setup.json")};
+        for (int r = 0; r < 60; ++r) {
+            const QStringList paths{QStringLiteral(".config/app%1").arg(r), QStringLiteral(".local/share/app%1").arg(r)};
+            manifest.settings << gw::SettingsRow{QStringLiteral("App%1").arg(r), paths, r % 12 == 0, 1};
+            for (const QString &path : paths) {
+                members << path + QLatin1Char('/');
+                for (int i = 0; i < 800; ++i)
+                    members << path + QStringLiteral("/sub/file%1").arg(i);
+            }
+        }
+        QElapsedTimer timer;
+        timer.start();
+        QCOMPARE(gw::membersProblem(members, manifest), QString());
+        const qint64 checking = timer.restart();
+        const QStringList secret = gw::secretMembers(members, manifest);
+        const qint64 finding = timer.elapsed();
+        QCOMPARE(secret.size(), 10); // the five secret rows' two folders each
+        QVERIFY2(checking < 1000, qPrintable(QStringLiteral("checking took %1 ms").arg(checking)));
+        QVERIFY2(finding < 1000, qPrintable(QStringLiteral("finding the secrets took %1 ms").arg(finding)));
+    }
+
     // INV-2: a secret row starts switched off, and is recorded as secret
     // when kept. A row bigger than 100 MiB starts off too.
     void secretsStartSwitchedOff()

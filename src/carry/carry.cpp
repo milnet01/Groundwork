@@ -61,7 +61,9 @@ bool isInstallation(const QString &text) { return text == QLatin1String("system"
 // A member is under a setting's path when it is that path, or inside it.
 bool isUnder(const QString &member, const QString &path)
 {
-    return member == path || member.startsWith(path + QLatin1Char('/'));
+    // Compared in place, building no string: a large file runs this for
+    // every member against every listed path.
+    return member.startsWith(path) && (member.size() == path.size() || member.at(path.size()) == QLatin1Char('/'));
 }
 
 QString strippedMember(const QString &member)
@@ -672,10 +674,15 @@ QString membersProblem(const QStringList &members, const Manifest &manifest)
     QStringList paths;
     for (const QList<SettingsRow> rows = manifest.settings + manifest.systemParts; const SettingsRow &row : rows)
         paths << row.paths;
-    for (const QString &member : members) {
+    QStringList stripped;
+    stripped.reserve(members.size());
+    for (const QString &member : members)
+        stripped << strippedMember(member);
+    for (qsizetype i = 0; i < members.size(); ++i) {
+        const QString &member = members[i];
         if (member == kManifestName)
             continue;
-        const QString path = strippedMember(member);
+        const QString &path = stripped[i];
         if (!isSettingsPath(path))
             return QCoreApplication::translate("gw::Carry", "The file holds %1, which is outside the home folder.")
                 .arg(shownFromFile(member));
@@ -684,8 +691,8 @@ QString membersProblem(const QStringList &members, const Manifest &manifest)
                 .arg(shownFromFile(member));
     }
     for (const QString &p : std::as_const(paths)) {
-        if (std::none_of(members.cbegin(), members.cend(),
-                         [&](const QString &member) { return isUnder(strippedMember(member), p); })) // cppcheck-suppress useStlAlgorithm
+        if (std::none_of(stripped.cbegin(), stripped.cend(),
+                         [&](const QString &member) { return isUnder(member, p); })) // cppcheck-suppress useStlAlgorithm
             return QCoreApplication::translate("gw::Carry", "The file is missing %1.").arg(shownFromFile(p));
     }
     return {};
@@ -796,21 +803,20 @@ std::optional<Manifest> readSetupFile(const CheckContext &context, const QString
 
 QStringList secretMembers(const QStringList &members, const Manifest &manifest)
 {
+    QStringList secretPaths;
+    for (const QList<SettingsRow> rows = manifest.settings + manifest.systemParts; const SettingsRow &row : rows) {
+        if (row.secret)
+            secretPaths << row.paths;
+    }
     QStringList secret;
-    const QList<SettingsRow> rows = manifest.settings + manifest.systemParts;
     for (const QString &member : members) {
-        for (const SettingsRow &row : rows) {
-            // As tar --delete names it: a folder without its trailing slash,
-            // and nothing inside one already named, which it deletes too.
-            const QString path = strippedMember(member);
-            if (std::any_of(secret.cbegin(), secret.cend(), [&](const QString &s) { return isUnder(path, s); }))
-                break;
-            if (row.secret
-                && std::any_of(row.paths.cbegin(), row.paths.cend(), [&](const QString &p) { return isUnder(path, p); })) {
-                secret << path;
-                break;
-            }
-        }
+        // As tar --delete names it: a folder without its trailing slash,
+        // and nothing inside one already named, which it deletes too.
+        const QString path = strippedMember(member);
+        if (std::any_of(secret.cbegin(), secret.cend(), [&](const QString &s) { return isUnder(path, s); }))
+            continue;
+        if (std::any_of(secretPaths.cbegin(), secretPaths.cend(), [&](const QString &p) { return isUnder(path, p); }))
+            secret << path;
     }
     return secret;
 }
