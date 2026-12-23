@@ -221,6 +221,24 @@ private slots:
         QCOMPARE(gw::Catalogue({&update, &nvidia, &needsNvidia}).orderProblems(),
                  QStringList{"needs-nvidia depends on licence item nvidia"});
     }
+    // GRND-0216 (V-169): dependencies are followed two steps: an app needing
+    // Flathub pulls Flathub, and Flathub, which installs, pulls the update;
+    // switching the update off takes both with it.
+    void aTwoStepChainIsFollowedBothWays()
+    {
+        const FakeItem app(QStringLiteral("app"), gw::Level::NiceToHave, false, false, {QStringLiteral("flathub")});
+        const gw::Catalogue chain({&update, &flathub, &app});
+        const auto r = results({{"update", S::NotDone}, {"flathub", S::NotDone}, {"app", S::NotDone}});
+        gw::Selection s;
+        QStringList pulled = chain.switchOn(s, QStringLiteral("app"), r);
+        pulled.sort();
+        QCOMPARE(pulled, QStringList({"flathub", "update"}));
+        QCOMPARE(sorted(s), QStringList({"app", "flathub", "update"}));
+        pulled = chain.switchOff(s, QStringLiteral("update"), r);
+        pulled.sort();
+        QCOMPARE(pulled, QStringList({"app", "flathub"}));
+        QVERIFY(s.isEmpty());
+    }
 };
 
 QTEST_GUILESS_MAIN(TstSelection)

@@ -164,6 +164,7 @@ private slots:
         p.start(QStringLiteral(GROUNDWORK_BIN), {QStringLiteral("--lang"), QStringLiteral("pseudo"),
                                                  QStringLiteral("--check")});
         QVERIFY(p.waitForFinished(30000));
+        QCOMPARE(p.exitStatus(), QProcess::NormalExit); // a crash part-way prints too few lines to judge
         const QStringList lines = QString::fromUtf8(p.readAllStandardOutput())
                                       .split(QLatin1Char('\n'), Qt::SkipEmptyParts);
         QVERIFY(lines.size() >= 3);
@@ -272,6 +273,20 @@ private slots:
             const QString code = file.mid(11, file.size() - 11 - 3);
             QVERIFY2(offered.contains(code) == !t.isEmpty(), qPrintable(file));
         }
+    }
+    // GRND-0219 (V-066, V-067), GRND-0216 (V-170): a requested language
+    // becomes one the app has: itself, else its language without the
+    // region, else English. The system's language is chosen the same way.
+    void aRequestedLanguageBecomesOneOffered()
+    {
+        QCOMPARE(gw::offeredLanguage(QStringLiteral("de")), QStringLiteral("de"));
+        QCOMPARE(gw::offeredLanguage(QStringLiteral("de_DE")), QStringLiteral("de"));
+        QCOMPARE(gw::offeredLanguage(QStringLiteral("zh_TW")), QStringLiteral("zh_TW"));
+        QCOMPARE(gw::offeredLanguage(QStringLiteral("xx")), QStringLiteral("en"));
+        QCOMPARE(gw::offeredLanguage(QStringLiteral("xx_YY")), QStringLiteral("en"));
+        QCOMPARE(gw::offeredLanguage(QString()), QStringLiteral("en"));
+        QCOMPARE(gw::offeredLanguage(gw::kPseudoLanguage), gw::kPseudoLanguage);
+        QVERIFY(gw::availableLanguages().contains(gw::systemLanguage()));
     }
 };
 

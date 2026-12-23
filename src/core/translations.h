@@ -18,7 +18,12 @@ inline const QString kPseudoLanguage = QStringLiteral("pseudo");
 // source.
 QStringList availableLanguages();
 
-// The system's language as a code this app has, else "en".
+// A requested language as a code this app has: the code itself, else its
+// language without the region ("de_DE" gives "de"), else "en". "pseudo"
+// stays as it is.
+QString offeredLanguage(const QString &requested);
+
+// The system's language as offeredLanguage gives it.
 QString systemLanguage();
 
 // Installs the translation for a code, replacing any installed before.

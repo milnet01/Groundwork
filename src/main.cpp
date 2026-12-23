@@ -82,7 +82,8 @@ int wizardMode(int argc, char *argv[])
     QApplication::setApplicationVersion(QStringLiteral(GROUNDWORK_VERSION)); // a saved setup records it
     const QFont systemFont = QApplication::font();
     const QStringList args = QApplication::arguments();
-    QString language = args.size() == 3 ? args[2] : gw::systemLanguage();
+    // As a language offered, so the language box shows the one in use.
+    QString language = args.size() == 3 ? gw::offeredLanguage(args[2]) : gw::systemLanguage();
     if (!gw::fontShowsLanguage(language))
         language = QStringLiteral("en"); // rather than a window of empty boxes
     gw::loadLanguage(language);

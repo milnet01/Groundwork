@@ -49,15 +49,18 @@ QStringList availableLanguages()
     return codes;
 }
 
-QString systemLanguage()
+QString offeredLanguage(const QString &requested)
 {
+    if (requested == kPseudoLanguage)
+        return requested;
     const QStringList have = availableLanguages();
-    QString name = QLocale::system().name(); // e.g. af_ZA
-    if (have.contains(name))
-        return name;
-    const QString language = name.section(QLatin1Char('_'), 0, 0);
+    if (have.contains(requested))
+        return requested;
+    const QString language = requested.section(QLatin1Char('_'), 0, 0);
     return have.contains(language) ? language : QStringLiteral("en");
 }
+
+QString systemLanguage() { return offeredLanguage(QLocale::system().name()); } // e.g. af_ZA
 
 bool loadLanguage(const QString &code)
 {
