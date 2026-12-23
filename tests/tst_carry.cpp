@@ -817,6 +817,10 @@ private slots:
         const QStringList order = all.runOrder({QStringLiteral("network-shares"), QStringLiteral("carried-mounts")});
         QCOMPARE(order, (QStringList{QStringLiteral("carried-mounts"), QStringLiteral("network-shares")}));
         QVERIFY(all.orderProblems().isEmpty());
+        // GRND-0144: before extra-drives too, so a kept drive gets its old
+        // folder, not a new one under /mnt that the shares do not name.
+        QCOMPARE(all.runOrder({QStringLiteral("network-shares"), QStringLiteral("extra-drives"), QStringLiteral("carried-mounts")}),
+                 (QStringList{QStringLiteral("carried-mounts"), QStringLiteral("extra-drives"), QStringLiteral("network-shares")}));
     }
 
     // GRND-0079, INV-7: a source already present under another alias reads

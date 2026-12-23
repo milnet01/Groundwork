@@ -624,10 +624,14 @@ Catalogue withCarried(const Catalogue &catalogue, const CarriedItems &carried)
     QList<const Item *> items = catalogue.items();
     for (const std::unique_ptr<Item> &item : carried.owned) {
         // A kept drive is mounted before Samba starts, so a folder shared
-        // from it is there when smbd looks (GRND-0114).
-        const qsizetype shares = items.indexOf(catalogue.find(QStringLiteral("network-shares")));
-        if (item->id() == kCarriedMountsId && shares >= 0)
-            items.insert(shares, item.get());
+        // from it is there when smbd looks (GRND-0114), and before
+        // extra-drives, so it gets its old folder, which the shares name,
+        // not a new one under /mnt (GRND-0144).
+        qsizetype before = items.indexOf(catalogue.find(QStringLiteral("extra-drives")));
+        if (before < 0)
+            before = items.indexOf(catalogue.find(QStringLiteral("network-shares")));
+        if (item->id() == kCarriedMountsId && before >= 0)
+            items.insert(before, item.get());
         else
             items << item.get();
     }
