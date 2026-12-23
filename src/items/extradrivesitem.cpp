@@ -232,10 +232,9 @@ QList<Step> ExtraDrivesItem::applySteps(const SystemIdentity &, const CheckConte
                                       "-quit)\" ]; then chown \"$2\" \"$1\"; fi"),
                        QStringLiteral("sh"), d.openAt.isEmpty() ? d.mountPoint : d.openAt, owner},
                       true, Step::Tool::Generic, label};
-        steps << Step{{QStringLiteral("dd"), QStringLiteral("of=") + kFstab, QStringLiteral("oflag=append"),
-                       QStringLiteral("conv=notrunc"), QStringLiteral("status=none")},
-                      true, Step::Tool::Generic, label, {},
-                      heading + QStringLiteral("UUID=%1 %2 %3 %4 0 0\n").arg(d.uuid, d.mountPoint, d.fstype, kOptions).toUtf8()};
+        steps << appendFileStep(
+            kFstab, heading + QStringLiteral("UUID=%1 %2 %3 %4 0 0\n").arg(d.uuid, d.mountPoint, d.fstype, kOptions).toUtf8(),
+            label);
         heading.clear();
     }
     steps << Step{{QStringLiteral("systemctl"), QStringLiteral("daemon-reload")}, true, Step::Tool::Generic, label};

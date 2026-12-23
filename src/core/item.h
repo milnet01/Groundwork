@@ -78,6 +78,14 @@ inline Step writeFileStep(const QString &path, const QByteArray &text, const QSt
             true, Step::Tool::Generic, label, {}, text};
 }
 
+// A root step that adds text to the end of path, leaving what is there.
+inline Step appendFileStep(const QString &path, const QByteArray &text, const QString &label)
+{
+    return {{QStringLiteral("dd"), QStringLiteral("of=") + path, QStringLiteral("oflag=append"),
+             QStringLiteral("conv=notrunc"), QStringLiteral("status=none")},
+            true, Step::Tool::Generic, label, {}, text};
+}
+
 // What a check may ask of Core.
 class CheckContext
 {
@@ -100,6 +108,15 @@ private:
     FileReader m_files;
     CommandRunner m_commands;
 };
+
+// Whether rpm knows the package; nothing when rpm could not be asked.
+inline std::optional<bool> packageInstalled(const CheckContext &context, const QString &name)
+{
+    const CommandResult r = context.run({QStringLiteral("rpm"), QStringLiteral("-q"), name});
+    if (!r.started || r.timedOut)
+        return std::nullopt;
+    return r.exitCode == 0;
+}
 
 class Item
 {

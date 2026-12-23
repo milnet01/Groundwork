@@ -33,10 +33,10 @@ CheckResult PowerItem::check(const CheckContext &context) const
     if (!hasSystemBattery(context))
         return {CheckState::NotNeeded, tr("This computer has no battery.")};
     for (const char *package : {"power-profiles-daemon", "tuned-ppd", "tlp"}) {
-        const CommandResult r = context.run({QStringLiteral("rpm"), QStringLiteral("-q"), QLatin1String(package)});
-        if (!r.started || r.timedOut)
+        const std::optional<bool> installed = packageInstalled(context, QLatin1String(package));
+        if (!installed)
             return {CheckState::CouldNotTell, tr("The installed packages could not be listed.")};
-        if (r.exitCode == 0)
+        if (*installed)
             return {CheckState::Done, {}};
     }
     return {CheckState::NotDone, tr("No power-profile tool is installed.")};

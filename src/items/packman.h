@@ -9,13 +9,6 @@
 
 namespace gw {
 
-// For an item's apply steps: the alias of the repository in
-// /etc/zypp/repos.d whose baseurl contains urlPart (case-insensitive),
-// enabled ones first, then disabled ones, and a step switching it on
-// when it is off, labelled label. Empty, with no steps, when there is
-// none; the item then adds its own.
-QList<Step> usableRepository(const CheckContext &context, const QString &urlPart, const QString &label, QString *alias);
-
 // The alias of an enabled full Packman repository, on any mirror; empty
 // when there is none. Essentials does not count.
 QString packmanAlias(const CheckContext &context);
@@ -25,9 +18,5 @@ QString packmanAlias(const CheckContext &context);
 // trusting its signing key. *alias is set to the repository to install
 // from.
 QList<Step> packmanSteps(const SystemIdentity &system, const CheckContext &context, QString *alias);
-
-// A .repo file's yes for a switch such as enabled: 1, yes or true. The
-// saved-setup reader reads the same (GRND-0171).
-bool repoSwitchOn(const QString &value);
 
 } // namespace gw

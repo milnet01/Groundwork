@@ -18,6 +18,9 @@ namespace gw {
 // gh repo list's --limit; a list this long may have been cut short.
 inline constexpr int kGithubListLimit = 1000;
 
+// The folder a project is copied into: the last part of owner/name.
+inline QString repositoryFolderName(const QString &nameWithOwner) { return nameWithOwner.section(QLatin1Char('/'), 1); }
+
 struct Repository
 {
     QString nameWithOwner; // passes isRepositoryName
@@ -25,7 +28,7 @@ struct Repository
     bool isFork = false;
     qint64 diskKiB = 0; // GitHub's figure; a checkout can differ from it
 
-    QString name() const { return nameWithOwner.section(QLatin1Char('/'), 1); }
+    QString name() const { return repositoryFolderName(nameWithOwner); }
     bool startsOn() const { return !isFork; } // INV-2
 };
 
@@ -53,6 +56,8 @@ struct GithubSurvey
     bool signedIn = false;
     QString account;
     QList<Repository> repositories;
+    // The list could not be had: gh failed or ran past its time, or what it
+    // printed could not be read.
     bool listDamaged = false;
 };
 GithubSurvey surveyGithub(const CheckContext &context);

@@ -1,7 +1,7 @@
 #include "nvidiaitem.h"
 
 #include "hardware.h"
-#include "packman.h"
+#include "repositories.h"
 
 #include <QCoreApplication>
 
@@ -60,12 +60,10 @@ CheckResult NvidiaItem::check(const CheckContext &context) const
                                           "the built-in driver is used.")};
     if (context.fileExists(QStringLiteral("/sys/module/nvidia")))
         return {CheckState::Done, {}};
-    QStringList query{QStringLiteral("rpm"), QStringLiteral("-q")};
-    query << packagesFor(driver).first();
-    const CommandResult installed = context.run(query);
-    if (!installed.started || installed.timedOut)
+    const std::optional<bool> installed = packageInstalled(context, packagesFor(driver).first());
+    if (!installed)
         return {CheckState::CouldNotTell, tr("The installed packages could not be listed.")};
-    if (installed.exitCode == 0)
+    if (*installed)
         return {CheckState::Done, tr("Installed; it takes effect after a restart.")};
     QString detail = tr("This computer has an NVIDIA card without NVIDIA's driver.");
     if (secureBootOn(context))

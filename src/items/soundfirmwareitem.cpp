@@ -36,10 +36,10 @@ CheckResult SoundFirmwareItem::check(const CheckContext &context) const
 {
     if (!needsSof(context))
         return {CheckState::NotNeeded, tr("This computer's sound works without it.")};
-    const CommandResult r = context.run({QStringLiteral("rpm"), QStringLiteral("-q"), QStringLiteral("sof-firmware")});
-    if (!r.started || r.timedOut)
+    const std::optional<bool> installed = packageInstalled(context, QStringLiteral("sof-firmware"));
+    if (!installed)
         return {CheckState::CouldNotTell, tr("The installed packages could not be listed.")};
-    if (r.exitCode == 0)
+    if (*installed)
         return {CheckState::Done, {}};
     return {CheckState::NotDone, tr("This computer's sound needs firmware that is not installed.")};
 }

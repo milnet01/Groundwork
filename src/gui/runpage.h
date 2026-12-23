@@ -37,7 +37,6 @@ public:
 
     QString statusOf(const QString &id) const;
     QString summary() const;
-    QStringList hints() const { return m_hints; }
     // The window is gone: a password asked now, or later in this run, is
     // refused, so sudo gives up rather than waiting on a box no one can see.
     void refusePasswords();

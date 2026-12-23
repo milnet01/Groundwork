@@ -1,6 +1,7 @@
 #include "carrieditems.h"
 
 #include "core/translations.h"
+#include "items/repositories.h"
 #include "items/service.h"
 
 #include <QCoreApplication>
@@ -15,8 +16,6 @@
 namespace gw {
 namespace {
 
-constexpr int kLongTimeoutMs = 10 * 60 * 1000; // rpm over hundreds of names, tar over a large file
-const QString kReposDir = QStringLiteral("/etc/zypp/repos.d");
 constexpr qsizetype kNamesShown = 10;
 const QString kFstabPath = QStringLiteral("/etc/fstab");
 
@@ -165,7 +164,7 @@ public:
     CheckResult check(const CheckContext &context) const override
     {
         const CommandResult r =
-            context.run(QStringList{QStringLiteral("rpm"), QStringLiteral("-q")} + m_packages, kLongTimeoutMs);
+            context.run(QStringList{QStringLiteral("rpm"), QStringLiteral("-q")} + m_packages, kCarryTimeoutMs);
         if (!r.started || r.timedOut)
             return {CheckState::CouldNotTell,
                     QCoreApplication::translate("gw::Carry", "The installed programs could not be listed.")};
@@ -304,7 +303,7 @@ public:
                          QStringLiteral("-C"), m_home};
         for (const SettingsRow &row : m_settings)
             argv << row.paths; // each starts with ".", so none reads as an option
-        const CommandResult r = context.run(argv, kLongTimeoutMs);
+        const CommandResult r = context.run(argv, kCarryTimeoutMs);
         if (r.ok())
             return {CheckState::Done, {}};
         if (r.started && !r.timedOut && r.exitCode == 1)
@@ -367,7 +366,7 @@ protected:
         for (const QString &member : files) {
             const CommandResult text = context.run({QStringLiteral("tar"), QStringLiteral("--extract"),
                                                     QStringLiteral("--to-stdout"), QStringLiteral("--file"), m_file, member},
-                                                   kLongTimeoutMs, left);
+                                                   kCarryTimeoutMs, left);
             if (!text.ok())
                 return std::nullopt;
             left -= text.out.size();
@@ -414,9 +413,10 @@ public:
         // so only its default zone is the user's (spec 4.7, INV-9).
         QStringList files = members.files;
         files.removeAll(conf);
-        QList<Step> steps{{{QStringLiteral("mkdir"), QStringLiteral("-p"), QStringLiteral("--"), dir + QStringLiteral("/zones"),
-                            dir + QStringLiteral("/services"), dir + QStringLiteral("/policies"), dir + QStringLiteral("/ipsets")},
-                           true, Step::Tool::Generic, label}};
+        QStringList mkdir{QStringLiteral("mkdir"), QStringLiteral("-p"), QStringLiteral("--")};
+        for (const QString &folder : kFirewallFolders)
+            mkdir << dir + QLatin1Char('/') + folder;
+        QList<Step> steps{{mkdir, true, Step::Tool::Generic, label}};
         const std::optional<QList<Step>> written = installSteps(context, files, dir, label);
         if (!written)
             return {};
@@ -434,7 +434,7 @@ private:
             return {};
         const CommandResult text = context.run({QStringLiteral("tar"), QStringLiteral("--extract"), QStringLiteral("--to-stdout"),
                                                 QStringLiteral("--file"), m_file, member},
-                                               kLongTimeoutMs, kManifestCap);
+                                               kCarryTimeoutMs, kManifestCap);
         if (!text.ok())
             return {};
         static const QRegularExpression zone(QStringLiteral(R"(\A[A-Za-z0-9_-]+\z)"));
@@ -453,6 +453,7 @@ private:
 class PrintersPartItem : public SystemPartItem
 {
 public:
+    // cups names both the service and the package that installs it.
     PrintersPartItem(const SettingsRow &part, const QString &file) : SystemPartItem(part, file, QStringLiteral("cups")) {}
     QString id() const override { return kCarriedPrintersId; }
     QString title() const override { return QCoreApplication::translate("gw::Carry", "Printers from your saved file"); }
@@ -551,9 +552,7 @@ public:
             lines += QStringLiteral("%1 %2 %3 %4 0 0\n").arg(mount.source, mount.point, mount.fstype, options).toUtf8();
         }
         QList<Step> steps{makeDirectoriesStep(points, label),
-                          {{QStringLiteral("dd"), QStringLiteral("of=") + kFstabPath, QStringLiteral("oflag=append"),
-                            QStringLiteral("conv=notrunc"), QStringLiteral("status=none")},
-                           true, Step::Tool::Generic, label, {}, lines},
+                          appendFileStep(kFstabPath, lines, label),
                           {{QStringLiteral("systemctl"), QStringLiteral("daemon-reload")}, true, Step::Tool::Generic, label}};
         for (const QString &point : std::as_const(points))
             steps << Step{{QStringLiteral("mount"), point}, true, Step::Tool::Generic, label};

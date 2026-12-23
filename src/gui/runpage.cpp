@@ -94,8 +94,8 @@ void RunPage::finish()
     emit runFinished();
 }
 
-// The password box's form, shown in the page under the rows rather than
-// over it, so nothing pops up (GRND-0108).
+// The password box's form, shown in the page under the progress bar and
+// above the rows rather than over them, so nothing pops up (GRND-0108).
 void RunPage::askPassword(const QString &sudoPrompt)
 {
     if (m_refusingPasswords) {

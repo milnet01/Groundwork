@@ -290,10 +290,7 @@ QList<Step> NetworkSharesItem::applyStepsFor(const SystemIdentity &, const Check
     steps.append(writeFileStep(kShares, sharesFileText(*folders, shareNames(paths, taken)), label));
     // The owner's own file is only ever added to, and only once (spec 4.1).
     if (!holdsIncludeLine(conf))
-        steps.append({{QStringLiteral("dd"), QStringLiteral("of=") + kConf, QStringLiteral("oflag=append"),
-                       QStringLiteral("conv=notrunc"), QStringLiteral("status=none")},
-                      true, Step::Tool::Generic, label, {},
-                      "\n# Added by Groundwork: the folders it shares.\n" + kIncludeLine + '\n'});
+        steps.append(appendFileStep(kConf, "\n# Added by Groundwork: the folders it shares.\n" + kIncludeLine + '\n', label));
     // Samba's start-up script, below, labels only the shared folder. A new
     // drive's root has no SELinux type, and smbd may not pass through it, so
     // each parent gets the type its path should have, outermost first

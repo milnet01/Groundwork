@@ -36,4 +36,8 @@ Qt::LayoutDirection directionFor(const QString &code);
 // "dev/vda3/" (GRND-0076's VM run).
 QString isolated(const QString &text);
 
+// A size in powers of 1024 (KiB, MiB, GiB), one decimal, written the way
+// the language loaded writes numbers.
+QString sizeText(qint64 bytes);
+
 } // namespace gw

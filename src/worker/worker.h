@@ -7,11 +7,14 @@
 #include "core/filereader.h"
 #include "core/item.h"
 #include "core/selection.h"
+#include "core/systemidentity.h"
 #include "privilege.h"
 
 #include <QFile>
 #include <QHash>
 #include <QStringList>
+
+#include <optional>
 
 namespace gw {
 
@@ -30,8 +33,9 @@ public:
     int prepareDrive(const QString &layoutPath);
 
     // Saves the settings and choices in the choices file to one file, as
-    // one item, save-setup, with no root step (GRND-0078). It trusts nothing
-    // in the choices file.
+    // one item, save-setup (GRND-0078). It asks for root only when the
+    // firewall or printers are kept (GRND-0073 INV-2). It trusts nothing in
+    // the choices file.
     int saveSetup(const QString &choicesPath);
 
     // Runs ids as run() does, with the items a saved file's kept parts
@@ -84,9 +88,16 @@ private:
     // A sentence naming a nearly full disk a step may have written to, or
     // empty when each has room (GRND-0087).
     QString fullDisk();
-    // One item's STEP_BEGIN, then end(ok, detail) says its STEP_END and DONE.
+    // One item's STEP_BEGIN, then endOne(id, ok, detail) says its STEP_END
+    // and DONE.
     void beginOne(const QString &id, const QString &title);
     int endOne(const QString &id, bool ok, const QString &detail);
+    // Says DONE with these counts, and returns the run's exit code.
+    int sayDone(int ok, int failed, bool stopped);
+    // This system, or nothing after saying UNSUPPORTED.
+    std::optional<SystemIdentity> supportedSystem();
+    // Says AUTH failed once the password was refused, and returns AuthFailed.
+    int authFailed();
     int runCommand(const QStringList &argv, const QByteArray &input = {}, QStringList *lines = nullptr,
                    bool echo = true);
 

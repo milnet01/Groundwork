@@ -152,6 +152,7 @@ const Catalogue &catalogue()
         {QStringLiteral("fastfetch")});
     static const FontsItem fonts;
 
+    // In run order, whatever the order declared above (catalogue.h).
     static const Catalogue all({&update, &codecs, &flathub, &nvidia, &amdVideo, &soundFirmware, &broadcom,
                                 &snapshots, &firewall, &firmware, &power, &memory, &sysrq, &diskScheduler, &hibernate, &calmWake, &logCap, &bootMenu, &freezeRecorder, &swappiness,
                                 &hostname, &ssh, &clock, &numlock, &extraDrives, &networkShares,

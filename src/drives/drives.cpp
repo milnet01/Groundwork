@@ -301,7 +301,7 @@ qint64 suggestionMinimum(Suggestion suggestion, qint64 hibernateSwap)
     return (suggestion == Suggestion::WholeWithHome ? kWholeWithHomeMin : kWholeMin) + extra;
 }
 
-QList<Suggestion> suggestionsFor(const Drive &drive, Firmware, qint64 hibernateSwap)
+QList<Suggestion> suggestionsFor(const Drive &drive, qint64 hibernateSwap)
 {
     QList<Suggestion> out;
     if (drive.size >= suggestionMinimum(Suggestion::Whole, hibernateSwap))

@@ -1,6 +1,7 @@
 // One item's row: an on/off switch named for the item, its state, the sentence
-// saying what applying it would do (S3), and why it was switched on or off
-// for another item (docs/design.md, Dependencies are kept by both sides).
+// saying what applying it would do (S3), and a reason line: why it was
+// switched on or off for another item (docs/design.md, Dependencies are kept
+// by both sides), or what a saved setup says of it.
 #pragma once
 
 #include "core/item.h"

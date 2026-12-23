@@ -5,6 +5,7 @@
 #include "carry.h"
 
 #include "core/folderlist.h"
+#include "core/realpath.h"
 #include "core/translations.h"
 #include "items/networksharesitem.h"
 #include "items/service.h"
@@ -15,13 +16,6 @@
 
 namespace gw {
 namespace {
-
-constexpr int kLongTimeoutMs = 10 * 60 * 1000; // tar over a large file
-
-bool isAtOrBelow(const QString &path, const QString &dir)
-{
-    return path == dir || path.startsWith(dir + QLatin1Char('/'));
-}
 
 bool isTrue(const QString &value)
 {
@@ -95,7 +89,8 @@ std::optional<SystemPart> systemPartNamed(const QString &kind)
 bool isSystemMember(const QString &name, const QString &partPath)
 {
     static const QRegularExpression firewall(
-        QStringLiteral(R"(\A\.groundwork-system/firewall/(?:firewalld\.conf|(?:zones|services|policies|ipsets)/[A-Za-z0-9_.+-]+\.xml)\z)"));
+        QStringLiteral(R"(\A\.groundwork-system/firewall/(?:firewalld\.conf|(?:%1)/[A-Za-z0-9_.+-]+\.xml)\z)")
+            .arg(kFirewallFolders.join(QLatin1Char('|'))));
     static const QRegularExpression printers(
         QStringLiteral(R"(\A\.groundwork-system/printers/(?:printers\.conf|classes\.conf|ppd/[A-Za-z0-9_.+-]+\.ppd)\z)"));
     if (partPath == kFirewallPart)
@@ -131,8 +126,8 @@ SystemMembers systemMembers(const CheckContext &context, const QString &file, co
 {
     SystemMembers result;
     const QStringList tar = QStringList{QStringLiteral("tar")} + listArguments(file);
-    const CommandResult names = context.run(tar, kLongTimeoutMs, kMemberListCap);
-    const CommandResult verbose = context.run(tar + QStringList{QStringLiteral("--verbose")}, kLongTimeoutMs, kMemberListCap);
+    const CommandResult names = context.run(tar, kCarryTimeoutMs, kMemberListCap);
+    const CommandResult verbose = context.run(tar + QStringList{QStringLiteral("--verbose")}, kCarryTimeoutMs, kMemberListCap);
     const QStringList members = QString::fromUtf8(names.out).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     const QStringList kinds = QString::fromUtf8(verbose.out).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     // The two lines of one member say its name and its type: anything else
@@ -152,9 +147,7 @@ SystemMembers systemMembers(const CheckContext &context, const QString &file, co
         while (folder.endsWith(QLatin1Char('/')))
             folder.chop(1);
         const bool partFolder = folder == partPath
-            || (partPath == kFirewallPart
-                && (folder == under + QLatin1String("zones") || folder == under + QLatin1String("services")
-                    || folder == under + QLatin1String("policies") || folder == under + QLatin1String("ipsets")))
+            || (partPath == kFirewallPart && folder.startsWith(under) && kFirewallFolders.contains(folder.mid(under.size())))
             || (partPath == kPrintersPart && folder == under + QLatin1String("ppd"));
         if (kinds[i].startsWith(QLatin1Char('d')) && partFolder)
             continue; // made from a fixed list, never extracted

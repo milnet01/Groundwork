@@ -1,5 +1,5 @@
-// Groundwork's entry point: chooses the mode (docs/design.md, Entry). The
-// wizard, worker and askpass modes land here as each is built.
+// Groundwork's entry point: chooses the wizard, check, worker or askpass
+// mode (docs/design.md, Entry).
 #include "carry/carry.h"
 #include "core/checkrunner.h"
 #include "core/statepaths.h"
@@ -26,6 +26,10 @@
 #include <unistd.h>
 
 namespace {
+
+// The folder the system's files are read under: the real root in use, a
+// fixture tree in tests.
+QString systemRoot() { return qEnvironmentVariable("GROUNDWORK_ROOT", QStringLiteral("/")); }
 
 // A message before the Wizard opens. Its button is labelled here: Qt has no
 // words of its own for some languages offered.
@@ -90,8 +94,7 @@ int wizardMode(int argc, char *argv[])
                                                       "It asks for the password when it needs it."));
         return 1;
     }
-    const QString root = qEnvironmentVariable("GROUNDWORK_ROOT", QStringLiteral("/"));
-    const gw::FileReader files(root);
+    const gw::FileReader files(systemRoot());
     const gw::SystemIdentity identity = gw::readSystemIdentity(files);
     if (!identity.supported()) {
         tell(QMessageBox::Information, identity.reason);
@@ -145,6 +148,8 @@ int wizardMode(int argc, char *argv[])
         wizard = std::make_unique<gw::Wizard>(setup);
         QObject::connect(wizard.get(), &gw::Wizard::languageChangeRequested, wizard.get(),
                          [&](const QString &next) {
+                             // Queued: build() replaces the Wizard sending this
+                             // signal, which must not be destroyed inside it.
                              QMetaObject::invokeMethod(qApp, [&, next] { build(next); }, Qt::QueuedConnection);
                          });
         wizard->show();
@@ -191,16 +196,13 @@ int main(int argc, char *argv[])
         return 0;
     }
     if (args.contains(QStringLiteral("--check"))) {
-        // Tests point this at a fixture tree; in use it is the real root.
-        const QString root = qEnvironmentVariable("GROUNDWORK_ROOT", QStringLiteral("/"));
-        return checkMode(root);
+        return checkMode(systemRoot());
     }
     if (args.contains(QStringLiteral("--worker"))) {
         // The window may close while a run goes on: writing to a closed
         // output must not end it (design, Stopping).
         std::signal(SIGPIPE, SIG_IGN);
-        const QString root = qEnvironmentVariable("GROUNDWORK_ROOT", QStringLiteral("/"));
-        gw::Worker worker(gw::catalogue(), gw::FileReader(root), gw::defaultStateDir());
+        gw::Worker worker(gw::catalogue(), gw::FileReader(systemRoot()), gw::defaultStateDir());
         if (const qsizetype at = args.indexOf(QStringLiteral("--prepare-drive")); at > 0 && at + 1 < args.size())
             return worker.prepareDrive(args[at + 1]);
         if (const qsizetype at = args.indexOf(QStringLiteral("--save-setup")); at > 0 && at + 1 < args.size())

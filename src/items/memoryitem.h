@@ -3,8 +3,10 @@
 // freezes. systemd-oomd watches memory pressure; on Tumbleweed and Leap 16
 // it ships in systemd-experimental (measured 2026-10-10). The user session
 // is given the memory controller, the desktop's session.slice a memory
-// floor and more CPU and disk time, and only app.slice may be killed. From
-// the owner's machine (SYSTEM_OPTIMISATIONS.md, section 10).
+// floor and more CPU and disk time. Under memory pressure only an app in
+// app.slice is closed; when swap runs out, systemd-oomd may close a process
+// anywhere on the system (-.slice's ManagedOOMSwap). From the owner's
+// machine (SYSTEM_OPTIMISATIONS.md, section 10).
 #pragma once
 
 #include "core/item.h"

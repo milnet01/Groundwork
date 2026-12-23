@@ -26,8 +26,6 @@ public:
     // driver; empty if the path is not a link.
     QString linkTargetName(const QString &absolutePath) const;
 
-    const QString &root() const { return m_root; }
-
 private:
     QString resolve(const QString &absolutePath) const;
     QString m_root;

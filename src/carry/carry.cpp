@@ -3,14 +3,13 @@
 #include "core/folderlist.h"
 #include "core/translations.h"
 #include "items/networksharesitem.h"
-#include "items/packman.h"
+#include "items/repositories.h"
 
 #include <QCoreApplication>
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
-#include <QLocale>
 #include <QRegularExpression>
 
 #include <algorithm>
@@ -18,8 +17,6 @@
 
 namespace gw {
 namespace {
-
-constexpr int kLongTimeoutMs = 10 * 60 * 1000; // du over a home, tar over a large file
 
 bool hasControl(const QString &text)
 {
@@ -51,7 +48,9 @@ const QStringList kDistributionTrees{
     QStringLiteral("codecs.opensuse.org/"),
 };
 
-// The only folders of ~/.local/share offered (spec 4.4).
+// The only folders of ~/.local/share offered (spec 4.4). Each also sits in
+// an app group in settingsgroups.cpp; a folder added here and not there
+// becomes a row of its own.
 const QStringList kSharedSettings{
     QStringLiteral("applications"), QStringLiteral("color-schemes"), QStringLiteral("konsole"),
     QStringLiteral("kxmlgui5"),     QStringLiteral("plasma"),        QStringLiteral("fonts"),
@@ -211,6 +210,9 @@ QList<FlatpakRemote> parseFlatpakRemotes(const QByteArray &flatpakOut)
     QList<FlatpakRemote> remotes;
     for (const QStringList lines = QString::fromUtf8(flatpakOut).split(QLatin1Char('\n')); const QString &line : lines) {
         const QStringList columns = line.split(QLatin1Char('\t'));
+        // Flathub is left out: restoring adds it itself, through the flathub
+        // item, or for an app installed just for the user, through the
+        // saved apps' own step (carrieditems.cpp, FlatpaksItem).
         if (columns.size() < 3 || columns[0] == QLatin1String("flathub"))
             continue;
         // Options lead with the installation: "user,no-enumerate" (measured 2026-10-19).
@@ -282,7 +284,7 @@ void gatherPrograms(const CheckContext &context, Gathered *into)
     const CommandResult zypper = context.run({QStringLiteral("zypper"), QStringLiteral("--no-refresh"),
                                               QStringLiteral("search"), QStringLiteral("--installed-only"),
                                               QStringLiteral("-t"), QStringLiteral("package")},
-                                             kLongTimeoutMs);
+                                             kCarryTimeoutMs);
     if (!zypper.started)
         into->packagesProblem = QCoreApplication::translate("gw::Carry", "zypper could not be run.");
     else if (zypper.exitCode == 7) // ZYPPER_EXIT_ZYPP_LOCKED
@@ -307,7 +309,7 @@ void gatherPrograms(const CheckContext &context, Gathered *into)
 
 void gatherSources(const CheckContext &context, Gathered *into)
 {
-    const QString dir = QStringLiteral("/etc/zypp/repos.d/");
+    const QString dir = kReposDir + QLatin1Char('/');
     for (const QStringList names = context.entries(dir); const QString &name : names) {
         if (!name.endsWith(QLatin1String(".repo")))
             continue;
@@ -375,7 +377,7 @@ QList<SettingsRow> gatherSettings(const CheckContext &context, const QString &ho
         QStringList argv{QStringLiteral("du"), QStringLiteral("-s"), what, QStringLiteral("--")};
         for (const QString &entry : std::as_const(entries))
             argv << home + QLatin1Char('/') + entry;
-        const CommandResult r = context.run(argv, kLongTimeoutMs);
+        const CommandResult r = context.run(argv, kCarryTimeoutMs);
         QHash<QString, qint64> counts;
         // Any other end, du missing or killed say, gives no count at all.
         if (!r.started || r.timedOut || (r.exitCode != 0 && r.exitCode != 1))
@@ -425,7 +427,6 @@ bool startsOn(const SettingsRow &row) { return !row.secret && row.bytes >= 0 && 
 
 QString saveProblem(qint64 bytes, qint64 freeBytes, const QString &fstype)
 {
-    const QLocale locale;
     if (bytes < 0)
         return QCoreApplication::translate("gw::Carry", "Groundwork could not tell the size of some settings "
                                                         "switched on. Switch them off to save.");
@@ -440,18 +441,18 @@ QString saveProblem(qint64 bytes, qint64 freeBytes, const QString &fstype)
                                                         "which cannot hold a file bigger than 4 GiB, and the "
                                                         "settings switched on need %1. Switch some off, or choose "
                                                         "another folder.")
-            .arg(locale.formattedDataSize(file, 1, QLocale::DataSizeIecFormat));
+            .arg(sizeText(file));
     if (fstype == QLatin1String("vfat") && file > kVfatLimit)
         return QCoreApplication::translate("gw::Carry", "This drive uses FAT, which cannot hold a file bigger than "
                                                         "4 GiB, and the settings switched on need %1. Switch some "
                                                         "off, or choose a folder on another drive.")
-            .arg(locale.formattedDataSize(file, 1, QLocale::DataSizeIecFormat));
+            .arg(sizeText(file));
     if (file > freeBytes)
         return QCoreApplication::translate("gw::Carry", "There is not enough room here: the settings switched on "
                                                         "need %1, and %2 is free. Switch some off, or choose "
                                                         "another folder.")
-            .arg(locale.formattedDataSize(file, 1, QLocale::DataSizeIecFormat),
-                 locale.formattedDataSize(freeBytes, 1, QLocale::DataSizeIecFormat));
+            .arg(sizeText(file),
+                 sizeText(freeBytes));
     return {};
 }
 
@@ -787,7 +788,7 @@ std::optional<Manifest> readSetupFile(const CheckContext &context, const QString
                                       QStringList *skipped)
 {
     const CommandResult list =
-        context.run(QStringList{QStringLiteral("tar")} + listArguments(file), kLongTimeoutMs, kMemberListCap);
+        context.run(QStringList{QStringLiteral("tar")} + listArguments(file), kCarryTimeoutMs, kMemberListCap);
     if (!list.ok()) {
         *why = QCoreApplication::translate("gw::Carry", "The file could not be read as a Groundwork setup file.");
         return std::nullopt;
@@ -801,7 +802,7 @@ std::optional<Manifest> readSetupFile(const CheckContext &context, const QString
     const CommandResult text = context.run({QStringLiteral("tar"), QStringLiteral("--extract"),
                                             QStringLiteral("--to-stdout"), QStringLiteral("--file"), file,
                                             kManifestName},
-                                           kLongTimeoutMs, kManifestCap);
+                                           kCarryTimeoutMs, kManifestCap);
     if (!text.ok()) {
         *why = QCoreApplication::translate("gw::Carry", "The file could not be read as a Groundwork setup file.");
         return std::nullopt;

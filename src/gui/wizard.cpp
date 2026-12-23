@@ -9,6 +9,7 @@
 #include "scrolledpage.h"
 #include "switch.h"
 #include "themes.h"
+#include "workercommand.h"
 
 #include <QApplication>
 #include <QButtonGroup>
@@ -52,6 +53,14 @@ void waitAtTheEnd(QThread *thread)
 {
     QObject::connect(qApp, &QCoreApplication::aboutToQuit, thread, [thread] { thread->wait(); });
 }
+
+// Setting up and carrying a setup over read the items' checks: the first to
+// offer them, the second to record which are done. The other jobs need none.
+bool needsChecks(Job job) { return job == Job::SetUp || job == Job::CarryOver; }
+
+// The reason line of a kept item left off for the user to switch on; it is
+// also how clearSavedSetup knows which reasons the saved file set.
+QString hadBeforeReason() { return Wizard::tr("You had this before."); }
 
 QString levelTitle(Level level)
 {
@@ -161,8 +170,8 @@ public:
                     if (!on)
                         return;
                     m_wizard->chooseJob(job);
-                    if (m_saved)
-                        m_saved->setVisible(job == Job::SetUp);
+                    if (m_savedChoice)
+                        m_savedChoice->setVisible(job == Job::SetUp);
                     emit completeChanged();
                 });
             }
@@ -172,7 +181,7 @@ public:
             makeSavedChoice();
         m_status = new QLabel(this);
         m_status->setWordWrap(true);
-        if (wizard->offeredJobs().contains(Job::SetUp) || wizard->offeredJobs().contains(Job::CarryOver))
+        if (std::any_of(wizard->offeredJobs().cbegin(), wizard->offeredJobs().cend(), needsChecks))
             m_status->setText(Wizard::tr("Checking this computer…"));
         else if (wizard->offeredJobs().isEmpty())
             m_status->setText(Wizard::tr("This is a live system, started from a USB stick or a disc. "
@@ -201,8 +210,8 @@ public:
             layout->addWidget(jobsLabel);
             layout->addWidget(jobs);
         }
-        if (m_saved)
-            layout->addWidget(m_saved);
+        if (m_savedChoice)
+            layout->addWidget(m_savedChoice);
         layout->addWidget(m_status);
         layout->addStretch();
         auto *disclaimer = new QLabel(Wizard::tr("Groundwork is an independent project, not an official openSUSE "
@@ -222,10 +231,8 @@ public:
     // checks too. Preparing a drive and copying projects need none.
     bool isComplete() const override
     {
-        return !m_reading
-               && (((m_wizard->chosenJob() == Job::SetUp || m_wizard->chosenJob() == Job::CarryOver)
-                    && m_wizard->checksDone())
-                   || m_wizard->chosenJob() == Job::PrepareDrive || m_wizard->chosenJob() == Job::GitHubProjects);
+        const std::optional<Job> job = m_wizard->chosenJob();
+        return !m_reading && job && (!needsChecks(*job) || m_wizard->checksDone());
     }
     // A saved file is read on Next; one refused keeps the page, saying why.
     bool validatePage() override
@@ -258,15 +265,15 @@ public:
 private:
     void makeSavedChoice()
     {
-        m_saved = new QWidget(this);
-        m_saved->setVisible(m_wizard->chosenJob() == Job::SetUp);
-        m_fromSaved = new Switch(Wizard::tr("Start from a saved setup"), m_saved);
+        m_savedChoice = new QWidget(this);
+        m_savedChoice->setVisible(m_wizard->chosenJob() == Job::SetUp);
+        m_fromSaved = new Switch(Wizard::tr("Start from a saved setup"), m_savedChoice);
         m_fromSaved->setObjectName(QStringLiteral("fromSaved"));
-        m_savedFile = new QLineEdit(m_saved);
+        m_savedFile = new QLineEdit(m_savedChoice);
         m_savedFile->setObjectName(QStringLiteral("savedFile"));
         m_savedFile->setAccessibleName(Wizard::tr("Saved setup file"));
-        auto *browse = new QPushButton(Wizard::tr("Browse…"), m_saved);
-        m_savedProblem = new QLabel(m_saved);
+        auto *browse = new QPushButton(Wizard::tr("Browse…"), m_savedChoice);
+        m_savedProblem = new QLabel(m_savedChoice);
         m_savedProblem->setObjectName(QStringLiteral("savedProblem"));
         m_savedProblem->setWordWrap(true);
         m_savedProblem->hide();
@@ -283,7 +290,7 @@ private:
         auto *fileRow = new QHBoxLayout;
         fileRow->addWidget(m_savedFile, 1);
         fileRow->addWidget(browse);
-        auto *layout = new QVBoxLayout(m_saved);
+        auto *layout = new QVBoxLayout(m_savedChoice);
         layout->setContentsMargins(0, 0, 0, 0);
         layout->addWidget(m_fromSaved);
         layout->addLayout(fileRow);
@@ -292,7 +299,7 @@ private:
 
     Wizard *m_wizard;
     QLabel *m_status;
-    QWidget *m_saved = nullptr;
+    QWidget *m_savedChoice = nullptr;
     QCheckBox *m_fromSaved = nullptr;
     QLineEdit *m_savedFile = nullptr;
     QLabel *m_savedProblem = nullptr;
@@ -343,7 +350,7 @@ public:
     }
     // Apply is unavailable until an item is switched on (design, Worker's interface).
     bool isComplete() const override { return !m_wizard->runOrder().isEmpty() && m_wizard->valuesValid(); }
-    // What stays on from a saved file goes to the Worker in a file (spec 4.6).
+    // What stays on from a saved file goes to the Worker in a file (GRND-0079 spec 4.6).
     bool validatePage() override
     {
         if (!m_wizard->savedSetup() || m_wizard->writeRestoreChoices())
@@ -426,7 +433,7 @@ private:
     }
     QString rowTitle(const QString &id) const { return m_wizard->row(id)->title(); }
     // A saved file holding secrets: after the run, the user may remove them
-    // from it or delete it. Neither runs unless pressed (spec 4.8, INV-9).
+    // from it or delete it. Neither runs unless pressed (GRND-0079 spec 4.8, INV-9).
     void makeSecretsOffer()
     {
         auto *offer = m_offer = new QWidget(this);
@@ -469,7 +476,7 @@ private:
         connect(remove, &QPushButton::clicked, offer, [this, offer] {
             offer->hide();
             hideOtherActions();
-            start(m_program, m_wizard->secretsArguments(true),
+            start(m_program, m_wizard->secretsArguments(Wizard::SecretsJob::Remove),
                   {{QStringLiteral("remove-secrets"), Wizard::tr("Removing saved passwords and keys")}});
         });
         connect(erase, &QPushButton::clicked, confirm, [this, confirm, confirmText] {
@@ -480,7 +487,7 @@ private:
         connect(yes, &QPushButton::clicked, offer, [this, offer] {
             offer->hide();
             hideOtherActions();
-            start(m_program, m_wizard->secretsArguments(false),
+            start(m_program, m_wizard->secretsArguments(Wizard::SecretsJob::DeleteFile),
                   {{QStringLiteral("delete-setup-file"), Wizard::tr("Deleting the saved file")}});
         });
     }
@@ -546,8 +553,9 @@ private:
 
 bool fontShowsLanguage(const QString &code)
 {
-    // Scripts the default font set may lack; Latin, Arabic and Hebrew come
-    // with DejaVu, but are checked the same way.
+    // Scripts the default font set may lack. Arabic and Hebrew come with
+    // DejaVu, but are checked the same way; a script not listed, Latin
+    // among them, is taken as shown.
     static const QHash<QLocale::Script, QFontDatabase::WritingSystem> kNeeds{
         {QLocale::SimplifiedHanScript, QFontDatabase::SimplifiedChinese},
         {QLocale::TraditionalHanScript, QFontDatabase::TraditionalChinese},
@@ -695,23 +703,17 @@ Wizard::Wizard(WizardSetup setup, QWidget *parent) : QWizard(parent), m_setup(st
                 qApp->quit();
         });
     }
-    // Opened at the welcome page's own width, the window was narrow, and its
-    // rows wrapped until fitting them took the screen's whole height (user,
-    // 2026-10-29). Open a hundred and fifty characters wide, within a small
-    // screen, which gives the rows two columns (arrangeRows). Grown to fit
-    // each step, the window changed size at every step, and on
-    // Wayland was seen to close and reopen to be placed afresh (user,
-    // 2026-10-30; GRND-0109). So it opens at one size and keeps it; a longer
-    // page scrolls. As tall as the screen allowed, it was far taller than
-    // wide on a large screen (user, 2026-10-30), so it opens forty-eight lines
-    // tall, which shows six rows in the fonts tried (GRND-0049): forty-four
-    // did here and not on GitHub's runner, so leave some spare. Wayland draws
-    // the title bar outside Qt's sight, so leave room for one. Large text
-    // asks for more than the screen, so the screen caps both.
+    // The window opens at one size and keeps it; a longer page scrolls,
+    // since a window resized at each step closed and reopened on Wayland
+    // (GRND-0109). A hundred and fifty characters wide gives the rows two
+    // columns (arrangeRows); forty-eight lines tall shows six rows in the
+    // fonts tried, with some spare (GRND-0049). Room is left for a title
+    // bar Wayland draws outside Qt's sight, and the screen caps both, as
+    // large text asks for more than it has.
     resize(openingSize(sizeHint(), screen()->availableGeometry(), fontMetrics(),
                        style()->pixelMetric(QStyle::PM_TitleBarHeight, nullptr, this)));
 
-    if (!m_offeredJobs.contains(Job::SetUp) && !m_offeredJobs.contains(Job::CarryOver))
+    if (std::none_of(m_offeredJobs.cbegin(), m_offeredJobs.cend(), needsChecks))
         return; // nothing here is set up or carried, so nothing is checked
     startChecks();
 }
@@ -825,6 +827,8 @@ void Wizard::arrangeRows()
 
 void Wizard::userToggled(const QString &id, bool on)
 {
+    // A carried item switched on brings back what the saved file kept with
+    // it, so it goes through switchOnSaved rather than the catalogue alone.
     if (on && m_saved && isCarriedId(id)) {
         switchOnSaved(id);
         return;
@@ -881,8 +885,7 @@ void Wizard::refreshRows(const QStringList &pulled, const QStringList &included,
 
 QStringList Wizard::workerArguments() const
 {
-    QStringList args = m_setup.workerPrefix
-        + QStringList{QStringLiteral("--worker"), QStringLiteral("--lang"), m_setup.language};
+    QStringList args = workerCommandLine(m_setup.workerPrefix, {}, m_setup.language);
     if (m_saved)
         args << QStringLiteral("--setup-choices") << restoreChoicesPath();
     const QStringList order = runOrder();
@@ -896,21 +899,20 @@ QStringList Wizard::workerArguments() const
 
 QStringList Wizard::prepareArguments() const
 {
-    return m_setup.workerPrefix
-           + QStringList{QStringLiteral("--worker"), QStringLiteral("--prepare-drive"), m_prepare.layoutPath,
-                         QStringLiteral("--lang"), m_setup.language};
+    return workerCommandLine(m_setup.workerPrefix, {QStringLiteral("--prepare-drive"), m_prepare.layoutPath},
+                             m_setup.language);
 }
 
 QStringList Wizard::carryArguments() const
 {
-    return m_setup.workerPrefix
-           + QStringList{QStringLiteral("--worker"), QStringLiteral("--save-setup"), m_carry.choicesPath,
-                         QStringLiteral("--lang"), m_setup.language};
+    return workerCommandLine(m_setup.workerPrefix, {QStringLiteral("--save-setup"), m_carry.choicesPath},
+                             m_setup.language);
 }
 
 int Wizard::nextId() const
 {
-    // Set up: the welcome page, the levels, review, run. Prepare: the
+    // Set up: the welcome page, the saved setup page when starting from a
+    // saved file, the levels, review, run. Prepare: the
     // welcome page, the drive, Windows' checklist where Windows is on it,
     // the layout, confirm, run (docs/design.md, Preparing a drive). Carry:
     // the welcome page, what to carry, where to save it, run. GitHub: the
@@ -1060,7 +1062,7 @@ void Wizard::clearSavedSetup()
     }
     for (const QString &id : std::as_const(m_saved->carried.keptItems)) {
         ItemRow *row = m_rows.value(id);
-        if (row && row->reason() == tr("You had this before."))
+        if (row && row->reason() == hadBeforeReason())
             row->setReason({});
     }
     if (ItemRow *row = m_rows.value(kNetworkSharesId); row && row->folderList()) {
@@ -1106,10 +1108,10 @@ void Wizard::switchOnKept()
         for (const QString &id : std::as_const(m_saved->carried.keptItems)) {
             if (m_results.value(id).state != CheckState::NotDone)
                 continue;
-            // One that accepts a licence waits for the user's own say (INV-1).
+            // One that accepts a licence waits for the user's own say (GRND-0079 INV-1).
             if (catalogue().find(id)->acceptsLicence()) {
                 if (ItemRow *row = m_rows.value(id))
-                    row->setReason(tr("You had this before."));
+                    row->setReason(hadBeforeReason());
                 continue;
             }
             switchOnSaved(id);
@@ -1171,12 +1173,12 @@ bool Wizard::writeRestoreChoices() const
     return file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(choices).toJson()) >= 0 && file.commit();
 }
 
-QStringList Wizard::secretsArguments(bool remove) const
+QStringList Wizard::secretsArguments(SecretsJob job) const
 {
-    return m_setup.workerPrefix
-           + QStringList{QStringLiteral("--worker"),
-                         remove ? QStringLiteral("--remove-secrets") : QStringLiteral("--delete-setup-file"),
-                         m_saved->file, QStringLiteral("--lang"), m_setup.language};
+    return workerCommandLine(
+        m_setup.workerPrefix,
+        {job == SecretsJob::Remove ? QStringLiteral("--remove-secrets") : QStringLiteral("--delete-setup-file"), m_saved->file},
+        m_setup.language);
 }
 
 QList<RunPage *> Wizard::runPages() const

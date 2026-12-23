@@ -1,6 +1,6 @@
 #include "oneupitem.h"
 
-#include "packman.h"
+#include "repositories.h"
 
 #include <QCoreApplication>
 
@@ -45,10 +45,10 @@ CheckResult OneUpItem::check(const CheckContext &context) const
 {
     if (tree(identity(context)).isEmpty())
         return {CheckState::NotNeeded, tr("OneUp is not built for this version of openSUSE.")};
-    const CommandResult r = context.run({QStringLiteral("rpm"), QStringLiteral("-q"), kPackage});
-    if (!r.started || r.timedOut)
+    const std::optional<bool> installed = packageInstalled(context, kPackage);
+    if (!installed)
         return {CheckState::CouldNotTell, tr("The installed packages could not be listed.")};
-    if (r.exitCode != 0)
+    if (!*installed)
         return {CheckState::NotDone, tr("OneUp is not installed.")};
     return {CheckState::Done, {}};
 }

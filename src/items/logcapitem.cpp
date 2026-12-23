@@ -53,6 +53,9 @@ QString LogCapItem::applySentence() const
         + tr("It also deletes entries older than three months, and leaves at least 2 GB of the drive free.");
 }
 
+// Done on SystemMaxUse alone, though applying writes four settings: the size
+// cap is what keeps the log from filling the drive, so a cap of 1 GB or less,
+// set in any of journald's files, counts (GRND-0056).
 CheckResult LogCapItem::check(const CheckContext &context) const
 {
     const std::optional<double> cap = bytes(systemMaxUse(context));

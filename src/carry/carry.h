@@ -39,6 +39,12 @@ inline const QString kSystemPartsFolder = QStringLiteral(".groundwork-system");
 inline const QString kFirewallPart = QStringLiteral(".groundwork-system/firewall");
 inline const QString kPrintersPart = QStringLiteral(".groundwork-system/printers");
 // What the save check adds for a part it cannot size before the password.
+// The time allowed a command over a whole home or a whole saved file: du
+// over a home, rpm over hundreds of names, tar over a large file.
+constexpr int kCarryTimeoutMs = 10 * 60 * 1000;
+// The firewall's folders under /etc/firewalld that a saved setup carries.
+inline const QStringList kFirewallFolders{QStringLiteral("zones"), QStringLiteral("services"),
+                                          QStringLiteral("policies"), QStringLiteral("ipsets")};
 constexpr qint64 kSystemPartAllowance = qint64(16) << 20;
 
 struct FlatpakApp

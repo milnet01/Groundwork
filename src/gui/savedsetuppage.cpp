@@ -3,6 +3,7 @@
 #include "itemrow.h"
 #include "switch.h"
 #include "wizard.h"
+#include "wrappedlabel.h"
 
 #include "core/translations.h"
 
@@ -16,14 +17,6 @@
 
 namespace gw {
 namespace {
-
-QLabel *wrapped(QWidget *parent, const QString &text)
-{
-    auto *label = new QLabel(text, parent);
-    label->setWordWrap(true);
-    label->setTextFormat(Qt::PlainText);
-    return label;
-}
 
 QString joined(const QStringList &names)
 {
@@ -54,7 +47,8 @@ void SavedSetupPage::makeRows()
     SavedSetup &saved = *m_wizard->savedSetup();
     saved.rowsMade = true;
     // Another file read since: its rows go, and the page is made afresh.
-    // Taken off the page now, so the window's fitting finds the new one.
+    // Taken off the page now, since deleteLater leaves it there until the
+    // event loop runs.
     if (auto *old = findChild<QScrollArea *>()) {
         old->setParent(nullptr);
         old->deleteLater();
@@ -62,7 +56,6 @@ void SavedSetupPage::makeRows()
     m_inner = new QWidget;
     auto *rows = new QVBoxLayout(m_inner);
     auto *scroll = new QScrollArea(this);
-    scroll->setObjectName(QStringLiteral("carryPage")); // grown to fit, as the carry pages are
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
     scroll->setWidget(m_inner);
@@ -127,6 +120,8 @@ void SavedSetupPage::makeRows()
                 auto *everyone = new Switch(tr("For everyone on this computer"), m_inner);
                 everyone->setObjectName(QStringLiteral("everyone:") + app.app);
                 rows->addWidget(everyone);
+                // This app's entry keeps it as the switch below says, in place
+                // of the plain keep entry() gave it.
                 saved.entries.last().keep = [app, everyone](Manifest &k) {
                     FlatpakApp chosen = app;
                     if (everyone->isChecked())
@@ -159,7 +154,7 @@ void SavedSetupPage::makeRows()
             for (const CarriedMount &mount : m.mounts)
                 entry(isolated(mount.point), [mount](Manifest &k) { k.mounts << mount; })
                     ->setObjectName(id + QLatin1Char('/') + mount.point);
-        } else {
+        } else { // a carried software source, one row each
             for (const ZypperSource &source : m.zypperSources) {
                 if (kCarriedSourcePrefix + source.alias == id)
                     saved.entries.append({id, nullptr, [source](Manifest &k) { k.zypperSources << source; }});

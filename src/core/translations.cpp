@@ -113,4 +113,6 @@ QString isolated(const QString &text)
     return QChar(0x2068) + text + QChar(0x2069); // first-strong isolate, then its end
 }
 
+QString sizeText(qint64 bytes) { return QLocale().formattedDataSize(bytes, 1, QLocale::DataSizeIecFormat); }
+
 } // namespace gw

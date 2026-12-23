@@ -26,10 +26,10 @@ QString GamingExtrasItem::applySentence() const
 CheckResult GamingExtrasItem::check(const CheckContext &context) const
 {
     for (const QStringList packageNames = packages(context); const QString &package : packageNames) {
-        const CommandResult r = context.run({QStringLiteral("rpm"), QStringLiteral("-q"), package});
-        if (!r.started || r.timedOut)
+        const std::optional<bool> installed = packageInstalled(context, package);
+        if (!installed)
             return {CheckState::CouldNotTell, tr("The installed packages could not be listed.")};
-        if (r.exitCode != 0)
+        if (!*installed)
             return {CheckState::NotDone, tr("Some of the gaming support is not installed.")};
     }
     return {CheckState::Done, {}};

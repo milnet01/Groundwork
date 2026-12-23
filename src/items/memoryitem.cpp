@@ -77,6 +77,8 @@ CheckResult MemoryItem::check(const CheckContext &context) const
     const bool watching = s.found && s.enabled && s.active;
     const bool shared = anySets(context, kUserService, QStringLiteral("Delegate"), QStringLiteral(".*\\bmemory\\b.*"));
     const bool appsKillable = anySets(context, kApps, QStringLiteral("ManagedOOMMemoryPressure"), QStringLiteral("kill"));
+    // These two settings are what let systemd-oomd close an app; the other
+    // files apply writes only tune how the desktop shares memory.
     if (watching && shared && appsKillable)
         return {CheckState::Done, {}};
     if (!s.found)
@@ -106,6 +108,7 @@ QList<Step> MemoryItem::applySteps(const SystemIdentity &, const CheckContext &c
                                          "MemoryMin=" + floor + "\n",
                                label));
     steps.append(writeFileStep(kUserNSlice + kFile, kHeader + "[Slice]\nMemoryMin=" + floor + "\n", label));
+    // When swap runs out, any process on the system may be closed.
     steps.append(writeFileStep(kRootSlice + kFile, kHeader + "[Slice]\nManagedOOMSwap=kill\n", label));
     // session.slice holds the desktop itself; app.slice everything launched.
     steps.append(writeFileStep(kSession + kFile,

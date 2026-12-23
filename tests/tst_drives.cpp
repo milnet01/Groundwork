@@ -182,7 +182,7 @@ private slots:
         QFETCH(bool, whole);
         QFETCH(bool, withHome);
         const gw::Drive d = one(disk("/dev/sdb", size));
-        const auto offered = gw::suggestionsFor(d, gw::Firmware::Uefi, hibernate);
+        const auto offered = gw::suggestionsFor(d, hibernate);
         QCOMPARE(offered.contains(gw::Suggestion::Whole), whole);
         QCOMPARE(offered.contains(gw::Suggestion::WholeWithHome), withHome);
         QVERIFY(!offered.contains(gw::Suggestion::Beside));
@@ -198,16 +198,16 @@ private slots:
         const gw::FreeSpace free = gw::largestFreeSpace(d);
         QCOMPARE(free.start, qint64(84125696) * 512);
         QCOMPARE(free.size, qint64(188743680 - 84125696) * 512);
-        QVERIFY(gw::suggestionsFor(d, gw::Firmware::Uefi, 0).contains(gw::Suggestion::Beside));
-        QVERIFY(gw::suggestionsFor(d, gw::Firmware::Uefi, 0).contains(gw::Suggestion::WholeWithHome));
+        QVERIFY(gw::suggestionsFor(d, 0).contains(gw::Suggestion::Beside));
+        QVERIFY(gw::suggestionsFor(d, 0).contains(gw::Suggestion::WholeWithHome));
         // Just under 50 GiB is too little with 26 GiB of extra swap.
-        QVERIFY(!gw::suggestionsFor(d, gw::Firmware::Uefi, 28 * gw::kGiB).contains(gw::Suggestion::Beside));
+        QVERIFY(!gw::suggestionsFor(d, 28 * gw::kGiB).contains(gw::Suggestion::Beside));
     }
 
     void besideNeedsGpt()
     {
         QJsonObject d = disk("/dev/sdb", 100 * gw::kGiB, {part("/dev/sdb1", 2048, 40 * gw::kGiB, "ntfs")}, "dos");
-        QVERIFY(!gw::suggestionsFor(one(d), gw::Firmware::Uefi, 0).contains(gw::Suggestion::Beside));
+        QVERIFY(!gw::suggestionsFor(one(d), 0).contains(gw::Suggestion::Beside));
     }
 
     // INV-5: a beside layout appends, and every new partition lies in the gap.

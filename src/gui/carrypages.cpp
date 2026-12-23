@@ -1,7 +1,9 @@
 #include "carrypages.h"
 
 #include "offthread.h"
+#include "scrolledpage.h"
 #include "switch.h"
+#include "wrappedlabel.h"
 
 #include "core/statepaths.h"
 #include "core/translations.h"
@@ -14,7 +16,6 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLabel>
-#include <QLocale>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
@@ -35,31 +36,7 @@ QString bytesText(qint64 bytes)
 {
     if (bytes < 0)
         return QCoreApplication::translate("gw::Carry", "size unknown");
-    return QLocale().formattedDataSize(bytes, 1, QLocale::DataSizeIecFormat);
-}
-
-QLabel *wrapped(QWidget *parent, const QString &text = {})
-{
-    auto *label = new QLabel(text, parent);
-    label->setWordWrap(true);
-    label->setTextFormat(Qt::PlainText);
-    return label;
-}
-
-// The page's content scrolls; the window keeps one size (GRND-0109).
-QVBoxLayout *scrolled(QWizardPage *page)
-{
-    auto *inner = new QWidget;
-    auto *layout = new QVBoxLayout(inner);
-    auto *scroll = new QScrollArea(page);
-    scroll->setObjectName(QStringLiteral("carryPage"));
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidgetResizable(true);
-    scroll->setWidget(inner);
-    auto *outer = new QVBoxLayout(page);
-    outer->setContentsMargins(0, 0, 0, 0);
-    outer->addWidget(scroll);
-    return layout;
+    return sizeText(bytes);
 }
 
 qint64 settingsBytes(const Manifest &manifest)
@@ -113,14 +90,9 @@ void GatherPage::initializePage()
     // du over the home folder can take a while, so off the window's thread.
     // What is found reaches this page only while it exists: changing the
     // language replaces the window while gathering may still run.
-    auto found = std::make_shared<Gathered>();
-    QThread *thread = QThread::create([gather = m_choice->gather, found] {
-        if (gather)
-            *found = gather();
-    });
-    connect(thread, &QThread::finished, this, [this, found] { showFound(*found); });
-    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
-    thread->start();
+    runOffThread<Gathered>(
+        this, [gather = m_choice->gather] { return gather ? gather() : Gathered{}; },
+        [this](const Gathered &found) { showFound(found); });
 }
 
 bool GatherPage::isComplete() const { return m_choice->gathered; }

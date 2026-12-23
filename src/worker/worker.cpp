@@ -20,7 +20,6 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QLocale>
 #include <QProcess>
 #include <QSaveFile>
 #include <QTextStream>
@@ -199,7 +198,7 @@ QString Worker::fullDisk()
     if (where.isEmpty())
         return {};
     return tr("The disk holding %1 is full: %2 free.")
-        .arg(isolated(where), QLocale().formattedDataSize(least, 1, QLocale::DataSizeIecFormat));
+        .arg(isolated(where), sizeText(least));
 }
 
 bool Worker::installInParts(const Step &step, const QStringList &names, int *code, Parts *parts)
@@ -256,11 +255,9 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
 {
     openLog();
 
-    const SystemIdentity system = readSystemIdentity(m_files);
-    if (!system.supported()) {
-        say(formatMarker(QStringLiteral("UNSUPPORTED"), {system.reason}));
+    const std::optional<SystemIdentity> system = supportedSystem();
+    if (!system)
         return Unsupported;
-    }
     const CheckContext context(m_files);
 
     Selection selection;
@@ -351,7 +348,7 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
 
         QString detail;
         bool success = true;
-        for (Step &step : item->applyStepsFor(system, context, value)) {
+        for (Step &step : item->applyStepsFor(*system, context, value)) {
             step.argv.replaceInStrings(kValuePlaceholder, value);
             if (step.needsRoot && !ensureRoot())
                 break;
@@ -360,11 +357,8 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
                 break;
             }
         }
-        if (m_auth == Auth::Failed) {
-            say(formatMarker(QStringLiteral("AUTH"), {QStringLiteral("failed")}));
-            m_privilege.stopKeepAlive();
-            return AuthFailed;
-        }
+        if (m_auth == Auth::Failed)
+            return authFailed();
         outcomes.insert(id, success ? Outcome::Ok : Outcome::Failed);
         success ? ++ok : ++failed;
         say(formatMarker(QStringLiteral("STEP_END"),
@@ -389,30 +383,21 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
                           {QString(), tr("Core parts of the system were updated. Restart the computer when you "
                                          "can, so they take effect.")}));
 
-    say(formatMarker(QStringLiteral("DONE"),
-                      {QString::number(ok), QString::number(failed), stopped ? QStringLiteral("1") : QStringLiteral("0")}));
-    if (stopped)
-        return Stopped;
-    return failed > 0 ? Failed : Ok;
+    return sayDone(ok, failed, stopped);
 }
 
 int Worker::prepareDrive(const QString &layoutPath)
 {
     openLog();
-    const SystemIdentity system = readSystemIdentity(m_files);
-    if (!system.supported()) {
-        say(formatMarker(QStringLiteral("UNSUPPORTED"), {system.reason}));
+    if (!supportedSystem())
         return Unsupported;
-    }
     const CheckContext context(m_files);
     const QString id = QStringLiteral("prepare-drive");
     beginOne(id, tr("Preparing a drive"));
     auto end = [&](bool ok, const QString &detail) {
         m_privilege.stopKeepAlive();
-        if (m_auth == Auth::Failed) {
-            say(formatMarker(QStringLiteral("AUTH"), {QStringLiteral("failed")}));
-            return int(AuthFailed);
-        }
+        if (m_auth == Auth::Failed)
+            return authFailed();
         return endOne(id, ok, detail);
     };
     const QString nothing = tr("Nothing was written.");
@@ -493,11 +478,8 @@ int Worker::prepareDrive(const QString &layoutPath)
 int Worker::saveSetup(const QString &choicesPath)
 {
     openLog();
-    const SystemIdentity system = readSystemIdentity(m_files);
-    if (!system.supported()) {
-        say(formatMarker(QStringLiteral("UNSUPPORTED"), {system.reason}));
+    if (!supportedSystem())
         return Unsupported;
-    }
     const QString id = QStringLiteral("save-setup");
     beginOne(id, tr("Saving the setup"));
     QString partial;
@@ -562,9 +544,8 @@ int Worker::saveSetup(const QString &choicesPath)
         parts << *part;
     }
     if (!parts.isEmpty() && !ensureRoot()) {
-        (void)end(false, nothing);
-        say(formatMarker(QStringLiteral("AUTH"), {QStringLiteral("failed")}));
-        return AuthFailed;
+        (void)end(false, nothing); // this job's STEP_END and DONE come before AUTH
+        return authFailed();
     }
     QList<QPair<SystemPart, QByteArray>> toSave; // each part and its files, for tar's input
     QString systemDetail;
@@ -719,12 +700,36 @@ void Worker::beginOne(const QString &id, const QString &title)
 int Worker::endOne(const QString &id, bool ok, const QString &detail)
 {
     say(formatMarker(QStringLiteral("STEP_END"), {id, ok ? QStringLiteral("ok") : QStringLiteral("fail"), detail}));
-    say(formatMarker(QStringLiteral("DONE"),
-                     {ok ? QStringLiteral("1") : QStringLiteral("0"), ok ? QStringLiteral("0") : QStringLiteral("1"),
-                      QStringLiteral("0")}));
-    return ok ? Ok : Failed;
+    return sayDone(ok ? 1 : 0, ok ? 0 : 1, false);
 }
 
+int Worker::sayDone(int ok, int failed, bool stopped)
+{
+    say(formatMarker(QStringLiteral("DONE"),
+                     {QString::number(ok), QString::number(failed), stopped ? QStringLiteral("1") : QStringLiteral("0")}));
+    if (stopped)
+        return Stopped;
+    return failed > 0 ? Failed : Ok;
+}
+
+std::optional<SystemIdentity> Worker::supportedSystem()
+{
+    const SystemIdentity system = readSystemIdentity(m_files);
+    if (system.supported())
+        return system;
+    say(formatMarker(QStringLiteral("UNSUPPORTED"), {system.reason}));
+    return std::nullopt;
+}
+
+int Worker::authFailed()
+{
+    m_privilege.stopKeepAlive();
+    say(formatMarker(QStringLiteral("AUTH"), {QStringLiteral("failed")}));
+    return AuthFailed;
+}
+
+// No system check here or in deleteSetupFile: both change only the user's
+// own file, with no root step and no package tool, so they work anywhere.
 int Worker::removeSecrets(const QString &file)
 {
     openLog();
@@ -797,18 +802,13 @@ int Worker::deleteSetupFile(const QString &file)
 int Worker::installGithubTools()
 {
     openLog();
-    const SystemIdentity system = readSystemIdentity(m_files);
-    if (!system.supported()) {
-        say(formatMarker(QStringLiteral("UNSUPPORTED"), {system.reason}));
+    if (!supportedSystem())
         return Unsupported;
-    }
     const QString id = QStringLiteral("github-tools");
     const Step install = githubToolsStep();
     beginOne(id, install.label);
-    if (!ensureRoot()) {
-        say(formatMarker(QStringLiteral("AUTH"), {QStringLiteral("failed")}));
-        return AuthFailed;
-    }
+    if (!ensureRoot())
+        return authFailed();
     QString detail;
     const bool ok = runStep(id, install, &detail);
     m_privilege.stopKeepAlive();
@@ -818,11 +818,8 @@ int Worker::installGithubTools()
 int Worker::copyGithub(const QString &choicesPath)
 {
     openLog();
-    const SystemIdentity system = readSystemIdentity(m_files);
-    if (!system.supported()) {
-        say(formatMarker(QStringLiteral("UNSUPPORTED"), {system.reason}));
+    if (!supportedSystem())
         return Unsupported;
-    }
     // Every check before any step (INV-3).
     QString why = tr("The list of projects to copy could not be read.");
     std::optional<GithubChoices> choices;
@@ -860,7 +857,7 @@ int Worker::copyGithub(const QString &choicesPath)
         }
         const QString &repo = repos[i];
         const QString id = QStringLiteral("github:") + repo;
-        const QString name = repo.section(QLatin1Char('/'), 1);
+        const QString name = repositoryFolderName(repo);
         say(formatMarker(QStringLiteral("STEP_BEGIN"),
                          {id, QString::number(i + 1), QString::number(repos.size()), name}));
         if (present(githubDestination(folder, repo))) {
@@ -895,11 +892,7 @@ int Worker::copyGithub(const QString &choicesPath)
         success ? ++ok : ++failed;
         say(formatMarker(QStringLiteral("STEP_END"), {id, success ? QStringLiteral("ok") : QStringLiteral("fail"), detail}));
     }
-    say(formatMarker(QStringLiteral("DONE"),
-                     {QString::number(ok), QString::number(failed), stopped ? QStringLiteral("1") : QStringLiteral("0")}));
-    if (stopped)
-        return Stopped;
-    return failed > 0 ? Failed : Ok;
+    return sayDone(ok, failed, stopped);
 }
 
 } // namespace gw

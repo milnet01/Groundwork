@@ -1,6 +1,6 @@
 #include "claudecodeitem.h"
 
-#include "packman.h"
+#include "repositories.h"
 
 #include <QCoreApplication>
 #include <QDir>

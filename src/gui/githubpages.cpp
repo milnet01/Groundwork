@@ -2,6 +2,8 @@
 
 #include "offthread.h"
 #include "switch.h"
+#include "workercommand.h"
+#include "wrappedlabel.h"
 
 #include "core/statepaths.h"
 #include "core/translations.h"
@@ -15,7 +17,6 @@
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QLocale>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
@@ -30,32 +31,17 @@
 namespace gw {
 namespace {
 
-QLabel *wrapped(QWidget *parent, const QString &text = {})
-{
-    auto *label = new QLabel(text, parent);
-    label->setWordWrap(true);
-    label->setTextFormat(Qt::PlainText);
-    return label;
-}
-
 // Reads what the job needs off the window's thread; gh can wait on the
 // network. What is found reaches the page only while it exists.
 void surveyThen(QWizardPage *page, GithubChoice *choice, std::function<void()> then)
 {
-    auto found = std::make_shared<GithubSurvey>();
-    QThread *thread = QThread::create([survey = choice->survey, found] {
-        if (survey)
-            *found = survey();
-    });
-    QObject::connect(thread, &QThread::finished, page, [choice, found, then = std::move(then)] {
-        choice->found = *found;
-        then();
-    });
-    QObject::connect(thread, &QThread::finished, thread, &QObject::deleteLater);
-    thread->start();
+    runOffThread<GithubSurvey>(
+        page, [survey = choice->survey] { return survey ? survey() : GithubSurvey{}; },
+        [choice, then = std::move(then)](const GithubSurvey &found) {
+            choice->found = found;
+            then();
+        });
 }
-
-QString sizeText(qint64 bytes) { return QLocale().formattedDataSize(bytes, 1, QLocale::DataSizeIecFormat); }
 
 qint64 keptBytes(const QList<Repository> &kept)
 {
@@ -75,13 +61,12 @@ void nextOnCommit(QWizardPage *page)
 
 QStringList GithubChoice::toolsArguments() const
 {
-    return prefix + QStringList{QStringLiteral("--worker"), QStringLiteral("--github-tools"), QStringLiteral("--lang"), language};
+    return workerCommandLine(prefix, {QStringLiteral("--github-tools")}, language);
 }
 
 QStringList GithubChoice::copyArguments() const
 {
-    return prefix
-           + QStringList{QStringLiteral("--worker"), QStringLiteral("--copy-github"), choicesPath, QStringLiteral("--lang"), language};
+    return workerCommandLine(prefix, {QStringLiteral("--copy-github"), choicesPath}, language);
 }
 
 GithubStartPage::GithubStartPage(GithubChoice *choice, QWidget *parent)

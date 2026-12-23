@@ -109,7 +109,7 @@ QString suggestionTitle(Suggestion suggestion);
 
 // The suggestions that fit this drive (INV-7). hibernateSwap is the swap
 // size with room to hibernate, or 0 when that switch is off.
-QList<Suggestion> suggestionsFor(const Drive &drive, Firmware firmware, qint64 hibernateSwap);
+QList<Suggestion> suggestionsFor(const Drive &drive, qint64 hibernateSwap);
 // The space a suggestion needs (spec 4.3), grown by the extra swap.
 qint64 suggestionMinimum(Suggestion suggestion, qint64 hibernateSwap);
 Layout layoutFor(Suggestion suggestion, Firmware firmware, qint64 hibernateSwap);

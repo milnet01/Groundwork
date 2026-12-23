@@ -37,10 +37,10 @@ CheckResult VirtualMachinesItem::check(const CheckContext &context) const
     if (!canVirtualise(*cpuinfo))
         return {CheckState::NotNeeded, tr("This computer's processor cannot run virtual machines.")};
     for (const QString &package : {QStringLiteral("virt-manager"), QStringLiteral("libvirt-daemon-qemu")}) {
-        const CommandResult r = context.run({QStringLiteral("rpm"), QStringLiteral("-q"), package});
-        if (!r.started || r.timedOut)
+        const std::optional<bool> installed = packageInstalled(context, package);
+        if (!installed)
             return {CheckState::CouldNotTell, tr("The installed packages could not be listed.")};
-        if (r.exitCode != 0)
+        if (!*installed)
             return {CheckState::NotDone, tr("Virtual Machine Manager is not installed.")};
     }
     return {CheckState::Done, {}};

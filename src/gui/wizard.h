@@ -50,7 +50,7 @@ QFont fontFor(const QString &code, const QFont &base);
 QSize openingSize(QSize hint, const QRect &screen, const QFontMetrics &metrics, int titleBar);
 
 // The jobs the first page offers (docs/design.md, The shape in one
-// paragraph). Each joins WizardSetup::jobs once it is built.
+// paragraph). WizardSetup::jobs says which are offered.
 enum class Job { SetUp, CarryOver, PrepareDrive, GitHubProjects };
 
 struct WizardSetup
@@ -61,7 +61,7 @@ struct WizardSetup
     QString workerProgram;      // this program, in use
     QStringList workerPrefix;   // arguments before --worker; tests use it
     QString stateDir;
-    QList<Job> jobs = {Job::SetUp}; // the jobs built, in the order offered
+    QList<Job> jobs = {Job::SetUp}; // the jobs offered, in order
     bool liveSystem = false;        // nothing set up there lasts a restart
     std::function<DriveSurvey()> surveyDrives; // when the prepare job's drive page opens
     std::function<Gathered()> gatherSetup;     // when the carry job's first page opens
@@ -83,8 +83,9 @@ struct SavedSetup
     QStringList skipped;
     CarriedItems carried;
     std::optional<Catalogue> all; // the Wizard's catalogue, then the carried items
-    // One switch inside a carried row, and the entry it keeps. A source's
-    // row is its own entry, with no switch.
+    // One switch inside a carried row, and the entry it keeps. A software
+    // source's row, the firewall's and the printers' are each one entry,
+    // with no switch: the row's own switch keeps it.
     struct Entry
     {
         QString id;
@@ -93,7 +94,7 @@ struct SavedSetup
     };
     QList<Entry> entries;
     bool rowsMade = false;    // the page has made its rows
-    bool keptSwitched = false; // the kept items were switched on, once (INV-1)
+    bool keptSwitched = false; // the kept items were switched on, once (GRND-0079 INV-1)
     QStringList sharesAdded;   // folders put on network-shares' list, so they leave it with their switch
     Selection switchedOn;      // what this setup switched on, so clearing switches it off
     Selection switchedOff;     // what its items switched off by including it, so clearing switches it on
@@ -123,12 +124,11 @@ public:
     RunPage *githubInstallPage() const { return m_githubInstallPage; }
     RunPage *githubCopyPage() const { return m_githubCopyPage; }
     QStringList workerArguments() const;
-    // The Worker's arguments for preparing the drive (spec 4.4).
+    // The Worker's arguments for preparing the drive (GRND-0076 spec 4.4).
     QStringList prepareArguments() const;
     // The Worker's arguments for saving the setup (GRND-0078 spec 4.5).
     QStringList carryArguments() const;
     const CarryChoice &carryChoice() const { return m_carry; }
-    const PrepareChoice &prepareChoice() const { return m_prepare; }
     GithubChoice &githubChoice() { return m_github; }
     // Routes each job through its own pages.
     int nextId() const override;
@@ -139,7 +139,7 @@ public:
     const Catalogue &catalogue() const;
     const CheckResults &results() const { return m_results; }
 
-    // Reads a saved file and builds its items (spec 4.1), off the window's
+    // Reads a saved file and builds its items (GRND-0079 spec 4.1), off the window's
     // thread; done then says whether it was read, and why not. On refusal
     // nothing changes. clearSavedSetup forgets it.
     void loadSavedSetup(const QString &file, std::function<void(bool read, const QString &why)> done);
@@ -147,17 +147,19 @@ public:
     void clearSavedSetup();
     SavedSetup *savedSetup() const { return m_saved.get(); }
     // A carried row the saved setup page made; then the carried items'
-    // switches start as spec 4.2 and INV-8 say.
+    // switches start as GRND-0079 spec 4.2 and INV-8 say.
     void addCarriedRow(ItemRow *row);
     void startCarried();
-    // On leaving the saved setup page: kept items switched on, once (INV-1),
+    // On leaving the saved setup page: kept items switched on, once (GRND-0079 INV-1),
     // and network-shares' list made to hold the shares still on.
     void switchOnKept();
     QString restoreChoicesPath() const;
-    // Writes what stays switched on from the saved file (spec 4.6).
+    // Writes what stays switched on from the saved file (GRND-0079 spec 4.6).
     bool writeRestoreChoices() const;
-    // The Worker's arguments for removing the file's secrets, or deleting it.
-    QStringList secretsArguments(bool remove) const;
+    // The Worker's arguments for removing the file's secrets
+    // (SecretsJob::Remove), or for deleting the whole file.
+    enum class SecretsJob { Remove, DeleteFile };
+    QStringList secretsArguments(SecretsJob job) const;
     // Every switched-on item that takes a value has a valid one.
     bool valuesValid() const;
 
@@ -188,6 +190,8 @@ private:
     void showResults(const CheckResults &results);
     void refreshRows(const QStringList &pulled, const QStringList &included, const QString &cause, bool on);
     void switchOnSaved(const QString &id);
+    // True while the window must not close yet: a run goes on, whether or
+    // not it could be asked to stop. False when nothing runs.
     bool stopForClose();
     QList<RunPage *> runPages() const;
 

@@ -1,7 +1,9 @@
 #include "preparepages.h"
 
 #include "offthread.h"
+#include "scrolledpage.h"
 #include "switch.h"
+#include "wrappedlabel.h"
 
 #include "core/translations.h"
 
@@ -29,7 +31,7 @@ namespace {
 // Drives are sold in GB, so they are shown in GB; planned partitions are
 // sized in GiB, as the custom layout's sizes are typed (spec 4.1, 4.3).
 QString gb(qint64 bytes) { return QLocale().formattedDataSize(bytes, 1, QLocale::DataSizeSIFormat); }
-QString gib(qint64 bytes) { return QLocale().formattedDataSize(bytes, 1, QLocale::DataSizeIecFormat); }
+QString gib(qint64 bytes) { return sizeText(bytes); }
 
 QString connection(const QString &tran)
 {
@@ -80,31 +82,6 @@ QString planLines(const Layout &layout, const Drive &drive)
     for (qsizetype i = 0; i < layout.partitions.size(); ++i)
         lines << QStringLiteral("• %1 — %2").arg(useTitle(layout.partitions[i].use), gib(sizes[i]));
     return lines.join(QLatin1Char('\n'));
-}
-
-QLabel *wrapped(QWidget *parent, const QString &text = {})
-{
-    auto *label = new QLabel(text, parent);
-    label->setWordWrap(true);
-    label->setTextFormat(Qt::PlainText);
-    return label;
-}
-
-// A page's content scrolls rather than squeezing its wrapped text; the
-// window keeps one size (GRND-0109).
-QVBoxLayout *scrolled(QWizardPage *page)
-{
-    auto *inner = new QWidget;
-    auto *layout = new QVBoxLayout(inner);
-    auto *scroll = new QScrollArea(page);
-    scroll->setObjectName(QStringLiteral("preparePage"));
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidgetResizable(true);
-    scroll->setWidget(inner);
-    auto *outer = new QVBoxLayout(page);
-    outer->setContentsMargins(0, 0, 0, 0);
-    outer->addWidget(scroll);
-    return layout;
 }
 
 // Empties a list of choices. A choice may be the one whose signal asked for
@@ -358,11 +335,13 @@ void LayoutPage::initializePage()
 {
     m_hibernateTouched = false;
     const Drive &drive = *m_choice->drive;
-    const QList<Suggestion> offered = suggestionsFor(drive, m_choice->found.firmware, 0);
+    const QList<Suggestion> offered = suggestionsFor(drive, 0);
     m_suggestion = offered.isEmpty() ? std::nullopt : std::optional<Suggestion>(offered.first());
     // With Windows on the drive, start on keeping it (the user, 2026-10-16).
     if (drive.hasWindows() && offered.contains(Suggestion::Beside))
         m_suggestion = Suggestion::Beside;
+    // A custom layout always fills the whole drive, so it starts from the
+    // whole-drive suggestion's partitions.
     m_custom->setPartitions(layoutFor(Suggestion::Whole, m_choice->found.firmware, 0).partitions);
     // Memory unread: no switch, and the swap stays 2 GiB.
     m_hibernate->setVisible(m_choice->found.memorySwap > 0);
@@ -390,7 +369,7 @@ void LayoutPage::choose(std::optional<Suggestion> suggestion)
 void LayoutPage::rebuildChoices()
 {
     const Drive &drive = *m_choice->drive;
-    const QList<Suggestion> offered = suggestionsFor(drive, m_choice->found.firmware, hibernateSwap());
+    const QList<Suggestion> offered = suggestionsFor(drive, hibernateSwap());
     if (m_suggestion && !offered.contains(*m_suggestion)) {
         // With Windows here, the first one left erases it: choose nothing,
         // so the user picks (the user, 2026-10-16).
@@ -450,7 +429,7 @@ void LayoutPage::refresh()
                                  .arg(space > 0 ? qRound(100.0 * double(swap) / double(space)) : 100));
 
     Layout &layout = m_choice->layout;
-    if (custom)
+    if (custom) // always the whole drive
         layout = {LayoutKind::Whole, m_choice->found.firmware, m_custom->partitions()};
     else
         layout = layoutFor(*m_suggestion, m_choice->found.firmware, hibernateSwap());

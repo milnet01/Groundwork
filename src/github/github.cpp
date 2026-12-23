@@ -170,7 +170,7 @@ std::optional<GithubChoices> readGithubChoices(const QByteArray &json, QString *
             return std::nullopt;
         }
         // Each goes to a folder named by its last part.
-        const QString last = name.section(QLatin1Char('/'), 1);
+        const QString last = repositoryFolderName(name);
         if (lastParts.contains(last)) {
             *why = QCoreApplication::translate("gw::GitHub", "Two projects would go to the same folder: %1.").arg(last);
             return std::nullopt;
@@ -205,12 +205,12 @@ Step setupGitStep()
 
 QString githubDestination(const QString &folder, const QString &nameWithOwner)
 {
-    return folder + QLatin1Char('/') + nameWithOwner.section(QLatin1Char('/'), 1);
+    return folder + QLatin1Char('/') + repositoryFolderName(nameWithOwner);
 }
 
 QString githubPartial(const QString &folder, const QString &nameWithOwner)
 {
-    return folder + QStringLiteral("/.") + nameWithOwner.section(QLatin1Char('/'), 1) + QStringLiteral(".partial");
+    return folder + QStringLiteral("/.") + repositoryFolderName(nameWithOwner) + QStringLiteral(".partial");
 }
 
 QList<Step> githubCopySteps(const QString &folder, const QString &nameWithOwner)

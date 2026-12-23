@@ -74,6 +74,7 @@ std::optional<int> wait(const CheckContext &context, Loader type)
 {
     if (type == Loader::Grub) {
         const QByteArray line = grubTimeoutLine(context);
+        // No GRUB_TIMEOUT line: grub2-mkconfig then uses its own default, 5.
         return line.isEmpty() ? 5 : seconds(QString::fromUtf8(line.mid(int(qstrlen("GRUB_TIMEOUT=")))));
     }
     const auto data = context.readFile(kTimeoutVar);
