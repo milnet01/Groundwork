@@ -29,6 +29,7 @@
 #include <utility>
 #include <cstdio>
 
+#include <sys/stat.h>
 #include <unistd.h>
 
 namespace gw {
@@ -110,6 +111,11 @@ int Worker::runCommand(const QStringList &argv, const QByteArray &input, QString
         if (e == QProcess::FailedToStart)
             loop.quit();
     });
+    // sudo keeps the user's umask where it is stricter than its own 022, so
+    // a file root writes could be one the checks, which run as the user,
+    // cannot read back (GRND-0159).
+    if (argv.mid(0, 3) == Privilege::asRoot({}))
+        process.setChildProcessModifier([] { ::umask(022); });
     process.start(argv.first(), argv.mid(1));
     // Closed with nothing to send too: tar reading an empty list of names
     // would otherwise wait for ever.

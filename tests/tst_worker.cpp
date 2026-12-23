@@ -14,6 +14,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <sys/stat.h>
 #include <unistd.h>
 
 namespace {
@@ -629,6 +630,23 @@ private slots:
         df = r.calls.filter(QRegularExpression(QStringLiteral("^df ")));
         QCOMPARE(df.size(), 1);
         QVERIFY2(df.first().endsWith(QLatin1Char(' ') + usb), qPrintable(df.first()));
+    }
+
+    // GRND-0159: a root step runs under umask 022, whatever the user's, so
+    // what it writes can be read back by the checks, which run as the user.
+    void aRootStepWritesFilesTheUserCanRead()
+    {
+        writeFile(m_bin + QStringLiteral("/hostnamectl"), R"sh(#!/bin/sh
+echo "hostnamectl umask $(umask)" >> "$FAKE_LOG"
+[ "$2" = --static ] && echo localhost
+exit 0
+)sh", true);
+        const mode_t old = ::umask(077);
+        const Run r = run({QStringLiteral("--set"), QStringLiteral("computer-name=lounge-pc"), QStringLiteral("computer-name")});
+        ::umask(old);
+        QCOMPARE(r.endsFor(QStringLiteral("computer-name")).value(1), QStringLiteral("ok"));
+        QVERIFY2(r.calls.contains(QStringLiteral("hostnamectl umask 0077")), "the check, as the user, keeps the user's");
+        QVERIFY2(r.calls.contains(QStringLiteral("hostnamectl umask 0022")), qPrintable(r.calls.join(u'\n')));
     }
 
     // GRND-0099: a dependency left out of the run blocks unless its check
