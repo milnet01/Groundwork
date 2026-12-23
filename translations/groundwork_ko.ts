@@ -1362,6 +1362,10 @@
         <translation>홈 폴더의 숨겨진 폴더에는 설정이 있습니다. 다른 폴더를 선택하세요.</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>이 폴더는 따라갈 수 없는 링크를 통해 연결됩니다. 다른 폴더를 선택하세요.</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1은(는) 폴더가 아니라 파일입니다.</translation>
     </message>
@@ -1794,8 +1798,16 @@
         <translation>공유할 폴더:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>이 폴더는 따라갈 수 없는 링크를 통해 연결되므로 확인할 수 없습니다.</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>서비스 관리자가 응답하지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>공유 설정 파일 %1을(를) 읽을 수 없습니다.</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

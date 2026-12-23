@@ -1362,6 +1362,10 @@
         <translation>ホームフォルダー内の隠しフォルダーには設定があります。別のフォルダーを選んでください。</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>このフォルダーはたどれないリンクの先にあります。別のフォルダーを選んでください。</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1 はフォルダーではなくファイルです。</translation>
     </message>
@@ -1794,8 +1798,16 @@
         <translation>共有するフォルダー:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>このフォルダーはたどれないリンクの先にあるため、確認できません。</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>サービスマネージャーから応答がありませんでした。</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>共有設定ファイル %1 を読み取れませんでした。</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

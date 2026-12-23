@@ -22,6 +22,7 @@ add_library(groundwork_core STATIC
     src/core/filereader.cpp
     src/core/folderlist.cpp
     src/core/markers.cpp
+    src/core/realpath.cpp
     src/core/selection.cpp
     src/core/statepaths.cpp
     src/core/systemidentity.cpp

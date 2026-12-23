@@ -1364,6 +1364,10 @@
         <translation>Versteekte vouers in jou tuisvouer bevat instellings. Kies &apos;n ander een.</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>Hierdie gids word bereik deur ’n skakel wat nie gevolg kan word nie. Kies ’n ander een.</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1 is &apos;n lêer, nie &apos;n vouer nie.</translation>
     </message>
@@ -1796,8 +1800,16 @@
         <translation>Vouers om te deel:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>Hierdie gids word bereik deur ’n skakel wat nie gevolg kan word nie, so dit kan nie nagegaan word nie.</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>Die diensbestuurder het nie geantwoord nie.</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>Die deelinstellingslêer %1 kon nie gelees word nie.</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

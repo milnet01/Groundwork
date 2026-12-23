@@ -1364,6 +1364,10 @@
         <translation>आपके होम फ़ोल्डर के छिपे फ़ोल्डरों में सेटिंग हैं। कोई दूसरा चुनें।</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>यह फ़ोल्डर एक ऐसे लिंक से पहुँचा जाता है जिसका पालन नहीं किया जा सकता। कोई दूसरा चुनें।</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1 एक फ़ाइल है, फ़ोल्डर नहीं।</translation>
     </message>
@@ -1796,8 +1800,16 @@
         <translation>साझा करने के फ़ोल्डर:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>यह फ़ोल्डर एक ऐसे लिंक से पहुँचा जाता है जिसका पालन नहीं किया जा सकता, इसलिए इसकी जाँच नहीं की जा सकती।</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>सेवा प्रबंधक ने जवाब नहीं दिया।</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>साझा करने की सेटिंग्स फ़ाइल %1 पढ़ी नहीं जा सकी।</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

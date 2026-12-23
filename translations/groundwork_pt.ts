@@ -1364,6 +1364,10 @@
         <translation>As pastas ocultas da sua pasta pessoal contêm configurações. Escolha outra.</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>Esta pasta é acessada por um link que não pode ser seguido. Escolha outra.</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1 é um arquivo, não uma pasta.</translation>
     </message>
@@ -1796,8 +1800,16 @@
         <translation>Pastas para compartilhar:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>Esta pasta é acessada por um link que não pode ser seguido, então não pode ser verificada.</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>O gerenciador de serviços não respondeu.</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>Não foi possível ler o arquivo de configurações de compartilhamento %1.</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

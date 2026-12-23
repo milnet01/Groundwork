@@ -84,11 +84,11 @@ The list reaches the Worker through the existing `--set`, as compact JSON in one
 | Absolute, and equal to its own `QDir::cleanPath` | no `..` or doubled slash |
 | No control character, `%`, `"` or `\` | a newline would start a new line in the file; `%` is a Samba substitution; a final `\` continues the line |
 | No leading or trailing space, and no two spaces together | Samba trims the ends and squeezes spaces inside (`testparm -s`, 2026-10-30), so another folder would be shared |
-| A link's target obeys these rules too | Samba follows a share's own path, whatever `wide links` says |
+| A link's target obeys these rules too, and a link that cannot be followed is refused (GRND-0143) | Samba follows a share's own path, whatever `wide links` says; a target nobody can read cannot be checked |
 | Not `/` | the whole machine |
 | Not `/bin`, `/boot`, `/dev`, `/etc`, `/lib`, `/lib64`, `/opt`, `/proc`, `/root`, `/sbin`, `/sys`, `/usr`, `/var` or below them | system files |
 | Not under `/run`, except `/run/media` | a drive the desktop opened lives there |
-| Not the home folder, `/home`, or any folder holding the home folder | keys and passwords would be open |
+| Not the home folder, `/home`, or any folder holding the home folder, by its own path or, where it is a link, its target's (GRND-0135) | keys and passwords would be open |
 | Below the home folder: no part of the path starts with `.` | `~/.ssh`, `~/.config` |
 | No path listed twice | one folder, one share |
 | At most 20 entries, each path at most 1024 bytes | keeps the argument far below Linux's limit on one argument |
@@ -131,7 +131,8 @@ struct CheckResult {
 
 - `readService` did not answer: `CouldNotTell`.
 - `smb`, `nmb` and `wsdd` are all enabled and active, `groundwork-shares.conf` is readable, and `smb.conf` holds the include line: `Done`.
-- Anything else, an unreadable file included: `NotDone`. Applying fixes each of those (CLAUDE.md, Item checks never run as root).
+- `smb.conf` exists but cannot be read: `CouldNotTell`, naming the file, and `applyStepsFor` plans nothing. Without its sections and include line, applying would add the line again and could take over one of the owner's shares (GRND-0136).
+- Anything else, a missing or unreadable `groundwork-shares.conf` included: `NotDone`. Applying fixes each of those (CLAUDE.md, Item checks never run as root).
 - `currentValue` is parsed from `groundwork-shares.conf` whenever it is readable, so a row reading `NotDone` still shows the list. `heldFolders` comes from `smb.conf`'s other sections.
 - `detail` names any other shares in `smb.conf`: "Other shares, left as they are: ROMS, PC Games." Reserved names are not listed. Each name passes through `isolated()`. It also names each shared folder that `CheckContext::fileExists` cannot find: "Not found, so not shared until it is back: /mnt/USB/Photos." (GRND-0118).
 
@@ -181,7 +182,7 @@ An empty list leaves Apply greyed out, so the review page says a value is still 
 
 - **INV-6** — The item is off unless the user switches it on. *Test:* `tests/tst_selection.cpp::networkSharesNeverStartsOn`, with its check `NotDone` in `defaultSelection`. *Breaks when:* it moves to `Level::Essentials`.
 
-- **INV-7** — The check runs no root command and no `firewall-cmd`, and an unreadable file reads `NotDone`, never `CouldNotTell`. *Test:* `tests/tst_networksharesitem.cpp::theCheckNeedsNoRoot`, with a fake runner that records each command and an unreadable `smb.conf`. *Breaks when:* the check asks `firewall-cmd`, or returns `CouldNotTell` for an unreadable `smb.conf`, which would make the Worker skip it forever.
+- **INV-7** — The check runs no root command and no `firewall-cmd`. A missing file reads `NotDone`; only an `smb.conf` that exists and cannot be read reads `CouldNotTell`, with no steps planned (GRND-0136). *Test:* `tests/tst_networksharesitem.cpp::theCheckNeedsNoRoot`, with a fake runner that records each command and no `smb.conf`; `tests/tst_networksharesitem.cpp::anUnreadableSmbConfPlansNothing`. *Breaks when:* the check asks `firewall-cmd`, returns `CouldNotTell` for a missing `smb.conf`, which would make the Worker skip it forever, or plans steps from an unreadable one.
 
 - **INV-8** — A `Done` item runs when the given value differs from `currentValue`, and is skipped when they match; an item with an empty `currentValue` is skipped as now. *Test:* `tests/tst_worker.cpp::aChangedValueRunsADoneItem`. *Breaks when:* §4.7's case is missing, or fires for `hostname`.
 
@@ -271,7 +272,7 @@ Run 2026-10-30 in a Tumbleweed VM with SELinux enforcing and firewalld on: steps
 | INV-4 | `tests/tst_networksharesitem.cpp::theOwnersConfigIsOnlyAppendedTo` |
 | INV-5 | `tests/tst_networksharesitem.cpp::eachShareSaysWhoAndWhat` |
 | INV-6 | `tests/tst_selection.cpp::networkSharesNeverStartsOn` |
-| INV-7 | `tests/tst_networksharesitem.cpp::theCheckNeedsNoRoot` |
+| INV-7 | `tests/tst_networksharesitem.cpp::theCheckNeedsNoRoot`, `tests/tst_networksharesitem.cpp::anUnreadableSmbConfPlansNothing` |
 | INV-8 | `tests/tst_worker.cpp::aChangedValueRunsADoneItem` |
 | INV-9 | `tests/tst_worker.cpp::aListValueReachesItsItemWhole` |
 | INV-10 | **`Partial:`** `tests/tst_networksharesitem.cpp::theRowSaysAnyoneCanGetIn` reads the English sentence. **Nothing** checks a translation says the same |

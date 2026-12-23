@@ -1364,6 +1364,10 @@
         <translation>Las carpetas ocultas de tu carpeta personal contienen ajustes. Elige otra.</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>Se llega a esta carpeta a través de un enlace que no se puede seguir. Elige otra.</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1 es un archivo, no una carpeta.</translation>
     </message>
@@ -1796,8 +1800,16 @@
         <translation>Carpetas para compartir:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>Se llega a esta carpeta a través de un enlace que no se puede seguir, así que no se puede comprobar.</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>El gestor de servicios no ha respondido.</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>No se pudo leer el archivo de configuración de uso compartido %1.</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

@@ -2,6 +2,7 @@
 // file, with a fake gh recording every command. These prove what Groundwork
 // asks of gh, not what GitHub does (spec 7).
 #include "core/filereader.h"
+#include "fakesfirst.h"
 #include "github/github.h"
 #include "gui/githubpages.h"
 
@@ -92,6 +93,8 @@ class TstGithub : public QObject
     }
     int worker(const QStringList &args, QByteArray *out = nullptr)
     {
+        if (!gw_test::fakesFirst(m_bin, m_env.value(QStringLiteral("PATH")), {QStringLiteral("sudo")}))
+            return -1;
         QProcess p;
         p.setProcessEnvironment(m_env);
         p.start(QStringLiteral(GROUNDWORK_BIN), QStringList{QStringLiteral("--worker")} + args);
@@ -146,6 +149,8 @@ private slots:
         qputenv("FAKE_GH_CONTINUE", m_dir->filePath(QStringLiteral("continue")).toUtf8());
         qunsetenv("FAKE_LOGIN_FAILS");
         qunsetenv("FAKE_NO_GH");
+        // This process runs gh itself, through the same PATH.
+        QVERIFY(gw_test::fakesFirst(m_bin, m_env.value(QStringLiteral("PATH")), {QStringLiteral("sudo")}));
     }
     void cleanup() { qputenv("PATH", m_savedPath.toUtf8()); }
 
@@ -272,6 +277,25 @@ private slots:
         QVERIFY(!gw::githubFolderProblem(locked + QStringLiteral("/new")).isEmpty());
         QVERIFY(QFile::setPermissions(locked, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
         QCOMPARE(gw::nearestExistingFolder(locked + QStringLiteral("/new/deeper")), locked);
+    }
+
+    // GRND-0134: a link inside the home folder that leads to a hidden one is
+    // refused, as is a link that cannot be followed.
+    void aLinkToAHiddenFolderIsRefused()
+    {
+        const QString home = QFileInfo(m_dir->path()).canonicalFilePath() + QStringLiteral("/home");
+        QVERIFY(QDir().mkpath(home + QStringLiteral("/.ssh")));
+        QVERIFY(QFile::link(home + QStringLiteral("/.ssh"), home + QStringLiteral("/work")));
+        QVERIFY(QFile::link(home + QStringLiteral("/no-such"), home + QStringLiteral("/dangling")));
+        const QByteArray oldHome = qgetenv("HOME");
+        qputenv("HOME", home.toUtf8());
+        const QString viaLink = gw::githubFolderProblem(home + QStringLiteral("/work/proj"));
+        const QString dangling = gw::githubFolderProblem(home + QStringLiteral("/dangling"));
+        const QString plain = gw::githubFolderProblem(home + QStringLiteral("/Projects"));
+        qputenv("HOME", oldHome);
+        QVERIFY(!viaLink.isEmpty());
+        QVERIFY(!dangling.isEmpty());
+        QVERIFY2(plain.isEmpty(), qPrintable(plain));
     }
 
     void theChoicesRoundTrip()

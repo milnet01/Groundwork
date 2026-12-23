@@ -1364,6 +1364,10 @@
         <translation>Les dossiers cachés de votre dossier personnel contiennent des réglages. Choisissez-en un autre.</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>Ce dossier est atteint par un lien qui ne peut pas être suivi. Choisissez-en un autre.</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1 est un fichier, pas un dossier.</translation>
     </message>
@@ -1796,8 +1800,16 @@
         <translation>Dossiers à partager :</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>Ce dossier est atteint par un lien qui ne peut pas être suivi, il ne peut donc pas être vérifié.</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>Le gestionnaire de services n&apos;a pas répondu.</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>Le fichier de réglages de partage %1 n’a pas pu être lu.</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

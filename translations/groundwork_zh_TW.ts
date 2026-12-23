@@ -1362,6 +1362,10 @@
         <translation>您家目錄資料夾中的隱藏資料夾包含設定。請選擇另一個。</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>此資料夾是透過無法追蹤的連結到達的。請另選一個。</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1 是檔案，不是資料夾。</translation>
     </message>
@@ -1794,8 +1798,16 @@
         <translation>要共用的資料夾：</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>此資料夾是透過無法追蹤的連結到達的，因此無法檢查。</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>服務管理員沒有回應。</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>無法讀取共用設定檔 %1。</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

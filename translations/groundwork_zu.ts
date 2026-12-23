@@ -1364,6 +1364,10 @@
         <translation>Amafolda afihliwe kufolda yakho yasekhaya aqukethe izilungiselelo. Khetha enye.</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>Le folda ifinyelelwa ngesixhumanisi esingenakulandelwa. Khetha enye.</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>I-%1 ifayela, hhayi ifolda.</translation>
     </message>
@@ -1796,8 +1800,16 @@
         <translation>Amafolda okwabelana:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>Le folda ifinyelelwa ngesixhumanisi esingenakulandelwa, ngakho ayikwazi ukuhlolwa.</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>Umphathi wamasevisi akaphendulanga.</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>Ifayela lezilungiselelo zokwabelana %1 alikwazanga ukufundwa.</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

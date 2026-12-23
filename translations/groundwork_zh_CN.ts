@@ -1362,6 +1362,10 @@
         <translation>你主文件夹中的隐藏文件夹包含设置。请选择另一个。</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>此文件夹通过一个无法跟随的链接到达。请另选一个。</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1 是文件，不是文件夹。</translation>
     </message>
@@ -1794,8 +1798,16 @@
         <translation>要共享的文件夹：</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>此文件夹通过一个无法跟随的链接到达，因此无法检查。</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>服务管理器没有响应。</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>无法读取共享设置文件 %1。</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

@@ -129,7 +129,7 @@ The `env` is why a revoked sign-in fails instead of waiting for a password. KDE 
 
 ### 4.6 Which folder
 
-`githubFolderProblem`, called by the page and the Worker, returns a sentence or nothing. The folder must be absolute and equal to its own `QDir::cleanPath`. It or its nearest existing parent must be writable by the user. It must not be `/` or under the system folders GRND-0066 §4.3 lists, and it must not be below a dot-folder in the home folder. A folder that does not exist yet is made when the copy starts (§4.5). The page starts at `~/Projects`.
+`githubFolderProblem`, called by the page and the Worker, returns a sentence or nothing. The folder must be absolute and equal to its own `QDir::cleanPath`. It or its nearest existing parent must be writable by the user. It must not be `/` or under the system folders GRND-0066 §4.3 lists, and it must not be below a dot-folder in the home folder. Where a link leads there, its target is held to the same rules, and a link that cannot be followed is refused (GRND-0134). A folder that does not exist yet is made when the copy starts (§4.5). The page starts at `~/Projects`.
 
 Less free space than the total shows a warning and does not stop Next, since the total is only an estimate (§4.4).
 

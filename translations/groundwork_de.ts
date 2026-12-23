@@ -1364,6 +1364,10 @@
         <translation>Versteckte Ordner in Ihrem persönlichen Ordner enthalten Einstellungen. Wählen Sie einen anderen.</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>Dieser Ordner wird über eine Verknüpfung erreicht, der nicht gefolgt werden kann. Wählen Sie einen anderen.</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>%1 ist eine Datei, kein Ordner.</translation>
     </message>
@@ -1796,8 +1800,16 @@
         <translation>Freizugebende Ordner:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>Dieser Ordner wird über eine Verknüpfung erreicht, der nicht gefolgt werden kann, daher kann er nicht geprüft werden.</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>Die Dienstverwaltung hat nicht geantwortet.</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>Die Freigabe-Einstellungsdatei %1 konnte nicht gelesen werden.</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

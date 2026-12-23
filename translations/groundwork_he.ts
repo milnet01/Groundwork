@@ -1364,6 +1364,10 @@
         <translation>תיקיות מוסתרות בתיקיית הבית שלך מכילות הגדרות. בחר תיקייה אחרת.</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>תיקייה זו מושגת דרך קישור שלא ניתן לעקוב אחריו. בחר תיקייה אחרת.</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>‏%1 הוא קובץ, לא תיקייה.</translation>
     </message>
@@ -1796,8 +1800,16 @@
         <translation>תיקיות לשיתוף:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>תיקייה זו מושגת דרך קישור שלא ניתן לעקוב אחריו, ולכן לא ניתן לבדוק אותה.</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>מנהל השירותים לא הגיב.</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>לא ניתן היה לקרוא את קובץ הגדרות השיתוף %1.</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>

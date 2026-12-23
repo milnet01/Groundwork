@@ -1,6 +1,7 @@
 #include "networksharesitem.h"
 
 #include "core/folderlist.h"
+#include "core/realpath.h"
 #include "core/translations.h"
 #include "service.h"
 
@@ -141,14 +142,18 @@ QString NetworkSharesItem::whyPathRefused(const QString &path)
     if (isAtOrBelow(path, QStringLiteral("/run")) && !isAtOrBelow(path, QStringLiteral("/run/media")))
         return tr("This folder holds system files, so it cannot be shared.");
 
-    const QString home = QDir::homePath();
-    if (path == QLatin1String("/home") || isAtOrBelow(home, path))
+    if (path == QLatin1String("/home"))
         return tr("Your home folder holds keys and passwords, so it cannot be shared whole. Choose a folder inside it.");
-    if (isAtOrBelow(path, home)) {
-        const QStringList parts = path.mid(home.size()).split(QLatin1Char('/'), Qt::SkipEmptyParts);
-        for (const QString &part : parts)
-            if (part.startsWith(QLatin1Char('.')))
-                return tr("Hidden folders in your home folder hold settings and keys, so they cannot be shared.");
+    // Both spellings of a home folder reached through a link (GRND-0135).
+    for (const QString &home : homeFolders()) {
+        if (isAtOrBelow(home, path))
+            return tr("Your home folder holds keys and passwords, so it cannot be shared whole. Choose a folder inside it.");
+        if (isAtOrBelow(path, home)) {
+            const QStringList parts = path.mid(home.size()).split(QLatin1Char('/'), Qt::SkipEmptyParts);
+            for (const QString &part : parts)
+                if (part.startsWith(QLatin1Char('.')))
+                    return tr("Hidden folders in your home folder hold settings and keys, so they cannot be shared.");
+        }
     }
     return {};
 }
@@ -170,9 +175,12 @@ QString NetworkSharesItem::whyRefused(const QString &path) const
     if (!why.isEmpty())
         return why;
     // A link leads where it points: Samba follows a share's own path, so the
-    // rules hold for that too.
-    const QString real = QFileInfo(path).canonicalFilePath();
-    return real.isEmpty() || real == path ? QString() : whyPathRefused(real);
+    // rules hold for that too. A link that cannot be followed cannot be
+    // checked (GRND-0143).
+    const QString real = realPath(path);
+    if (real.isEmpty())
+        return tr("This folder is reached through a link that cannot be followed, so it cannot be checked.");
+    return real == path ? QString() : whyPathRefused(real);
 }
 
 bool NetworkSharesItem::isValidValue(const QString &value) const
@@ -233,6 +241,10 @@ CheckResult NetworkSharesItem::check(const CheckContext &context) const
         running = running && s.found && s.enabled && s.active;
     }
     const auto conf = context.readFile(kConf);
+    // Without the owner's file its shares and include line are unknown, so
+    // applying could add the line again or take over one of its shares (GRND-0136).
+    if (!conf && context.fileExists(kConf))
+        return {CheckState::CouldNotTell, tr("The sharing settings file %1 could not be read.").arg(isolated(kConf))};
     const auto shares = context.readFile(kShares);
 
     CheckResult result{running && conf && shares && holdsIncludeLine(*conf) ? CheckState::Done : CheckState::NotDone, {}};
@@ -272,9 +284,10 @@ QList<Step> NetworkSharesItem::applyStepsFor(const SystemIdentity &, const Check
                                              const QString &value) const
 {
     const auto folders = parseFolderList(value);
-    if (!folders)
+    const auto ownersConf = context.readFile(kConf);
+    if (!folders || (!ownersConf && context.fileExists(kConf))) // GRND-0136, as in check()
         return {};
-    const QByteArray conf = context.readFile(kConf).value_or(QByteArray());
+    const QByteArray conf = ownersConf.value_or(QByteArray());
     QStringList paths, taken;
     for (const ListedFolder &folder : *folders)
         paths << folder.path;

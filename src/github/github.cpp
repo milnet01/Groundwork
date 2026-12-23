@@ -1,5 +1,7 @@
 #include "github.h"
 
+#include "core/realpath.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
@@ -130,13 +132,20 @@ QString githubFolderProblem(const QString &folder)
     }
     if (isAtOrBelow(folder, QStringLiteral("/run")) && !isAtOrBelow(folder, QStringLiteral("/run/media")))
         return QCoreApplication::translate("gw::GitHub", "This folder holds system files. Choose another.");
-    const QString home = QDir::homePath();
-    if (isAtOrBelow(folder, home)) {
+    for (const QString &home : homeFolders()) {
+        if (!isAtOrBelow(folder, home))
+            continue;
         for (const QString &part : folder.mid(home.size()).split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
             if (part.startsWith(QLatin1Char('.')))
                 return QCoreApplication::translate("gw::GitHub", "Hidden folders in your home folder hold settings. Choose another.");
         }
     }
+    // A link leads where it points, so the rules hold there too (GRND-0134).
+    const QString real = realPath(folder);
+    if (real.isEmpty())
+        return QCoreApplication::translate("gw::GitHub", "This folder is reached through a link that cannot be followed. Choose another.");
+    if (real != folder)
+        return githubFolderProblem(real);
     const QFileInfo existing(nearestExistingFolder(folder));
     if (!existing.isDir())
         return QCoreApplication::translate("gw::GitHub", "%1 is a file, not a folder.").arg(existing.filePath());

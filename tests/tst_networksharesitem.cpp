@@ -294,8 +294,8 @@ private slots:
 
     void theCheckNeedsNoRoot()
     {
-        // smb.conf cannot be read: applying fixes it, so it is never
-        // "couldn't tell", which the Worker would skip for ever.
+        // No smb.conf: applying fixes it, so it is never "couldn't tell",
+        // which the Worker would skip for ever.
         QFile::remove(m_root->path() + kConf);
         services("smb nmb wsdd");
         fixture(kShares, written(QStringLiteral("[]")));
@@ -462,6 +462,60 @@ private slots:
         for (const gw::Step &step : m_item.applySteps({}, context()))
             wrote = wrote || step.input.contains("path = /mnt/kept\n");
         QVERIFY(wrote);
+    }
+
+    // GRND-0135: with the home folder reached through a link, its real
+    // location and what lies above and inside it are held to the same rules.
+    void aLinkedHomeIsGuardedByItsRealPathToo()
+    {
+        QTemporaryDir dir;
+        const QString base = QFileInfo(dir.path()).canonicalFilePath();
+        const QString real = base + QStringLiteral("/data/home/u");
+        QVERIFY(QDir().mkpath(real + QStringLiteral("/.ssh")));
+        const QString link = base + QStringLiteral("/home-link");
+        QVERIFY(QFile::link(real, link));
+        const QByteArray oldHome = qgetenv("HOME");
+        qputenv("HOME", link.toUtf8());
+        const QString keys = m_item.whyRefused(real + QStringLiteral("/.ssh"));
+        const QString whole = m_item.whyRefused(real);
+        const QString above = m_item.whyRefused(base + QStringLiteral("/data"));
+        const QString inside = m_item.whyRefused(real + QStringLiteral("/Music"));
+        qputenv("HOME", oldHome);
+        QVERIFY(!keys.isEmpty());
+        QVERIFY(!whole.isEmpty());
+        QVERIFY(!above.isEmpty());
+        QVERIFY2(inside.isEmpty(), qPrintable(inside));
+    }
+
+    // GRND-0143: a link that cannot be followed cannot be checked, so it is
+    // refused; so is a missing folder below a link to a refused one.
+    void aLinkThatCannotBeFollowedIsRefused()
+    {
+        QTemporaryDir dir;
+        const QString dangling = dir.filePath(QStringLiteral("dangling"));
+        QVERIFY(QFile::link(dir.filePath(QStringLiteral("no-such")), dangling));
+        QVERIFY(!m_item.whyRefused(dangling).isEmpty());
+        const QString toEtc = dir.filePath(QStringLiteral("to-etc"));
+        QVERIFY(QFile::link(QStringLiteral("/etc"), toEtc));
+        QVERIFY(!m_item.whyRefused(toEtc + QStringLiteral("/gw-no-such/below")).isEmpty());
+        // A folder that is only missing, such as on a drive not plugged in,
+        // is still accepted.
+        QVERIFY(m_item.whyRefused(dir.filePath(QStringLiteral("not-yet/here"))).isEmpty());
+    }
+
+    // GRND-0136: an smb.conf that cannot be read cannot show which shares
+    // and include line it holds, so nothing is planned and the check cannot tell.
+    void anUnreadableSmbConfPlansNothing()
+    {
+        if (::geteuid() == 0)
+            QSKIP("root reads a mode-000 file");
+        QVERIFY(QFile::setPermissions(m_root->path() + kConf, {}));
+        const gw::CheckResult result = m_item.check(context());
+        const QList<gw::Step> list = steps(value({QStringLiteral("/mnt/Games/ROMS")}));
+        QVERIFY(QFile::setPermissions(m_root->path() + kConf, QFile::ReadOwner | QFile::WriteOwner));
+        QCOMPARE(result.state, gw::CheckState::CouldNotTell);
+        QVERIFY(!result.detail.isEmpty());
+        QVERIFY(list.isEmpty());
     }
 };
 

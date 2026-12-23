@@ -1372,6 +1372,10 @@
         <translation>تحتوي المجلدات المخفية في مجلدك الرئيسي على إعدادات. اختر مجلدًا آخر.</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed. Choose another.</source>
+        <translation>يتم الوصول إلى هذا المجلد عبر رابط لا يمكن تتبّعه. اختر مجلدًا آخر.</translation>
+    </message>
+    <message>
         <source>%1 is a file, not a folder.</source>
         <translation>‏%1 ملف، وليس مجلدًا.</translation>
     </message>
@@ -1804,8 +1808,16 @@
         <translation>المجلدات المراد مشاركتها:</translation>
     </message>
     <message>
+        <source>This folder is reached through a link that cannot be followed, so it cannot be checked.</source>
+        <translation>يتم الوصول إلى هذا المجلد عبر رابط لا يمكن تتبّعه، لذا لا يمكن فحصه.</translation>
+    </message>
+    <message>
         <source>The service manager did not answer.</source>
         <translation>لم يستجب مدير الخدمات.</translation>
+    </message>
+    <message>
+        <source>The sharing settings file %1 could not be read.</source>
+        <translation>تعذّرت قراءة ملف إعدادات المشاركة %1.</translation>
     </message>
     <message>
         <source>Other shares, left as they are: %1.</source>
