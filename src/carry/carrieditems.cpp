@@ -563,30 +563,51 @@ private:
         QList<CarriedMount> add;
         QStringList absent, taken;
     };
+    // The device a source names, as a path: UUID= and LABEL= become their
+    // /dev/disk link.
+    static QString devicePath(const QString &source)
+    {
+        if (source.startsWith(QLatin1String("UUID=")))
+            return QStringLiteral("/dev/disk/by-uuid/") + source.mid(5);
+        if (source.startsWith(QLatin1String("LABEL=")))
+            return QStringLiteral("/dev/disk/by-label/") + source.mid(6);
+        return source;
+    }
+    // One drive written as UUID=, LABEL= or a /dev/disk path gives one key:
+    // the device its link leads to, when it is here (GRND-0155).
+    static QString driveKey(const CheckContext &context, const QString &source)
+    {
+        const QString path = devicePath(source);
+        const QString device = context.linkTargetName(path);
+        return device.isEmpty() ? path : device;
+    }
     // What to add now: a drive that is here, whose source and mount point
-    // /etc/fstab does not have (INV-6).
+    // /etc/fstab does not have (INV-6). Only a line holding both is this
+    // drive already there; either alone, on any line, is taken (GRND-0156).
     Missing missingMounts(const CheckContext &context, const QByteArray &fstab) const
     {
-        QStringList sources, points;
+        QList<std::pair<QString, QString>> lines; // drive key, mount point
         for (const QString &line : QString::fromUtf8(fstab).split(QLatin1Char('\n'))) {
             const QStringList fields = line.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
             if (fields.size() < 2 || fields[0].startsWith(QLatin1Char('#')))
                 continue;
-            sources << fields[0];
-            points << fields[1];
+            lines.append({driveKey(context, fields[0]), fields[1]});
         }
         Missing missing;
         for (const CarriedMount &mount : m_mounts) {
-            QString device = mount.source;
-            if (device.startsWith(QLatin1String("UUID=")))
-                device = QStringLiteral("/dev/disk/by-uuid/") + device.mid(5);
-            else if (device.startsWith(QLatin1String("LABEL=")))
-                device = QStringLiteral("/dev/disk/by-label/") + device.mid(6);
-            if (sources.contains(mount.source, Qt::CaseInsensitive) && points.contains(mount.point))
+            const QString key = driveKey(context, mount.source);
+            bool sameLine = false;
+            bool taken = false;
+            for (const auto &[source, point] : std::as_const(lines)) {
+                const bool sameSource = source.compare(key, Qt::CaseInsensitive) == 0;
+                sameLine = sameLine || (sameSource && point == mount.point);
+                taken = taken || sameSource || point == mount.point;
+            }
+            if (sameLine)
                 continue; // this line, already there
-            if (!context.fileExists(device))
+            if (!context.fileExists(devicePath(mount.source)))
                 missing.absent << mount.point;
-            else if (sources.contains(mount.source, Qt::CaseInsensitive) || points.contains(mount.point))
+            else if (taken)
                 missing.taken << mount.point;
             else
                 missing.add << mount;

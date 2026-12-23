@@ -529,6 +529,47 @@ private slots:
         QCOMPARE(item->applySteps({}, context()).size(), 0);
     }
 
+    // GRND-0155: the same drive written another way, here by its label, is
+    // already in the list, so it is not added again under a second folder.
+    void aDriveWrittenAnotherWayIsNotAddedTwice()
+    {
+        writeFile(m_root + QStringLiteral("/dev/sdb1"), "");
+        QVERIFY(QDir().mkpath(m_root + QStringLiteral("/dev/disk/by-uuid")));
+        QVERIFY(QDir().mkpath(m_root + QStringLiteral("/dev/disk/by-label")));
+        QVERIFY(QFile::link(QStringLiteral("../../sdb1"), m_root + QStringLiteral("/dev/disk/by-uuid/aaaaaaaa-0000-0000-0000-000000000001")));
+        QVERIFY(QFile::link(QStringLiteral("../../sdb1"), m_root + QStringLiteral("/dev/disk/by-label/Backups")));
+        writeFile(m_root + QStringLiteral("/etc/fstab"), "LABEL=Backups /mnt/Old xfs nofail 0 0\n");
+        gw::Manifest kept;
+        kept.mounts = {{QStringLiteral("UUID=aaaaaaaa-0000-0000-0000-000000000001"), QStringLiteral("/mnt/Backups"),
+                        QStringLiteral("xfs"), QStringLiteral("nofail")}};
+        const gw::CarriedItems carried = gw::carriedItems(kept, QStringLiteral("/data/saved.tar"), catalogue);
+        const gw::Item *item = itemIn(carried, gw::kCarriedMountsId);
+        QVERIFY(item);
+        const gw::CheckResult result = item->check(context());
+        QCOMPARE(result.state, gw::CheckState::Done);
+        QVERIFY2(result.detail.contains(QLatin1String("/mnt/Backups")), qPrintable(result.detail));
+        QVERIFY(item->applySteps({}, context()).isEmpty());
+    }
+
+    // GRND-0156: a drive whose folder is on another drive's line is named,
+    // not read as already set up.
+    void swappedDriveFoldersAreNamed()
+    {
+        writeFile(m_root + QStringLiteral("/dev/disk/by-uuid/11111111-0000-0000-0000-000000000001"), "");
+        writeFile(m_root + QStringLiteral("/dev/disk/by-uuid/22222222-0000-0000-0000-000000000002"), "");
+        writeFile(m_root + QStringLiteral("/etc/fstab"), "UUID=11111111-0000-0000-0000-000000000001 /mnt/Two ext4 nofail 0 0\n"
+                                                         "UUID=22222222-0000-0000-0000-000000000002 /mnt/One ext4 nofail 0 0\n");
+        gw::Manifest kept;
+        kept.mounts = {{QStringLiteral("UUID=11111111-0000-0000-0000-000000000001"), QStringLiteral("/mnt/One"),
+                        QStringLiteral("ext4"), QStringLiteral("nofail")}};
+        const gw::CarriedItems carried = gw::carriedItems(kept, QStringLiteral("/data/saved.tar"), catalogue);
+        const gw::Item *item = itemIn(carried, gw::kCarriedMountsId);
+        QVERIFY(item);
+        const gw::CheckResult result = item->check(context());
+        QCOMPARE(result.state, gw::CheckState::Done);
+        QVERIFY2(result.detail.contains(QLatin1String("/mnt/One")), qPrintable(result.detail));
+    }
+
     // INV-7.
     void sharesCarryNothingElse()
     {

@@ -203,7 +203,7 @@ Printer drivers come from the carried programs, which run first.
 
 ### 4.9 Mounts
 
-`missingMounts` compares the kept mounts with `/etc/fstab` and with `/dev/disk/by-uuid` and `/dev/disk/by-label`. A kept mount is left out, and named in a `HINT`, when its drive is not present, or `/etc/fstab` already has its mount point or its source. A line already there as it was kept is simply done. The rest go exactly as `ExtraDrivesItem::applySteps` does: `makeDirectoriesStep`, an append by `dd oflag=append conv=notrunc`, `systemctl daemon-reload`, then `mount` for each. `nofail` is added to any line without it, so a drive removed later cannot stop a start-up. Unlike that item, it never changes a drive's owner: these drives hold files.
+`missingMounts` compares the kept mounts with `/etc/fstab` and with `/dev/disk/by-uuid` and `/dev/disk/by-label`. A kept mount is left out, and named in a `HINT`, when its drive is not present, or `/etc/fstab` already has its mount point or its source. A source matches by the device its `/dev/disk` link leads to, so one drive written as `UUID=` and as `LABEL=` is one source. A line holding both the source and the mount point is simply done. The rest go exactly as `ExtraDrivesItem::applySteps` does: `makeDirectoriesStep`, an append by `dd oflag=append conv=notrunc`, `systemctl daemon-reload`, then `mount` for each. `nofail` is added to any line without it, so a drive removed later cannot stop a start-up. Unlike that item, it never changes a drive's owner: these drives hold files.
 
 ## 5. Invariants
 
