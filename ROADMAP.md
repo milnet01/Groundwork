@@ -1671,6 +1671,13 @@ built as 0.4.0 instead.
   client has insecure guest logons on and signing not required. Not yet
   seen: whether the computer appears under Network by itself, since wsdd
   is off on this computer.
+  2026-12-23, spec §7 step 7 run from the Windows 10 PC: with wsdd
+  started on this computer (and its firewalld services added for the
+  session), a WS-Discovery probe got a ProbeMatch of type pub:Computer
+  from 192.168.0.214, and Explorer's Network folder listed ANTSPC under
+  Computer. With wsdd stopped again, ANTSPC was gone from the list. So
+  wsdd is what lets Windows find the computer. Still untried: Windows 11
+  24H2, which refuses unsigned guest connections by default (§6).
   **Layman:** Lets other computers at home open folders you choose on this one.
   Kind: feature.
   Source: user-request-2026-10-10.
