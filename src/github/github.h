@@ -34,6 +34,8 @@ bool isRepositoryName(const QString &text);
 
 // The Wizard's arguments to gh for signing in (spec 4.3).
 QStringList signInArguments();
+// The gh command whose exit 0 means signed in to github.com (spec 4.3).
+QStringList signedInCheck();
 // The one-time code in what gh wrote to standard error, or empty (spec 4.3).
 QString oneTimeCode(const QByteArray &ghErr);
 // What gh said after a sign-in, leaving out the code and the address that

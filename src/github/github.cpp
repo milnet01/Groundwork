@@ -36,6 +36,14 @@ QStringList signInArguments()
             QStringLiteral("--git-protocol"), QStringLiteral("https"), QStringLiteral("--web")};
 }
 
+QStringList signedInCheck()
+{
+    // Only the account in use on github.com: plain "gh auth status" fails
+    // when any other account, on any host, has a dead sign-in.
+    return {QStringLiteral("gh"),         QStringLiteral("auth"),       QStringLiteral("status"),
+            QStringLiteral("--hostname"), QStringLiteral("github.com"), QStringLiteral("--active")};
+}
+
 QString oneTimeCode(const QByteArray &ghErr)
 {
     static const QRegularExpression pattern(QStringLiteral(R"(\b[A-Z0-9]{4}-[A-Z0-9]{4}\b)"));
@@ -92,7 +100,7 @@ GithubSurvey surveyGithub(const CheckContext &context)
     }
     if (!survey.missing.isEmpty())
         return survey;
-    survey.signedIn = context.run({QStringLiteral("gh"), QStringLiteral("auth"), QStringLiteral("status")}).ok();
+    survey.signedIn = context.run(signedInCheck()).ok();
     if (!survey.signedIn)
         return survey;
     const CommandResult user = context.run({QStringLiteral("gh"), QStringLiteral("api"), QStringLiteral("user"),
@@ -225,9 +233,11 @@ QList<Step> githubCopySteps(const QString &folder, const QString &nameWithOwner)
     const QString partial = githubPartial(folder, nameWithOwner);
     // The env is why a revoked sign-in fails instead of waiting for a
     // password: KDE sets SSH_ASKPASS, and git would open its box for each
-    // project (INV-6). -T: a folder that has appeared at the destination is
+    // project (INV-6). setsid leaves the clone no terminal, so ssh cannot ask
+    // there for a key's passphrase either, when Groundwork was started from
+    // one (man ssh). -T: a folder that has appeared at the destination is
     // not moved into (INV-4).
-    return {{{QStringLiteral("env"), QStringLiteral("GIT_TERMINAL_PROMPT=0"), QStringLiteral("GIT_ASKPASS="),
+    return {{{QStringLiteral("setsid"), QStringLiteral("-w"), QStringLiteral("env"), QStringLiteral("GIT_TERMINAL_PROMPT=0"), QStringLiteral("GIT_ASKPASS="),
               QStringLiteral("SSH_ASKPASS="), QStringLiteral("gh"), QStringLiteral("repo"), QStringLiteral("clone"),
               nameWithOwner, partial},
              false, Step::Tool::Generic, QCoreApplication::translate("gw::GitHub", "Copying the project")},

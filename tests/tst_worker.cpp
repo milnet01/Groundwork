@@ -1473,6 +1473,7 @@ cat > "$FAKE_WRITTEN$out"
         QCOMPARE(end.value(1), QStringLiteral("fail"));
         QVERIFY2(end.value(2).contains(QLatin1String("sign in again")), qPrintable(end.value(2)));
         QCOMPARE(r.count(QStringLiteral("gh auth status")), 1);
+        QCOMPARE(r.calls.count(QStringLiteral("gh auth status --hostname github.com --active")), 1); // GRND-0161
     }
 
     // GRND-0065, spec 4.5: a part-copied folder from a power cut is named

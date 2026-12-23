@@ -881,7 +881,7 @@ int Worker::copyGithub(const QString &choicesPath)
             // auth status cannot tell that from no network (spec 6), so the
             // words name both.
             QStringList ignored;
-            if (!success && runCommand({QStringLiteral("gh"), QStringLiteral("auth"), QStringLiteral("status")}, {},
+            if (!success && runCommand(signedInCheck(), {},
                                        &ignored, false)
                                 != 0)
                 detail = tr("Copying failed: GitHub did not accept your sign-in, or could not be reached. Choose "

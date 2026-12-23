@@ -55,7 +55,7 @@ The last page of a set-up run gains a "Copy your GitHub projects…" button besi
 
 ### 4.3 Signing in
 
-Signed in means `gh auth status` exits 0. It exited 1 with an empty config folder (measured 2026-10-30, `gh` 2.102.0). The name comes from `gh api user --jq .login`.
+Signed in means `gh auth status --hostname github.com --active` exits 0: plain `gh auth status` exits 1 when any other account has a dead sign-in (GRND-0161). It exited 1 with an empty config folder (measured 2026-10-30, `gh` 2.102.0). The name comes from `gh api user --jq .login`.
 
 The Sign in page starts one process as the user, through `QProcess`, with no shell and standard input closed:
 
@@ -121,7 +121,7 @@ Then one item per repository, id `github:<owner>/<name>`, title the name, in the
 2. All as the user:
 
 ```
-env GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= gh repo clone OWNER/NAME <folder>/.NAME.partial
+setsid -w env GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= gh repo clone OWNER/NAME <folder>/.NAME.partial
 mv -n -T -- <folder>/.NAME.partial <folder>/NAME
 ```
 
@@ -149,7 +149,7 @@ Less free space than the total shows a warning and does not stop Next, since the
 
 - **INV-5** — After a failed clone, nothing appears at `DEST`, and the other projects still run. *Test:* `tests/tst_worker.cpp::aFailedCopyLeavesNoProject`, a fake `gh` failing the first of three. *Breaks when:* the clone goes directly to `DEST`, or a failure ends the run.
 
-- **INV-6** — A copy never waits for a password: every clone runs with `GIT_TERMINAL_PROMPT=0` and both askpass variables empty. *Test:* `tests/tst_github.cpp::aCopyNeverAsks`, on the step's arguments. *Breaks when:* the `env` prefix is dropped. Whether git obeys is §7's recipe.
+- **INV-6** — A copy never waits for a password: every clone runs with no terminal (`setsid`, so ssh cannot ask for a key's passphrase), `GIT_TERMINAL_PROMPT=0` and both askpass variables empty. *Test:* `tests/tst_github.cpp::aCopyNeverAsks`, on the step's arguments. *Breaks when:* the `env` prefix is dropped. Whether git obeys is §7's recipe.
 
 - **INV-7** — Only the install step needs root. *Test:* `tests/tst_github.cpp::onlyTheInstallIsRoot`, on every step `github-tools` and `copy-github` build. *Breaks when:* any copy step sets `needsRoot`.
 
@@ -162,7 +162,7 @@ Less free space than the total shows a warning and does not stop Next, since the
 ## 6. Failure modes
 
 - **No network, or GitHub is down.** `gh auth status` fails too, so the Sign in page shows, and signing in fails with `gh`'s own message on the page. It cannot tell this from being signed out.
-- **The sign-in stops working before a copy.** The clone exits 1. The Worker then runs `gh auth status`; when that fails too, the item's detail says GitHub did not accept the sign-in or could not be reached, and to start the job again to sign in again (GRND-0115). *Test:* `tests/tst_worker.cpp::aCopyFailingOnTheSignInSaysSo`.
+- **The sign-in stops working before a copy.** The clone exits 1. The Worker then runs the same sign-in check; when that fails too, the item's detail says GitHub did not accept the sign-in or could not be reached, and to start the job again to sign in again (GRND-0115). *Test:* `tests/tst_worker.cpp::aCopyFailingOnTheSignInSaysSo`.
 - **The code expires, or the user declines in the browser.** `gh` exits non-zero. The page says so, and the button starts a fresh attempt.
 - **The sign-in store is unavailable.** `gh` falls back to a plain file in `~/.config/gh`. The next page says so in Groundwork's words; no other line `gh` printed on success is shown (GRND-0115). The saved-setup job already marks that folder secret (`src/carry/settingsgroups.cpp`).
 - **`gh` is too old for a `--json` field.** The list reads as damaged and the page says "couldn't read the list". No project is touched.

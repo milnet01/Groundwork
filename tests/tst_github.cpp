@@ -347,7 +347,7 @@ private slots:
     {
         const QList<gw::Step> steps = gw::githubCopySteps(QStringLiteral("/data/Projects"), QStringLiteral("someone/project"));
         QCOMPARE(steps.size(), 2);
-        QCOMPARE(steps[0].argv, QStringList({"env", "GIT_TERMINAL_PROMPT=0", "GIT_ASKPASS=", "SSH_ASKPASS=", "gh", "repo", "clone",
+        QCOMPARE(steps[0].argv, QStringList({"setsid", "-w", "env", "GIT_TERMINAL_PROMPT=0", "GIT_ASKPASS=", "SSH_ASKPASS=", "gh", "repo", "clone",
                                              "someone/project", "/data/Projects/.project.partial"}));
         QCOMPARE(steps[1].argv, QStringList({"mv", "-n", "-T", "--", "/data/Projects/.project.partial", "/data/Projects/project"}));
     }
@@ -382,6 +382,9 @@ private slots:
         writeFile(m_env.value(QStringLiteral("FAKE_SIGNED_IN")), "");
         survey = gw::surveyGithub(context);
         QVERIFY(survey.signedIn);
+        // GRND-0161: only the account in use on github.com counts; without
+        // these, a dead sign-in on any other account reads as signed out.
+        QVERIFY(calls().contains(QStringLiteral("gh auth status --hostname github.com --active")));
         QCOMPARE(survey.account, QStringLiteral("someone"));
         QCOMPARE(survey.repositories.size(), 1);
         QVERIFY(!survey.listDamaged);
