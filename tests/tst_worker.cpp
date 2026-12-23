@@ -1,7 +1,9 @@
 // The Worker end to end: the built program, a fixture root, and fake sudo,
-// zypper and flatpak alone on PATH, each recording its calls. Nothing real
-// is read, run, or run as root.
+// zypper and flatpak first on PATH, each recording its calls; nothing starts
+// unless each fake is the one found (fakesfirst.h). Nothing real is read,
+// run as root, or installed.
 #include "core/markers.h"
+#include "fakesfirst.h"
 
 #include <QDir>
 #include <QFile>
@@ -264,8 +266,16 @@ class TstWorker : public QObject
         }
     };
 
+    bool fakesInPlace() const
+    {
+        return gw_test::fakesFirst(m_bin, m_env.value(QStringLiteral("PATH")),
+                                   {QStringLiteral("sudo"), QStringLiteral("zypper"), QStringLiteral("flatpak")});
+    }
+
     Run run(const QStringList &ids)
     {
+        if (!fakesInPlace())
+            return {};
         QProcess p;
         p.setProcessEnvironment(m_env);
         p.start(QStringLiteral(GROUNDWORK_BIN), QStringList{QStringLiteral("--worker")} + ids);
@@ -291,6 +301,8 @@ class TstWorker : public QObject
 
     Run prepare()
     {
+        if (!fakesInPlace())
+            return {};
         QProcess p;
         p.setProcessEnvironment(m_env);
         p.start(QStringLiteral(GROUNDWORK_BIN), {QStringLiteral("--worker"), QStringLiteral("--prepare-drive"),
@@ -316,6 +328,8 @@ class TstWorker : public QObject
 
     Run save(const QString &choices)
     {
+        if (!fakesInPlace())
+            return {};
         QProcess p;
         p.setProcessEnvironment(m_env);
         p.start(QStringLiteral(GROUNDWORK_BIN), {QStringLiteral("--worker"), QStringLiteral("--save-setup"), choices});
@@ -359,6 +373,8 @@ class TstWorker : public QObject
     }
     Run worker(const QStringList &args)
     {
+        if (!fakesInPlace())
+            return {};
         QProcess p;
         p.setProcessEnvironment(m_env);
         p.start(QStringLiteral(GROUNDWORK_BIN), QStringList{QStringLiteral("--worker")} + args);
