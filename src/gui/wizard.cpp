@@ -376,7 +376,8 @@ public:
     void cleanupPage() override
     {
         RunPage::cleanupPage();
-        findChild<QWidget *>(QStringLiteral("secretsOffer"))->hide();
+        m_offer->hide();
+        m_confirm->hide(); // a question left open names this run's file only
         m_offered = false;
         m_back->hide();
         m_back->setEnabled(true);
@@ -410,6 +411,7 @@ private:
         connect(m_back, &QPushButton::clicked, this, [this] {
             m_back->setEnabled(false);
             m_back->setText(Wizard::tr("Checking this computer…"));
+            m_offer->hide(); // the saved file is forgotten now, so nothing may act on it
             m_wizard->backToChoices();
         });
     }
@@ -418,7 +420,7 @@ private:
     // from it or delete it. Neither runs unless pressed (spec 4.8, INV-9).
     void makeSecretsOffer()
     {
-        auto *offer = new QWidget(this);
+        auto *offer = m_offer = new QWidget(this);
         offer->setObjectName(QStringLiteral("secretsOffer"));
         offer->hide();
         auto *text = new QLabel(Wizard::tr("This saved file holds saved passwords or keys. Anyone with the file can "
@@ -430,7 +432,7 @@ private:
         auto *erase = new QPushButton(Wizard::tr("Delete the file"), offer);
         erase->setObjectName(QStringLiteral("deleteSetupFile"));
         // Asked once more, on the page, naming the file.
-        auto *confirm = new QWidget(offer);
+        auto *confirm = m_confirm = new QWidget(offer);
         confirm->hide();
         auto *confirmText = new QLabel(confirm);
         confirmText->setWordWrap(true);
@@ -457,6 +459,7 @@ private:
         });
         connect(remove, &QPushButton::clicked, offer, [this, offer] {
             offer->hide();
+            hideOtherActions();
             start(m_program, m_wizard->secretsArguments(true),
                   {{QStringLiteral("remove-secrets"), Wizard::tr("Removing saved passwords and keys")}});
         });
@@ -467,14 +470,25 @@ private:
         });
         connect(yes, &QPushButton::clicked, offer, [this, offer] {
             offer->hide();
+            hideOtherActions();
             start(m_program, m_wizard->secretsArguments(false),
                   {{QStringLiteral("delete-setup-file"), Wizard::tr("Deleting the saved file")}});
         });
     }
 
+    // Nothing else starts while the file is changed; both come back when it ends.
+    void hideOtherActions()
+    {
+        m_back->hide();
+        if (m_github)
+            m_github->hide();
+    }
+
     Wizard *m_wizard;
     QString m_program;
     bool m_offered = false;
+    QWidget *m_offer = nullptr;
+    QWidget *m_confirm = nullptr;
     QPushButton *m_back = nullptr;
     QPushButton *m_github = nullptr;
 };

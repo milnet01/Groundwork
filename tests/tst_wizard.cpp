@@ -2140,6 +2140,18 @@ private slots:
         QFile f(path);
         return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readLine()).trimmed() : QString();
     }
+    // A run from a saved file holding secrets, ended, with the offer shown.
+    std::unique_ptr<gw::Wizard> ranFromSecrets()
+    {
+        m_saved.systemId = QStringLiteral("opensuse-tumbleweed");
+        m_saved.settings = {{QStringLiteral("SSH keys"), {QStringLiteral(".ssh")}, true, 20}};
+        auto w = fromSaved();
+        if (!w)
+            return nullptr;
+        goToRunPage(*w);
+        return QTest::qWaitFor([&] { return w->runPage()->isComplete(); }) ? std::move(w) : nullptr;
+    }
+
     // GRND-0145: closed while the password is asked, the window refuses it,
     // so sudo gives up rather than waiting on a window no one can see.
     void closingWhileThePasswordIsAskedRefusesIt()
@@ -2170,6 +2182,64 @@ private slots:
         w->close();
         QVERIFY(!w->isVisible());
         QTRY_COMPARE(asked.load(), int(gw::Asked::Cancelled));
+    }
+
+    // GRND-0146: a delete question left open is gone when a second saved
+    // file's run ends, so "Yes" cannot delete a file it did not name.
+    void aSecondSavedFileIsNotAskedAboutWithTheFirstsName()
+    {
+        auto w = ranFromSecrets();
+        QVERIFY(w);
+        w->runPage()->findChild<QPushButton *>(QStringLiteral("deleteSetupFile"))->click();
+        auto *yes = w->runPage()->findChild<QPushButton *>(QStringLiteral("confirmDelete"));
+        QVERIFY(yes->isVisibleTo(w->runPage()));
+        w->runPage()->findChild<QPushButton *>(QStringLiteral("backToChoices"))->click();
+        QTRY_VERIFY(w->currentPage() != w->runPage() && w->checksDone());
+        while (w->currentId() != 0)
+            w->back();
+        w->currentPage()->findChild<QLineEdit *>(QStringLiteral("savedFile"))
+            ->setText(m_dir.filePath(QStringLiteral("groundwork-setup-laptop-2026-10-21.tar")));
+        w->next();
+        QTRY_COMPARE(w->currentPage()->title(), QStringLiteral("Your saved setup"));
+        goToRunPage(*w);
+        QTRY_VERIFY(w->runPage()->isComplete());
+        QVERIFY(w->runPage()->findChild<QWidget *>(QStringLiteral("secretsOffer"))->isVisibleTo(w->runPage()));
+        QVERIFY(!yes->isVisibleTo(w->runPage()));
+    }
+
+    // GRND-0148: "Back to my choices" forgets the saved file at once, so
+    // what acts on it goes too, before the checks end.
+    void backToChoicesTakesTheSecretsOfferAtOnce()
+    {
+        auto w = ranFromSecrets();
+        QVERIFY(w);
+        auto *offer = w->runPage()->findChild<QWidget *>(QStringLiteral("secretsOffer"));
+        QVERIFY(offer->isVisibleTo(w->runPage()));
+        m_holdChecks = true;
+        w->runPage()->findChild<QPushButton *>(QStringLiteral("backToChoices"))->click();
+        QVERIFY(!offer->isVisibleTo(w->runPage()));
+        m_holdChecks = false;
+        QTRY_VERIFY(w->currentPage() != w->runPage());
+    }
+
+    // GRND-0163: while secrets are removed, nothing else can be started.
+    void removingSecretsHidesTheOtherButtons()
+    {
+        auto w = ranFromSecrets();
+        QVERIFY(w);
+        auto *back = w->runPage()->findChild<QPushButton *>(QStringLiteral("backToChoices"));
+        QVERIFY(back->isVisibleTo(w->runPage()));
+        const QString release = m_dir.filePath(QStringLiteral("release-the-remover"));
+        QFile::remove(release);
+        qputenv("FAKE_STOP", release.toUtf8());
+        w->runPage()->findChild<QPushButton *>(QStringLiteral("removeSecrets"))->click();
+        QTRY_VERIFY(w->runPage()->isRunning());
+        const bool hidden = !back->isVisibleTo(w->runPage());
+        QFile done(release);
+        QVERIFY(done.open(QIODevice::WriteOnly));
+        QTRY_VERIFY(!w->runPage()->isRunning());
+        QVERIFY(hidden);
+        QVERIFY(back->isVisibleTo(w->runPage())); // back once the removal ends
     }
 
     // GRND-0149: a long run scrolls rather than growing past the screen.
