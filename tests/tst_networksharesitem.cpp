@@ -90,6 +90,11 @@ private slots:
     {
         m_oldPath = qgetenv("PATH");
         qputenv("PATH", m_bin.path().toUtf8());
+        // Each is logged if run, so a test can show a check ran none.
+        for (const char *tool : {"sudo", "pkexec", "firewall-cmd"})
+            write(m_bin.filePath(QLatin1String(tool)),
+                  "#!/bin/sh\necho \"" + QByteArray(tool) + " $*\" >> '" + m_bin.filePath(QStringLiteral("calls")).toUtf8() + "'\n",
+                  true);
     }
     void cleanupTestCase() { qputenv("PATH", m_oldPath); }
     void init()
@@ -307,6 +312,7 @@ private slots:
         QVERIFY(asked.contains("systemctl is-enabled smb"));
         QVERIFY(!asked.contains("firewall-cmd"));
         QVERIFY(!asked.contains("sudo"));
+        QVERIFY(!asked.contains("pkexec"));
 
         fixture(kConf, kOwnersConf + kInclude + '\n');
         QFile::remove(m_root->path() + kShares);
