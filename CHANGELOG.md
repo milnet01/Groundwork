@@ -5,8 +5,7 @@ All notable changes to Groundwork are documented in this file.
 The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html). The format
-contract is `~/.claude/standards/changelog-format.md` § 4.
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 The `[Unreleased]` block stays at the top, always, even when empty.
 
@@ -198,6 +197,8 @@ The `[Unreleased]` block stays at the top, always, even when empty.
   page,** not only your system's.
 - **Opening Groundwork a second time says it is already open,** instead
   of starting a second window that could stop the first one's run.
+- **Other users can no longer open Groundwork's state folder,** which
+  holds its logs and your choices. (GRND-0090)
 - **When the drives cannot be listed, the drive page says so,** instead
   of asking you to plug one in. The note on room to hibernate goes once
   you switch it on, and an encrypted swap reads as swap.

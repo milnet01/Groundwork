@@ -4,7 +4,7 @@
 > new piece of work belongs and what it is allowed to touch.**
 
 **This document is a gate.** Work is not broken into items until it is
-agreed — `~/.claude/workflow.md` § 4 says when it passes.
+agreed.
 
 **Status:** agreed (2026-10-02). The user delegated the approval to
 Claude, which gave it after the independent review reached its cap.
@@ -13,7 +13,7 @@ Amended 2026-10-15 for preparing a drive and carrying a setup over
 summary. Amended 2026-10-30 for copying GitHub projects and carrying
 system settings (GRND-0065, GRND-0073), from the user's answers that day.
 
-What it serves: `docs/discovery.md`, signs S1–S6.
+What it serves: `docs/discovery.md`, signs S1–S7.
 
 ## The shape, in one paragraph
 
@@ -78,7 +78,9 @@ Terminal includes tree-sitter, which it has built in.
    most memory-hungry app before the desktop freezes. The emergency
    keyboard escape, which restarts a frozen computer cleanly. A smoother
    scheduler for spinning hard drives, where one is found. A calmer wake
-   from hibernation, with missed maintenance jobs spread out. A 1 GB
+   from hibernation, with missed maintenance jobs spread out. Hibernate
+   instead of sleep, for computers that do not wake properly from
+   sleep, where the computer can already wake from a swap partition. A 1 GB
    limit on the system log, which deletes the oldest entries first,
    and any older than three months, and leaves 2 GB of the drive free. A
    3-second wait at the boot menu. The freeze recorder, which notes what
@@ -313,7 +315,9 @@ items.
   check reads "already done" or "not needed here".
   Each item states what it depends on.
 - **The Worker re-checks before it applies.** It runs an item's check
-  immediately before the item's steps, and applies only on "not done".
+  immediately before the item's steps, and applies on "not done", or
+  on "done" when the value chosen differs from the one in place, such
+  as a changed list of shared folders (GRND-0066 spec 4.7).
   Any other result skips the item: "skipped, already done", "skipped,
   not needed here", or skipped with the reason it couldn't tell.
 - **zypper's exit codes in an apply step** are read with OneUp's rule:
@@ -377,7 +381,7 @@ items.
   system's font size and colour scheme, and works at large font sizes.
   Where the desktop is dark but Qt's own colours are light, it opens
   in its Dark theme. The first page offers other
-  themes, high contrast among them, for this run only.
+  themes, high contrast among them, and remembers the choice.
 - **Tests never touch the real system.** Items name every command
   bare (`zypper`, never `/usr/bin/zypper`), so fakes placed first on
   `PATH` replace them. Core's file reader and every state path take a
@@ -393,6 +397,7 @@ items.
 | S4 — levels in order, any item switched on or off, only those run | The Wizard's pages and toggles; the Worker runs only the items it is given |
 | S5 — a drive changes only after the user confirms it | Drives; the Wizard's prepare pages; the Worker |
 | S6 — a setup carried over starts the new install | Carry; the Wizard's carry pages and its first page |
+| S7 — chosen GitHub projects copied into a chosen folder | GitHub; the Wizard's GitHub pages; the Worker |
 
 ## The stack, and what it rules out
 

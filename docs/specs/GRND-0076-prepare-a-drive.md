@@ -1,7 +1,7 @@
 <!-- ants-spec-format: 1 -->
 # GRND-0076 — Prepare a drive for installing openSUSE
 
-**Status:** accepted (2026-10-15). No review gate: this project cancels it (CLAUDE.md, Reviews and specs).
+**Status:** shipped 0.4.0 (2026-10-16). No review gate: this project cancels it (CLAUDE.md, Reviews and specs).
 **Kind:** feature.
 **Source:** ROADMAP GRND-0076 (user request, 2026-10-15).
 

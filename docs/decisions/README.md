@@ -6,8 +6,7 @@ ADR that supersedes the old one, and the old one stays as written —
 that is the whole value, since the point is to record what was believed
 at the time.
 
-`documentation.md` owns what an ADR is. `workflow.md` § 4 owns when one
-is written: a close call in design, meaning two defensible options with
+An ADR is written for a close call in design, meaning two defensible options with
 different consequences. Not every choice — only the ones somebody would
 otherwise re-argue in six months.
 
@@ -33,7 +32,3 @@ What this closes off, what it costs, and what now has to be true.
 Including the bad parts — an ADR that only lists benefits is a
 advertisement, and nobody trusts it later.
 ```
-
-**Deliberately no ADR-0001 shipped here.** A scaffolded project would
-begin with a decision nobody made, about a practice it has not started.
-The first ADR is the first real close call.

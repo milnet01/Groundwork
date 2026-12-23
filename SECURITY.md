@@ -5,8 +5,7 @@
 > nothing may genuinely have none, and an empty policy is worse than no
 > file — it claims a promise nobody is keeping.
 
-`~/.claude/standards/security.md` owns what a trust boundary is and what
-defending one requires. This file is only what an outside reader needs.
+This file is only what an outside reader needs.
 
 ## Trust boundaries
 
@@ -18,13 +17,21 @@ defending one requires. This file is only what an outside reader needs.
   root.** The Worker trusts none of it and validates it again itself.
   Checks: `docs/specs/GRND-0076-prepare-a-drive.md` INV-3, INV-4, INV-8.
 - **A saved setup file, from a stick that may have been edited.** Its
-  sources reach `zypper` as root, and its settings are written into the
-  home folder. Checks: `docs/specs/GRND-0078-saved-setup-file.md` INV-3,
+  sources reach `zypper` as root, its settings are written into the
+  home folder, and its firewall, printers and drive mounts are written
+  into `/etc` as root. Checks: `docs/specs/GRND-0078-saved-setup-file.md` INV-3,
   INV-10; `docs/specs/GRND-0079-start-from-saved-setup.md` INV-2, INV-5,
-  INV-8.
+  INV-8; `docs/specs/GRND-0073-system-settings.md` INV-4, INV-5, INV-9.
 - **The choices file the wizard writes for the Worker.** Its settings
   paths are checked before any `tar` call:
   `docs/specs/GRND-0078-saved-setup-file.md` INV-3.
+- **The GitHub choices file the wizard writes for the Worker.** A
+  project name reaches a command only if it matches the spec's pattern.
+  Checks: `docs/specs/GRND-0065-copy-github-projects.md` INV-3.
+- **The password channel, a socket the window opens so askpass mode can
+  ask it for the root password.** The socket sits in a folder only the
+  user can open, made with `mkdtemp` (`src/gui/passwordchannel.cpp`).
+  No test checks the folder's mode.
 
 ## Supported versions
 

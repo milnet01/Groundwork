@@ -1,7 +1,7 @@
 <!-- ants-spec-format: 1 -->
 # GRND-0079 — Start a new install from a saved setup
 
-**Status:** accepted (2026-10-20). No review gate: this project cancels it (CLAUDE.md, Reviews and specs).
+**Status:** shipped 0.5.0 (2026-10-29). No review gate: this project cancels it (CLAUDE.md, Reviews and specs).
 **Kind:** feature.
 **Source:** ROADMAP GRND-0079 (user request, 2026-10-15).
 

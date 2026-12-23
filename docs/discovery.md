@@ -4,7 +4,7 @@
 > built is still the thing that was wanted.**
 
 This is what everything is checked against for the life of the project.
-Design does not start until it is agreed — `~/.claude/workflow.md` § 2.
+Design does not start until it is agreed.
 
 **Status:** agreed by the user, 2026-10-02. Amended the same day for
 levels and configuration, and agreed again. S1, S2 and the supported
@@ -13,8 +13,7 @@ user's language at the user's request. Widened on 2026-10-15 to two
 more jobs, preparing a drive and carrying a setup over (GRND-0076),
 and agreed by the user the same day from a summary. S7 added 2026-10-30
 for the GitHub job, as its accepted spec says (GRND-0065). It is expected to change as the
-work goes on. A change is made here, with the user's agreement
-(`~/.claude/workflow.md` §§ 4 and 7).
+work goes on. A change is made here, with the user's agreement.
 
 Source material: `docs/brief.md`, including its "Decided at kickoff"
 section.
@@ -38,8 +37,8 @@ so re-running it is safe.
 
 Groundwork also helps before an install, in two jobs that each work
 alone. **Prepare a drive:** it suggests partition layouts, or lets the
-user build their own, and creates them, from a live USB stick or from
-another Linux system. **Carry a setup over:** on a machine already
+user build their own, and creates them, from an openSUSE system Groundwork
+supports, a live USB stick included. **Carry a setup over:** on a machine already
 installed, it gathers that machine's setup, asks which parts to keep,
 and saves them to a file. After the new install, setup starts from that
 file, and Groundwork's usual items are offered on top. Preparing is

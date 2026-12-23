@@ -1,7 +1,7 @@
 <!-- ants-spec-format: 1 -->
 # GRND-0065 — Copy your GitHub projects into a folder you choose
 
-**Status:** accepted (2026-10-30). No review gate: this project cancels it (CLAUDE.md, Reviews and specs).
+**Status:** shipped 0.6.0 (2026-11-06). No review gate: this project cancels it (CLAUDE.md, Reviews and specs).
 **Kind:** feature.
 **Source:** ROADMAP GRND-0065 (user request, 2026-10-10; design choices 2026-10-30).
 

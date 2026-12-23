@@ -1,11 +1,11 @@
 <!-- ants-spec-format: 1 -->
 # GRND-0066 — Share chosen folders on the home network
 
-**Status:** accepted (2026-10-30). No review gate: this project cancels it (CLAUDE.md, Reviews and specs).
+**Status:** shipped 0.5.2 (2026-10-30). No review gate: this project cancels it (CLAUDE.md, Reviews and specs).
 **Kind:** feature.
 **Source:** ROADMAP GRND-0066 (user request, 2026-10-10; design choices 2026-10-30).
 
-Other computers at home can open the folders you pick in Groundwork, with no password, and you choose for each folder whether they may only look or may also change what is in it.
+**Layman:** Other computers at home can open the folders you pick in Groundwork, with no password, and you choose for each folder whether they may only look or may also change what is in it.
 
 ## 1. Goal
 

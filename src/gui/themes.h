@@ -1,6 +1,6 @@
 // Colour themes (GRND-0050): the window follows the desktop's light or
-// dark choice unless the first page names a theme. The choice lasts for
-// this run only, as the language choice does (docs/design.md, Persistence).
+// dark choice unless the first page names a theme. The choice is saved
+// and read back at the next start (docs/design.md, Persistence).
 #pragma once
 
 #include <QColor>
