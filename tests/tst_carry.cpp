@@ -247,6 +247,85 @@ private slots:
         QVERIFY(!g.flatpaksProblem.isEmpty());
     }
 
+    // GRND-0175: zypper locked or failing, and Flatpak failing to list its
+    // apps or sources, each say so rather than reading as nothing installed.
+    void aFailedListingWhenSavingSaysWhy()
+    {
+        writeFile(m_bin + QStringLiteral("/zypper"), "#!/bin/sh\nexit \"$FAKE_ZYPPER_CODE\"\n", true);
+        writeFile(m_bin + QStringLiteral("/flatpak"), "#!/bin/sh\nexit 1\n", true);
+        const gw::CheckContext context{gw::FileReader(m_root)};
+        qputenv("FAKE_ZYPPER_CODE", "7");
+        gw::Gathered locked;
+        gw::gatherPrograms(context, &locked);
+        QVERIFY2(locked.packagesProblem.contains(QLatin1String("Another program is using zypper")),
+                 qPrintable(locked.packagesProblem));
+        QCOMPARE(locked.flatpaksProblem, QStringLiteral("Flatpak could not list its apps."));
+        qputenv("FAKE_ZYPPER_CODE", "1");
+        gw::Gathered failed;
+        gw::gatherPrograms(context, &failed);
+        QVERIFY2(failed.packagesProblem.contains(QLatin1String("exit code 1")), qPrintable(failed.packagesProblem));
+        QVERIFY(failed.packages.isEmpty());
+        gw::Gathered sources;
+        gw::gatherSources(context, &sources);
+        QCOMPARE(sources.remotesProblem, QStringLiteral("Flatpak could not list its sources."));
+        qputenv("PATH", m_bin.toUtf8() + ":/nonexistent"); // no flatpak at all
+        QFile::remove(m_bin + QStringLiteral("/flatpak"));
+        gw::Gathered none;
+        gw::gatherSources(context, &none);
+        QCOMPARE(none.remotesProblem, QStringLiteral("Flatpak is not installed."));
+    }
+
+    // GRND-0175: the save folder's free space and kind, from df and findmnt;
+    // unknown when they fail.
+    void theFolderSpaceIsReadOrUnknown()
+    {
+        writeFile(m_bin + QStringLiteral("/df"), "#!/bin/sh\n[ -n \"$FAKE_FAIL\" ] && exit 1\necho ' Avail'\necho ' 123456789'\n", true);
+        writeFile(m_bin + QStringLiteral("/findmnt"), "#!/bin/sh\n[ -n \"$FAKE_FAIL\" ] && exit 1\necho vfat\n", true);
+        const gw::CheckContext context{gw::FileReader(m_root)};
+        qunsetenv("FAKE_FAIL");
+        const gw::FolderSpace read = gw::readFolderSpace(context, m_home);
+        QCOMPARE(read.freeBytes, qint64(123456789));
+        QCOMPARE(read.fstype, QStringLiteral("vfat"));
+        qputenv("FAKE_FAIL", "1");
+        const gw::FolderSpace unknown = gw::readFolderSpace(context, m_home);
+        qunsetenv("FAKE_FAIL");
+        QCOMPARE(unknown.freeBytes, qint64(-1));
+        QCOMPARE(unknown.fstype, QString());
+    }
+
+    // GRND-0175: restoring, a listing that fails reads couldn't tell, never
+    // done or not done.
+    void aFailedListingWhenRestoringCouldNotTell()
+    {
+        gw::Manifest m;
+        m.packages = {QStringLiteral("act")};
+        m.flatpaks = {{QStringLiteral("com.spotify.Client"), QStringLiteral("flathub"), QStringLiteral("system")}};
+        m.settings = {{QStringLiteral("Dolphin"), {QStringLiteral(".config/dolphinrc")}, false, 36}};
+        const gw::CarriedItems carried = gw::carriedItems(m, QStringLiteral("f.tar"), gw::catalogue());
+        auto item = [&](const QString &id) -> const gw::Item * {
+            for (const std::unique_ptr<gw::Item> &owned : carried.owned)
+                if (owned->id() == id)
+                    return owned.get();
+            return nullptr;
+        };
+        const gw::Item *packages = item(gw::kCarriedPackagesId);
+        const gw::Item *flatpaks = item(gw::kCarriedFlatpaksId);
+        const gw::Item *settings = item(gw::kCarriedSettingsId);
+        QVERIFY(packages && flatpaks && settings);
+        // rpm fails without naming what is missing; flatpak and tar fail.
+        writeFile(m_bin + QStringLiteral("/rpm"), "#!/bin/sh\necho 'error: rpmdb open failed'\nexit 1\n", true);
+        writeFile(m_bin + QStringLiteral("/flatpak"), "#!/bin/sh\nexit 1\n", true);
+        writeFile(m_bin + QStringLiteral("/tar"), "#!/bin/sh\necho 'tar: f.tar: Cannot open' >&2\nexit 2\n", true);
+        const gw::CheckContext context{gw::FileReader(m_root)};
+        QCOMPARE(packages->check(context).state, gw::CheckState::CouldNotTell);
+        QCOMPARE(flatpaks->check(context).state, gw::CheckState::CouldNotTell);
+        QCOMPARE(settings->check(context).state, gw::CheckState::CouldNotTell);
+        // rpm not there at all.
+        QFile::remove(m_bin + QStringLiteral("/rpm"));
+        qputenv("PATH", m_bin.toUtf8());
+        QCOMPARE(packages->check(context).state, gw::CheckState::CouldNotTell);
+    }
+
     // INV-6: a distribution tree is left out; any other source is kept,
     // with its baseurl as its file writes it. A file that cannot be parsed
     // is named. Flathub is left out of the remotes.
@@ -477,7 +556,14 @@ private slots:
     // INV-1: a saved file reads back to an equal manifest.
     void aSavedFileReadsBackTheSame()
     {
-        const gw::Manifest m = homeAndManifest();
+        gw::Manifest m = homeAndManifest();
+        // Each source setting away from the reader's default, so one lost
+        // on the way does not read back as the same.
+        gw::ZypperSource &source = m.zypperSources.first();
+        source.enabled = false;
+        source.autorefresh = true;
+        source.gpgcheck = false;
+        source.gpgkey = QStringLiteral("https://download.opensuse.org/repositories/home:/milnet/repodata/repomd.xml.key");
         const QString file = save(m);
         QVERIFY(!file.isEmpty());
         const QStringList listed = members(file);
@@ -1049,14 +1135,46 @@ private slots:
     }
 
     // GRND-0079, INV-2's rule: an entry the file lacks is named.
+    void anEntryTheFileLacksIsNamed_data()
+    {
+        QTest::addColumn<QString>("kind");
+        QTest::addColumn<QString>("named");
+        QTest::newRow("item") << "items" << "evil-item";
+        QTest::newRow("package") << "packages" << "evil";
+        QTest::newRow("software source") << "zypperSources" << "evil-source";
+        QTest::newRow("a source's address changed") << "changedSource" << "home_milnet_kde-fixes";
+        QTest::newRow("Flatpak source") << "flatpakRemotes" << "evil-remote";
+        QTest::newRow("setting") << "settings" << "Evil";
+        QTest::newRow("a setting's paths changed") << "changedSetting" << "Dolphin";
+    }
     void anEntryTheFileLacksIsNamed()
     {
+        QFETCH(QString, kind);
+        QFETCH(QString, named);
         const gw::Manifest file = homeAndManifest();
         gw::Manifest chosen = file;
         chosen.settings.removeLast();
         QVERIFY(gw::notInFile(chosen, file).isEmpty());
-        chosen.packages << QStringLiteral("evil");
-        QVERIFY(gw::notInFile(chosen, file).contains(QLatin1String("evil")));
+        if (kind == QLatin1String("items")) {
+            chosen.items << named;
+        } else if (kind == QLatin1String("packages")) {
+            chosen.packages << named;
+        } else if (kind == QLatin1String("zypperSources")) {
+            gw::ZypperSource source = file.zypperSources.first();
+            source.alias = named;
+            chosen.zypperSources << source;
+        } else if (kind == QLatin1String("changedSource")) {
+            chosen.zypperSources.first().baseurl = QStringLiteral("https://example.org/evil/");
+        } else if (kind == QLatin1String("flatpakRemotes")) {
+            chosen.flatpakRemotes << gw::FlatpakRemote{named, QStringLiteral("https://example.org/evil.flatpakrepo"),
+                                                       QStringLiteral("user")};
+        } else if (kind == QLatin1String("settings")) {
+            chosen.settings << gw::SettingsRow{named, {QStringLiteral(".config/evilrc")}, false, 1};
+        } else {
+            chosen.settings.first().paths << QStringLiteral(".ssh");
+        }
+        const QString lacks = gw::notInFile(chosen, file);
+        QVERIFY2(lacks.contains(named), qPrintable(lacks));
     }
 
     // GRND-0088, INV-11: an app saved just for the user is installed for
