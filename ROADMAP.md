@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: GRND=230 -->
+<!-- ants-roadmap-id-high-water: GRND=259 -->
 # Groundwork — Roadmap
 
 > What is planned, in progress and shipped. [CHANGELOG.md](CHANGELOG.md)
@@ -1664,6 +1664,13 @@ built as 0.4.0 instead.
   user, cannot follow a link to /etc/passwd, and is refused by Samba's
   stock shares. Nothing yet shows whether Windows finds or opens the
   shares: no Windows machine was used.
+  2026-12-23, from the spare Windows 10 PC (10.0.19045) over ssh: `net
+  view \\192.168.0.214` listed this computer's shares and `dir` opened
+  the guest share ROMS with no password. Those shares were made by hand
+  with the same guest settings, not by Groundwork's file. The Windows
+  client has insecure guest logons on and signing not required. Not yet
+  seen: whether the computer appears under Network by itself, since wsdd
+  is off on this computer.
   **Layman:** Lets other computers at home open folders you choose on this one.
   Kind: feature.
   Source: user-request-2026-10-10.
@@ -2169,6 +2176,8 @@ built as 0.4.0 instead.
   password (3661262). Open: a refused password still ends the whole run
   (worker.cpp Auth::Failed); carrying on with items that need no
   password is a decision for the user.
+  User decision 2026-12-23: when the password is refused, carry on with
+  the steps that need none, then list the ones skipped.
   **Layman:** Restoring your own apps asks for a password it does not need, and saying no stops the whole restore.
   Kind: review-fix.
   Source: review-2026-12-22.
@@ -2732,7 +2741,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: worker.
 
-- 📋 [GRND-0210] **Projects are copied one at a time.**
+- 🚫 [GRND-0210] **Projects are copied one at a time.**
   Review type: Codebase. Severity: MEDIUM. From: V-146 (RC-68).
   src/worker/worker.cpp:824-865
   Single for loop, each runStep blocks until the clone ends.
@@ -2740,6 +2749,8 @@ built as 0.4.0 instead.
   (one project at a time, "2 of 5", stop between projects, one ordered
   log). Recommendation: leave it, or allow up to 3 at once with a small
   design for showing several copies.
+  User decision 2026-12-23: keep copying projects one at a time; closed
+  with no change.
   **Layman:** Copying many projects could be quicker.
   Kind: perf.
   Source: review-2026-12-22.
@@ -2797,6 +2808,8 @@ built as 0.4.0 instead.
   2026-12-23: fixed in part (batch 8). Left: V-055 (Firewall/Printers
   names not translated, and stored in the saved file; needs wording and
   a translation pass).
+  User decision 2026-12-23: new wording goes in now in English, with
+  machine-drafted translations marked as drafts (V-055).
   **Layman:** A handful of minor faults in saving and restoring your set-up.
   Kind: review-fix.
   Source: review-2026-12-22.
@@ -2839,6 +2852,8 @@ built as 0.4.0 instead.
   2026-12-23: fixed in part (batch 8). Left: V-084 (naming the skipped
   software source: new wording), V-168 (needs a way to cancel the checks
   thread), V-261 (speed, not measured).
+  User decision 2026-12-23: new wording goes in now in English, with
+  machine-drafted translations marked as drafts (V-084).
   **Layman:** A few minor faults behind the scenes.
   Kind: review-fix.
   Source: review-2026-12-22.
@@ -2918,6 +2933,8 @@ built as 0.4.0 instead.
   V-065 (CJK column width, needs a look at the real window), V-071 and
   V-074 (new wording), V-075 (no hook to stand in for the file dialog),
   V-202 (design: removing the re-check leaves stale rows).
+  User decision 2026-12-23: new wording goes in now in English, with
+  machine-drafted translations marked as drafts (V-071, V-074).
   **Layman:** A handful of minor faults in the screens you use.
   Kind: review-fix.
   Source: review-2026-12-22.
@@ -2981,6 +2998,9 @@ built as 0.4.0 instead.
   (unreadable folder; needs a new file-reading function), V-081 (Samba
   share folders that appear later: design), V-230 (new step type or an
   accepted exception to the no-shell rule).
+  User decision 2026-12-23: V-230 is accepted as a written exception to
+  the no-shell rule (a fixed script, no user input); record it in
+  docs/design.md.
   **Layman:** A handful of minor faults in the individual set-up choices.
   Kind: review-fix.
   Source: review-2026-12-22.
@@ -3049,6 +3069,7 @@ built as 0.4.0 instead.
   kept. Left: V-244, V-245 (window-size tests), V-257 (test reads the
   real home folder), V-258, V-259 (readability opinions; recommend
   closing without change).
+  User decision 2026-12-23: V-258 and V-259 closed with no change.
   **Layman:** Makes the automatic checks more trustworthy.
   Kind: review-fix.
   Source: review-2026-12-22.
@@ -3083,6 +3104,8 @@ built as 0.4.0 instead.
   0230. Left: behaviour decisions V-083, V-129, V-121, V-172;
   user-visible text V-119, V-173, V-243 (translation pass); large
   refactors V-100, V-131, V-150, V-123; V-237 (readers differ).
+  User decision 2026-12-23: new wording (V-119, V-173, V-243) goes in
+  now in English, with machine-drafted translations marked as drafts.
   **Layman:** Housekeeping so the save and restore code is easier to look after.
   Kind: refactor.
   Source: review-2026-12-22.
@@ -3922,6 +3945,8 @@ scheduled.
   2026-11-20, the user: many of the reinstall's problems were likely
   the very cheap 4 TB drive used then, since returned. That weakens the
   BFQ suspicion; the udev trigger's failure under systemd 261 stands.
+  User decision 2026-12-23: the disk-scheduler item stays offered but
+  starts switched off until the freeze cause is known.
   **Layman:** The setting for spinning hard drives applies cleanly, and is checked as a possible cause of desktop freezes.
   Kind: fix.
   Source: reinstall-2026-11-07.
@@ -3964,4 +3989,208 @@ scheduled.
   **Layman:** After a freeze, the log shows which program and which disk were busy, not only that the disk was slow.
   Kind: enhancement.
   Source: peer-request-2026-11-07.
+  Lanes: items.
+
+- 📋 [GRND-0231] **Item group: fix common problems — repair the package database, refresh software sources, clear a stuck update lock, restart sound.**
+  Seen in CachyOS Hello ("Remove db lock", "Reset keyrings"), Bazzite Portal ("Restart PipeWire service"), Chris Titus WinUtil (repair tools).
+  Design question: an item checks itself first; a repair has no "done" state, so it needs a one-shot kind of row.
+  **Layman:** Buttons that fix the usual "updates are stuck" or "no sound" problems without typing commands.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: items.
+
+- 📋 [GRND-0232] **Item: free up disk space — clear the download cache, list packages nothing needs, remove unused Flatpak runtimes.**
+  Seen in CachyOS Hello ("Clear package cache", "Remove orphans"), EndeavourOS Welcome, Bazzite (system clean-up). Removing unneeded packages must list them and ask first.
+  **Layman:** Gets back disk space used by leftovers, after showing you what would go.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: items.
+
+- 📋 [GRND-0233] **Help bundle: one button saves the log and system details in one file to attach to a problem report.**
+  Seen in Bazzite ("Collect system logs") and EndeavourOS (log upload). Holds the openSUSE version, hardware, graphics driver, software sources and the last run log. Must leave out personal data (security.md section 2).
+  **Layman:** Makes asking for help easy: one file holds what a helper needs to see.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: core, gui.
+
+- 📋 [GRND-0234] **Take a snapshot just before applying, and say how to go back to it.**
+  Seen in Win11Debloat and O&O ShutUp10 (restore point offered on the review screen) and Bazzite ("Rollback"). zypper already takes snapshots around its own runs; one labelled "before Groundwork" also covers changes made without zypper. Needs snapshots on (GRND-0017).
+  **Layman:** Gives a way back if a change goes wrong, since Groundwork has no undo.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: worker, items.
+
+- 📋 [GRND-0235] **NVIDIA item: check it against Leap 16, which installs the open NVIDIA driver by default.**
+  Leap 16.0 release notes: the open driver and NVIDIA repository are installed on supported cards. Check the row reads done there and does not add a second driver.
+  **Layman:** Makes sure the graphics card row agrees with what Leap 16 already set up.
+  Kind: investigate.
+  Source: research-2026-12-23.
+  Lanes: items.
+
+- 💭 [GRND-0236] **NVIDIA: choose between the open and closed driver, and the driver series, per card.**
+  Seen in Linux Mint Driver Manager and Nobara Driver Manager.
+  **Layman:** Lets you pick which NVIDIA driver to use, and switch back.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: items.
+
+- 📋 [GRND-0237] **Protect the saved setup file with a password.**
+  Seen in SaveDesktop ("archive protection with password"). Settings holding passwords or keys start switched off today (GRND-0112); with a locked file they could be offered.
+  **Layman:** Lets you carry saved passwords and keys safely, since the file is locked.
+  Kind: security.
+  Source: research-2026-12-23.
+  Lanes: carry.
+
+- 💭 [GRND-0238] **Carry personal files too, with folders to leave out.**
+  Seen in Linux Mint Backup Tool and macOS Migration Assistant. Needs a size and free-space check first. Overlaps the backup tool (GRND-0028).
+  **Layman:** Moves your documents and photos with the rest of your setup.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: carry.
+
+- 💭 [GRND-0239] **Carry Wi-Fi networks and their passwords.**
+  Seen in Windows Backup and macOS Migration Assistant. The connection files are root-only, so saving needs the password, and the file should be locked first.
+  **Layman:** The new install joins your Wi-Fi without typing the password again.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: carry.
+
+- 💭 [GRND-0240] **Carry the desktop look: wallpaper, theme, icons, shortcuts and panel layout.**
+  Seen in SaveDesktop and Konsave. First check how much the settings scan (GRND-0073) already carries.
+  **Layman:** The new install looks and behaves like the old one.
+  Kind: investigate.
+  Source: research-2026-12-23.
+  Lanes: carry.
+
+- 💭 [GRND-0241] **Move a setup straight from the old computer to the new one over the home network.**
+  Seen in macOS Migration Assistant and Microsoft PC transfer (now withdrawn).
+  **Layman:** No file or USB stick needed: the two computers pair with a code.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: carry.
+
+- 💭 [GRND-0242] **Bring things over from Windows: browser bookmarks, documents, wallpaper and Wi-Fi.**
+  Seen in macOS Migration Assistant (from a Windows PC) and Zorin OS.
+  **Layman:** Helps people leaving Windows keep their things.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: carry.
+
+- 📋 [GRND-0243] **Compare this computer with a saved setup, and list only what is missing.**
+  Seen in WinGet configure "test" and Homebrew "brew bundle check".
+  **Layman:** Shows what a saved setup would still add, without changing anything.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: carry, gui.
+
+- 📋 [GRND-0244] **Quick choices on the setup pages: Recommended, Everything, and Clear all.**
+  Seen in Chris Titus WinUtil (Standard, Minimal, Clear), O&O ShutUp10 (apply all recommended) and Win11Debloat (Default Mode).
+  **Layman:** One click picks a sensible set of choices, instead of going row by row.
+  Kind: ux.
+  Source: research-2026-12-23.
+  Lanes: gui.
+
+- 💭 [GRND-0245] **After big updates, notice settings that have gone back and offer to apply them again.**
+  Seen in O&O ShutUp10 (reverted settings show red after an update) and Linux Mint Welcome (open at login).
+  **Layman:** Tells you when an update has undone something Groundwork set up.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: items.
+
+- 📋 [GRND-0246] **Item group: easier to see and hear — bigger text, high contrast, screen magnifier and screen reader for the whole desktop.**
+  Seen in macOS Setup Assistant and Pop!_OS initial setup (accessibility offered before anything else). Groundwork already has its own themes and text size; these are system settings. Offer them on the first page.
+  **Layman:** Makes the whole computer easier to use for people who see poorly.
+  Kind: accessibility.
+  Source: research-2026-12-23.
+  Lanes: items, gui.
+
+- 📋 [GRND-0247] **GitHub job: set the name and email that Git puts on your changes.**
+  Seen in Strap (Git name, email and GitHub access set up).
+  **Layman:** Your copied projects are ready to work on straight away.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: github.
+
+- 💭 [GRND-0248] **Report whether the disk is encrypted and the screen locks.**
+  Seen in Strap. Report only: encryption is chosen at install time.
+  **Layman:** Tells you whether a lost or stolen computer would expose your files.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: items.
+
+- 💭 [GRND-0249] **Item: Cockpit, the web admin page that replaces YaST on Leap 16.**
+  openSUSE Leap 16.0 release notes; Bazzite offers "Enable Cockpit".
+  **Layman:** Offers the tool Leap 16 uses to manage the system in a browser.
+  Kind: feature.
+  Source: research-2026-12-23.
+  Lanes: items.
+
+- 📋 [GRND-0250] **End of a run: list what was done, already done, skipped and failed, why, with "try again" and "restart now" buttons.**
+  Today the run page ends with one count line ("Finished, but 2 items could not be completed") and per-row words. Seen in WinGet (failures left for the user to find, which shows the need), UniGetUI, GNOME Initial Setup (summary page), Microsoft PC transfer (summary at the end).
+  **Layman:** When it finishes you see in plain words what worked, what did not, and what to do next.
+  Kind: ux.
+  Source: research-2026-12-23.
+  Lanes: gui.
+
+- 📋 [GRND-0251] **Review page: say which choices will need a restart or sign-out.**
+  Seen in Chris Titus WinUtil (warns some tweaks need sign-out or reboot). GRND-0048 says so only after updates.
+  **Layman:** You know before starting whether you will need to restart.
+  Kind: ux.
+  Source: research-2026-12-23.
+  Lanes: gui.
+
+- 📋 [GRND-0252] **Fold away items that are already done, with a switch to show them.**
+  Seen in Linux Mint Welcome (done or unsuitable steps are hidden). S1 still holds: done items keep reading "already done" when shown.
+  **Layman:** Shorter lists: you see only what still needs doing.
+  Kind: ux.
+  Source: research-2026-12-23.
+  Lanes: gui.
+
+- 📋 [GRND-0253] **Show where you are: a step trail across the top, such as Choose, Review, Apply.**
+  Seen in the planned Ubuntu welcome redesign (breadcrumb trail) and macOS Setup Assistant.
+  **Layman:** You always know how many steps are left.
+  Kind: ux.
+  Source: research-2026-12-23.
+  Lanes: gui.
+
+- 📋 [GRND-0254] **Before restoring a saved setup: preview what will be added and skipped, and check there is enough free space.**
+  Seen in PCmover (summary report of what will and will not transfer), chezmoi (dry run) and Microsoft PC transfer (warns when the new disk is too small).
+  **Layman:** No surprises: you see what restoring will do before it starts.
+  Kind: ux.
+  Source: research-2026-12-23.
+  Lanes: carry.
+
+- 💭 [GRND-0255] **Restoring and copying projects: show how much is done and the time left, and pick up again after an interruption.**
+  Seen in Microsoft PC transfer ("89 GB of 118 GB transferred and 15 minutes remaining", resumes after interruption).
+  **Layman:** Long copies show real progress and survive a dropped connection.
+  Kind: ux.
+  Source: research-2026-12-23.
+  Lanes: carry, github.
+
+- 📋 [GRND-0256] **First page: when a saved setup file is on a plugged-in USB stick, offer to start from it.**
+  Like Windows Backup and macOS Setup Assistant, which offer the restore during setup.
+  **Layman:** Restoring after a reinstall starts with one click.
+  Kind: ux.
+  Source: suggestion-2026-12-23.
+  Lanes: gui, carry.
+
+- 📋 [GRND-0257] **Item: printer and scanner drivers, offered where one is connected.**
+  No item covers drivers today (HP, Epson and Brother packages, scanner support). Carry already moves printer settings.
+  **Layman:** Gets printers and scanners working without hunting for drivers.
+  Kind: feature.
+  Source: suggestion-2026-12-23.
+  Lanes: items.
+
+- 📋 [GRND-0258] **Item: automatic updates for Flathub apps, and on Leap security fixes.**
+  Linux Mint has automatic updates off until switched on. Not for the whole Tumbleweed system, where a full update should be watched.
+  **Layman:** Keeps apps and security fixes up to date without you remembering.
+  Kind: feature.
+  Source: suggestion-2026-12-23.
+  Lanes: items.
+
+- 💭 [GRND-0259] **Backup tool: set a schedule and a destination drive, not only install it.**
+  GRND-0028 installs Deja Dup only. Seen in Deja Dup and Pika Backup (schedules, keep-for rules).
+  **Layman:** Your files are backed up regularly without setting it up yourself.
+  Kind: feature.
+  Source: suggestion-2026-12-23.
   Lanes: items.
