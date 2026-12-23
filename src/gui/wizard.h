@@ -13,6 +13,9 @@
 #include "preparepages.h"
 
 #include <QFont>
+#include <QFontMetrics>
+#include <QRect>
+#include <QSize>
 #include <QHash>
 #include <QWizard>
 
@@ -40,6 +43,11 @@ void useFontsOwnBold();
 // installed Noto Sans CJK face for that language comes first, so shared
 // characters take that language's shapes (GRND-0044). Otherwise base.
 QFont fontFor(const QString &code, const QFont &base);
+
+// The size the window opens at: the hint, or a hundred and fifty characters
+// wide and forty-eight lines tall where that is larger, but never past the
+// screen less its title bar (GRND-0109).
+QSize openingSize(QSize hint, const QRect &screen, const QFontMetrics &metrics, int titleBar);
 
 // The jobs the first page offers (docs/design.md, The shape in one
 // paragraph). Each joins WizardSetup::jobs once it is built.

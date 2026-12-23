@@ -2354,6 +2354,15 @@ private slots:
                  qPrintable(QStringLiteral("%1 >= %2").arg(w->page(0)->minimumSizeHint().height()).arg(half)));
     }
 
+    // GRND-0166: a window whose pages ask for more than the screen, as with
+    // large text, still opens within it.
+    void theWindowOpensWithinTheScreen()
+    {
+        const QRect screen(0, 0, 1280, 720);
+        const QSize size = gw::openingSize({3000, 2000}, screen, QFontMetrics(QApplication::font()), 30);
+        QVERIFY2(size.width() <= 1280, qPrintable(QString::number(size.width())));
+        QVERIFY2(size.height() <= 690, qPrintable(QString::number(size.height())));
+    }
 };
 
 QTEST_MAIN(TstWizard)

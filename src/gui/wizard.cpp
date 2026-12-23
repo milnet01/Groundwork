@@ -586,6 +586,14 @@ QFont fontFor(const QString &code, const QFont &base)
     return font;
 }
 
+QSize openingSize(QSize hint, const QRect &screen, const QFontMetrics &metrics, int titleBar)
+{
+    const int wide = qMin(screen.width() * 2 / 3, metrics.averageCharWidth() * 150);
+    const int tall = qMin(screen.height() - titleBar, metrics.lineSpacing() * 48);
+    return {qMin(qMax(hint.width(), wide), screen.width()),
+            qMin(qMax(hint.height(), tall), screen.height() - titleBar)};
+}
+
 Wizard::Wizard(WizardSetup setup, QWidget *parent) : QWizard(parent), m_setup(std::move(setup))
 {
     setWindowTitle(tr("Groundwork"));
@@ -698,12 +706,10 @@ Wizard::Wizard(WizardSetup setup, QWidget *parent) : QWizard(parent), m_setup(st
     // wide on a large screen (user, 2026-10-30), so it opens forty-eight lines
     // tall, which shows six rows in the fonts tried (GRND-0049): forty-four
     // did here and not on GitHub's runner, so leave some spare. Wayland draws
-    // the title bar outside Qt's sight, so leave room for one.
-    const QRect screen = this->screen()->availableGeometry();
-    const int wide = qMin(screen.width() * 2 / 3, fontMetrics().averageCharWidth() * 150);
-    const int frame = style()->pixelMetric(QStyle::PM_TitleBarHeight, nullptr, this);
-    const int tall = qMin(screen.height() - frame, fontMetrics().lineSpacing() * 48);
-    resize(qMax(sizeHint().width(), wide), qMax(sizeHint().height(), tall));
+    // the title bar outside Qt's sight, so leave room for one. Large text
+    // asks for more than the screen, so the screen caps both.
+    resize(openingSize(sizeHint(), screen()->availableGeometry(), fontMetrics(),
+                       style()->pixelMetric(QStyle::PM_TitleBarHeight, nullptr, this)));
 
     if (!m_offeredJobs.contains(Job::SetUp) && !m_offeredJobs.contains(Job::CarryOver))
         return; // nothing here is set up or carried, so nothing is checked
