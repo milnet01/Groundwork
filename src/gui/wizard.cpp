@@ -178,6 +178,11 @@ public:
             m_status->setText(Wizard::tr("This is a live system, started from a USB stick or a disc. "
                                          "Anything set up here is gone after a restart, so Groundwork "
                                          "has nothing to do here."));
+        // Checked again after a run, the set-up job waits once more.
+        connect(wizard, &Wizard::checksStarted, this, [this] {
+            m_status->setText(Wizard::tr("Checking this computer…"));
+            emit completeChanged();
+        });
         connect(wizard, &Wizard::checksFinished, this, [this] {
             m_status->setText(Wizard::tr("Checked. Press Next to choose what to set up."));
             emit completeChanged();
@@ -411,7 +416,11 @@ private:
         connect(m_back, &QPushButton::clicked, this, [this] {
             m_back->setEnabled(false);
             m_back->setText(Wizard::tr("Checking this computer…"));
-            m_offer->hide(); // the saved file is forgotten now, so nothing may act on it
+            // The saved file is forgotten now, so nothing may act on it, and
+            // the user stays in this job until the checks end.
+            m_offer->hide();
+            if (m_github)
+                m_github->hide();
             m_wizard->backToChoices();
         });
     }
@@ -666,6 +675,12 @@ Wizard::Wizard(WizardSetup setup, QWidget *parent) : QWizard(parent), m_setup(st
     }
     if (m_offeredJobs.contains(Job::SetUp) && offersSavedSetup())
         m_savedPageId = addPage(new SavedSetupPage(this));
+    // "Back to my choices" forgets a saved file, but its page stays behind
+    // the first level page, its rows no longer the Wizard's; Back passes it.
+    connect(this, &QWizard::currentIdChanged, this, [this](int id) {
+        if (id >= 0 && id == m_savedPageId && !m_saved)
+            back();
+    });
     for (RunPage *page : runPages()) {
         connect(page, &RunPage::runFinished, this, [this] {
             if (!isVisible()) // closed during the run: quit once the Worker is done
@@ -701,6 +716,10 @@ void Wizard::startChecks(std::function<void()> then)
     // The thread holds its own copy of the checks, and its results reach
     // this window only while it exists: changing the language replaces
     // the window while the checks may still run.
+    // Until they end, the set-up job waits, as at the start, so nothing
+    // chosen meanwhile is lost when the rows are made afresh.
+    m_checksDone = false;
+    emit checksStarted();
     auto results = std::make_shared<CheckResults>();
     QThread *thread = QThread::create([runChecks = m_setup.runChecks, results] { *results = runChecks(); });
     connect(thread, &QThread::finished, this, [this, results, then = std::move(then)] {
@@ -717,6 +736,8 @@ void Wizard::backToChoices()
 {
     clearSavedSetup();
     startChecks([this] {
+        if (currentPage() != m_runPage)
+            return; // gone on to another job meanwhile
         while (currentId() != m_firstLevelId && visitedIds().size() > 1)
             back();
     });

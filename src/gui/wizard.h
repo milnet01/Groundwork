@@ -164,6 +164,7 @@ public:
 
 signals:
     void languageChangeRequested(const QString &code);
+    void checksStarted();
     void checksFinished();
 
 protected:

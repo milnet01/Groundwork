@@ -2207,6 +2207,19 @@ private slots:
         QVERIFY(!yes->isVisibleTo(w->runPage()));
     }
 
+    // GRND-0147: after "Back to my choices", Back skips the saved setup
+    // page it forgot, whose rows are no longer the Wizard's.
+    void backSkipsAForgottenSavedSetupPage()
+    {
+        auto w = ranFromSecrets();
+        QVERIFY(w);
+        w->runPage()->findChild<QPushButton *>(QStringLiteral("backToChoices"))->click();
+        QTRY_VERIFY(w->currentPage() != w->runPage() && w->checksDone());
+        w->back();
+        QVERIFY2(w->currentPage()->title() != QLatin1String("Your saved setup"), "back on the forgotten page");
+        QCOMPARE(w->currentId(), 0);
+    }
+
     // GRND-0148: "Back to my choices" forgets the saved file at once, so
     // what acts on it goes too, before the checks end.
     void backToChoicesTakesTheSecretsOfferAtOnce()
@@ -2240,6 +2253,52 @@ private slots:
         QTRY_VERIFY(!w->runPage()->isRunning());
         QVERIFY(hidden);
         QVERIFY(back->isVisibleTo(w->runPage())); // back once the removal ends
+    }
+
+    // GRND-0164: the GitHub button pressed while "Back to my choices"
+    // checks leaves the user in the GitHub job when the checks end.
+    void aPendingBackToChoicesLeavesTheGithubJobAlone()
+    {
+        m_github = signedInSurvey();
+        auto w = make(QStringLiteral("en"), &catalogue, {gw::Job::SetUp, gw::Job::GitHubProjects});
+        QTRY_VERIFY(w->checksDone());
+        goToRunPage(*w);
+        QTRY_VERIFY(w->runPage()->isComplete());
+        auto *github = w->runPage()->findChild<QPushButton *>(QStringLiteral("copyGithub"));
+        QTRY_VERIFY(github->isVisible());
+        m_holdChecks = true;
+        w->runPage()->findChild<QPushButton *>(QStringLiteral("backToChoices"))->click();
+        const bool githubHidden = !github->isVisibleTo(w->runPage());
+        github->click();
+        QTRY_VERIFY(w->chosenJob() == gw::Job::GitHubProjects && w->currentId() > 0);
+        m_holdChecks = false;
+        QTRY_VERIFY(w->checksDone());
+        QTest::qWait(300); // both checks have ended
+        QVERIFY2(w->currentId() != 0, "thrown back to the first page");
+        QVERIFY(githubHidden);
+    }
+
+    // GRND-0162: the checks run again after the GitHub job starts, so the
+    // set-up job waits for them, as at the start.
+    void aRecheckHoldsTheSetupJobUntilItEnds()
+    {
+        m_github = signedInSurvey();
+        auto w = make(QStringLiteral("en"), &catalogue, {gw::Job::SetUp, gw::Job::GitHubProjects});
+        QTRY_VERIFY(w->checksDone());
+        goToRunPage(*w);
+        QTRY_VERIFY(w->runPage()->isComplete());
+        auto *github = w->runPage()->findChild<QPushButton *>(QStringLiteral("copyGithub"));
+        QTRY_VERIFY(github->isVisible());
+        m_holdChecks = true;
+        github->click();
+        QTRY_VERIFY(w->chosenJob() == gw::Job::GitHubProjects && w->currentId() > 0);
+        while (w->currentId() != 0)
+            w->back();
+        w->currentPage()->findChild<QWidget *>(QStringLiteral("jobs"))->findChildren<QRadioButton *>().first()->click();
+        QCOMPARE(w->chosenJob(), gw::Job::SetUp);
+        QVERIFY(!w->currentPage()->isComplete());
+        m_holdChecks = false;
+        QTRY_VERIFY(w->currentPage()->isComplete());
     }
 
     // GRND-0149: a long run scrolls rather than growing past the screen.
