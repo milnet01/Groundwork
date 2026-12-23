@@ -2,13 +2,38 @@
 
 #include <QCoreApplication>
 
+#include <atomic>
+#include <thread>
+#include <vector>
+
 namespace gw {
+
+namespace {
+
+// Checks run at once. Most wait on a program they start, so this many
+// share the wait; startup took 10 s one at a time (measured 2026-12-23).
+constexpr qsizetype kCheckLanes = 8;
+
+} // namespace
 
 CheckResults runChecks(const QList<const Item *> &items, const CheckContext &context)
 {
+    std::vector<CheckResult> found(items.size());
+    std::atomic<qsizetype> next = 0;
+    const auto work = [&] {
+        for (qsizetype i = next++; i < items.size(); i = next++)
+            found[i] = items[i]->check(context);
+    };
+    {
+        std::vector<std::jthread> lanes;
+        for (qsizetype i = 1; i < std::min(items.size(), kCheckLanes); ++i)
+            lanes.emplace_back(work);
+        work();
+    } // each lane is joined here
     CheckResults results;
-    for (const Item *item : items) {
-        CheckResult result = item->check(context);
+    for (qsizetype i = 0; i < items.size(); ++i) {
+        const Item *item = items[i];
+        CheckResult result = found[i];
         // "Couldn't tell" always says why, so a row never shows a bare unknown.
         if (result.state == CheckState::CouldNotTell && result.detail.isEmpty())
             result.detail = QCoreApplication::translate("gw::CheckRunner", "The check gave no reason.");

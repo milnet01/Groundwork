@@ -23,6 +23,24 @@ private:
     gw::CheckResult m_result;
 };
 
+// Waits up to 3 s for the other check to start too: Done when it did.
+class MeetingItem : public FakeItem
+{
+public:
+    MeetingItem(QString id, std::atomic_int *started) : FakeItem(std::move(id), {}), m_started(started) {}
+    gw::CheckResult check(const gw::CheckContext &) const override
+    {
+        ++*m_started;
+        QDeadlineTimer deadline(3000);
+        while (*m_started < 2 && !deadline.hasExpired())
+            QThread::msleep(5);
+        return {*m_started >= 2 ? gw::CheckState::Done : gw::CheckState::NotDone, {}};
+    }
+
+private:
+    std::atomic_int *m_started;
+};
+
 } // namespace
 
 class TstCheckRunner : public QObject
@@ -38,6 +56,19 @@ private slots:
         QCOMPARE(results.size(), 2);
         QCOMPARE(results.value(QStringLiteral("a")).state, gw::CheckState::Done);
         QCOMPARE(results.value(QStringLiteral("b")).state, gw::CheckState::NotDone);
+    }
+
+    // GRND-0197: each check mostly waits on a program it starts, so they run
+    // side by side; one at a time, startup took 10 s (measured 2026-12-23).
+    void checksRunTogether()
+    {
+        QTemporaryDir root;
+        std::atomic_int started = 0;
+        const MeetingItem a(QStringLiteral("a"), &started);
+        const MeetingItem b(QStringLiteral("b"), &started);
+        const auto results = gw::runChecks({&a, &b}, gw::CheckContext(gw::FileReader(root.path())));
+        QCOMPARE(results.value(QStringLiteral("a")).state, gw::CheckState::Done);
+        QCOMPARE(results.value(QStringLiteral("b")).state, gw::CheckState::Done);
     }
 
     void couldNotTellAlwaysHasAReason()
