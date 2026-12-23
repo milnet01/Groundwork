@@ -702,6 +702,10 @@ private slots:
         const qsizetype ppdOwner = stepIndex(steps, QStringLiteral("chown root:lp /etc/cups/ppd/Office.ppd"));
         const qsizetype start = stepIndex(steps, QStringLiteral("systemctl enable --now cups"));
         QVERIFY(stop >= 0 && stop < extract && extract < owner && owner < start && ppdOwner < start);
+        // GRND-0154: cups.path and cups.socket would start cupsd again while
+        // its files are replaced, so they stop with it and start after it.
+        QCOMPARE(steps[stop].argv, QStringList({"systemctl", "stop", "cups.path", "cups.socket", "cups"}));
+        QVERIFY(stepIndex(steps, QStringLiteral("systemctl start cups.path cups.socket")) > start);
         QCOMPARE(stepIndex(steps, QStringLiteral("install --backup=numbered -m 0640 -- /dev/stdin /etc/firewalld")), qsizetype(-1));
         for (const gw::Step &step : steps)
             QVERIFY(step.needsRoot);

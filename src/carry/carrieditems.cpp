@@ -472,8 +472,15 @@ public:
             steps << Step{{QStringLiteral("zypper"), QStringLiteral("-n"), QStringLiteral("install"), m_unit}, true,
                           Step::Tool::Zypper, QCoreApplication::translate("gw::Carry", "Installing CUPS")};
         // cupsd writes printers.conf when it stops, so it must not be running
-        // while the file is replaced (spec 4.8, INV-10).
-        steps << Step{{QStringLiteral("systemctl"), QStringLiteral("stop"), m_unit}, true, Step::Tool::Generic, label};
+        // while the file is replaced (spec 4.8, INV-10). A running cups.path
+        // or cups.socket would start it again, so they stop too, and start
+        // again after it (GRND-0154).
+        QStringList starters;
+        for (const QString &unit : {QStringLiteral("cups.path"), QStringLiteral("cups.socket")})
+            if (readService(context, unit).active)
+                starters << unit;
+        steps << Step{QStringList{QStringLiteral("systemctl"), QStringLiteral("stop")} + starters + QStringList{m_unit},
+                      true, Step::Tool::Generic, label};
         steps << Step{{QStringLiteral("mkdir"), QStringLiteral("-p"), QStringLiteral("--"), dir + QStringLiteral("/ppd")}, true,
                       Step::Tool::Generic, label};
         const std::optional<QList<Step>> written = installSteps(context, members.files, dir, label);
@@ -487,6 +494,9 @@ public:
         }
         steps << Step{{QStringLiteral("systemctl"), QStringLiteral("enable"), QStringLiteral("--now"), m_unit}, true,
                       Step::Tool::Generic, label};
+        if (!starters.isEmpty())
+            steps << Step{QStringList{QStringLiteral("systemctl"), QStringLiteral("start")} + starters, true,
+                          Step::Tool::Generic, label};
         return steps;
     }
 };

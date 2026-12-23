@@ -185,15 +185,16 @@ firewall-cmd --set-default-zone=ZONE                                    (when De
 
 ### 4.8 Printers
 
-`cupsd` writes `printers.conf` when it stops, so it must not be running while the file is replaced (§15). All steps root:
+`cupsd` writes `printers.conf` when it stops, so it must not be running while the file is replaced (§15). A running `cups.path` or `cups.socket` would start it again, so each that runs stops with it and starts after it. All steps root:
 
 ```
 zypper -n install cups                     (when not found)
-systemctl stop cups
+systemctl stop [cups.path] [cups.socket] cups
 mkdir -p -- /etc/cups/ppd
 install … /etc/cups/<name>                 (§4.6, each named file)
 chown root:lp /etc/cups/<name>             (each file written)
 systemctl enable --now cups
+systemctl start cups.path cups.socket      (those stopped)
 ```
 
 Neither part runs `restorecon`: a restored file takes its folder's SELinux type (§15).
