@@ -2023,7 +2023,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0145] **Closing the window while the password is being asked leaves a hidden app stuck.**
+- ✅ [GRND-0145] **Closing the window while the password is being asked leaves a hidden app stuck.**
   Review type: Codebase. Severity: HIGH. From: V-023 (RC-03, C1).
   src/gui/wizard.cpp:1130-1151; src/gui/runpage.cpp:97-113;
   src/gui/passwordchannel.cpp:153-154; src/worker/privilege.cpp…
@@ -2035,7 +2035,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0146] **The delete question can name one saved file and delete another.**
+- ✅ [GRND-0146] **The delete question can name one saved file and delete another.**
   Review type: Codebase. Severity: HIGH. From: V-024 (RC-06).
   src/gui/wizard.cpp:374-385, 431-470
   cleanupPage hides secretsOffer only, never confirm or its text; "Yes"
@@ -2047,7 +2047,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0147] **Going back to the old saved-setup page after "Back to my choices" and flipping a switch crashes.**
+- ✅ [GRND-0147] **Going back to the old saved-setup page after "Back to my choices" and flipping a switch crashes.**
   Review type: Codebase. Severity: HIGH. From: V-025 (RC-07).
   src/gui/wizard.cpp:700-707, 783-799
   back() stops at the first level page, so SavedSetupPage stays behind
@@ -2059,7 +2059,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0148] **Pressing "Delete the file" or "Remove them" while the computer is being re-checked crashes.**
+- ✅ [GRND-0148] **Pressing "Delete the file" or "Remove them" while the computer is being re-checked crashes.**
   Review type: Codebase. Severity: HIGH. From: V-026 (readability lead
   wizard.cpp:463).
   src/gui/wizard.cpp:406-412, 461-470
@@ -2071,7 +2071,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0149] **The progress page does not scroll, so a long run grows past the screen.**
+- ✅ [GRND-0149] **The progress page does not scroll, so a long run grows past the screen.**
   Review type: Codebase. Severity: HIGH. From: V-027 (D1).
   src/gui/runpage.cpp:53-80, 120-134
   No QScrollArea in runpage.cpp; one label per step. Height figure
@@ -2081,7 +2081,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0150] **The "Ready to apply" page does not scroll, so the list of changes can be cut off.**
+- ✅ [GRND-0150] **The "Ready to apply" page does not scroll, so the list of changes can be cut off.**
   Review type: Codebase. Severity: HIGH. From: V-028 (D2).
   src/gui/wizard.cpp:296-313
   ReviewPage is a plain layout with one long label, no scroll area
@@ -2215,7 +2215,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: github.
 
-- 📋 [GRND-0162] **A re-check after copying GitHub projects can wipe your choices or crash a saved setup loaded meanwhile.**
+- ✅ [GRND-0162] **A re-check after copying GitHub projects can wipe your choices or crash a saved setup loaded meanwhile.**
   Review type: Codebase. Severity: MEDIUM. From: V-037 (RC-25 +
   readability lead wizard.cpp:713).
   src/gui/wizard.cpp:709-745, 783-799
@@ -2228,7 +2228,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0163] **Other buttons stay usable while passwords are being removed or the file deleted.**
+- ✅ [GRND-0163] **Other buttons stay usable while passwords are being removed or the file deleted.**
   Review type: Codebase. Severity: MEDIUM. From: V-038 (RC-26 = C2 +
   readability lead wizard.cpp:458).
   src/gui/wizard.cpp:456-470; src/gui/runpage.cpp:118-148
@@ -2240,7 +2240,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0164] **Clicking the GitHub button during a re-check throws you back out of the GitHub pages.**
+- ✅ [GRND-0164] **Clicking the GitHub button during a re-check throws you back out of the GitHub pages.**
   Review type: Codebase. Severity: MEDIUM. From: V-039 (RC-27).
   src/gui/wizard.cpp:406-412, 700-716
   Back click disables only itself; the pending backToChoices callback
@@ -2251,7 +2251,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0165] **The first page is squashed with large fonts on small screens.**
+- ✅ [GRND-0165] **The first page is squashed with large fonts on small screens.**
   Review type: Codebase. Severity: MEDIUM. From: V-040 (D3).
   src/gui/wizard.cpp:88-196
   WelcomePage has no scroll area; measurement is verify-delivery's
@@ -2261,7 +2261,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0166] **With large fonts the window can open taller than the screen.**
+- ✅ [GRND-0166] **With large fonts the window can open taller than the screen.**
   Review type: Codebase. Severity: MEDIUM. From: V-041 (D4).
   src/gui/wizard.cpp:672-675
   resize takes qMax(sizeHint height, tall), so a tall sizeHint overrides
