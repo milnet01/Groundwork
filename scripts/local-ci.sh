@@ -146,7 +146,8 @@ if need actionlint; then
 fi
 
 step 'no real account names (GRND-0065, INV-9)'
-if git grep -n milnet -- src/github src/gui/githubpages.cpp tests/tst_github.cpp >&2; then
+if git grep -n milnet -- src/github src/gui/githubpages.cpp src/worker/worker.cpp tests/tst_github.cpp \
+    tests/tst_worker.cpp >&2; then
     fail "the GitHub job's code and tests must not name a real account"
 fi
 printf 'none found\n' >&2
@@ -180,7 +181,8 @@ JOBS=${GROUNDWORK_JOBS:-4}
 # runs. Set empty otherwise, so a build/ configured with it still builds.
 LAUNCHER=
 command -v ccache >/dev/null 2>&1 && LAUNCHER=ccache
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+# Tests on, whatever an earlier configure of build/ left cached.
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DGROUNDWORK_TESTS=ON \
     -DCMAKE_CXX_COMPILER_LAUNCHER="$LAUNCHER" >/dev/null
 cmake --build build --parallel "$JOBS"
 printf 'build clean\n' >&2
@@ -188,6 +190,7 @@ printf 'build clean\n' >&2
 step 'test'
 # In parallel: every test that writes does so in its own temporary folder,
 # with its own fake programs (GRND-0116). A new test must keep to that.
-ctest --test-dir build --output-on-failure --timeout 60 --parallel "$JOBS"
+# A run that found no tests fails, rather than passing having run none.
+ctest --test-dir build --output-on-failure --no-tests=error --timeout 60 --parallel "$JOBS"
 
 report 'full gate'

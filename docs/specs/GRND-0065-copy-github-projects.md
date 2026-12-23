@@ -155,7 +155,7 @@ Less free space than the total shows a warning and does not stop Next, since the
 
 - **INV-8** — Stopping takes effect between projects: a stop file written during one leaves that project complete and starts no other. *Test:* `tests/tst_worker.cpp::aStopEndsTheCopyBetweenProjects`. *Breaks when:* `stopRequested` is not read in the loop.
 
-- **INV-9** — This job's code and tests hold no real account or repository name. `src/items` names the owner's public OBS repositories on purpose, and is outside this. *Test:* `git grep -n milnet -- src/github src/gui/githubpages.cpp tests/tst_github.cpp` → no output. *Breaks when:* a fixture or default uses the owner's name.
+- **INV-9** — This job's code and tests hold no real account or repository name. `src/items` names the owner's public OBS repositories on purpose, and is outside this. *Test:* `git grep -n milnet -- src/github src/gui/githubpages.cpp src/worker/worker.cpp tests/tst_github.cpp tests/tst_worker.cpp` → no output. *Breaks when:* a fixture or default uses the owner's name.
 
 - **INV-10** — On a real system a private repository copies, and `git pull` works in it afterwards. *Test:* §7's manual recipe. *Breaks when:* `gh`'s behaviour differs from §4.3 or §4.5.
 
