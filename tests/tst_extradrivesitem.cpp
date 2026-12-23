@@ -167,7 +167,7 @@ private slots:
                                    "/run/media/ants/Games"));
         const QList<gw::ExtraDrive> found = missing();
         QCOMPARE(found.size(), 1);
-        QVERIFY(found[0].openElsewhere);
+        QCOMPARE(found[0].openAt, QStringLiteral("/run/media/ants/Games"));
         const QList<gw::Step> steps = gw::ExtraDrivesItem().applySteps(gw::SystemIdentity(), context());
         for (const gw::Step &s : steps)
             QVERIFY2(s.argv[0] != QLatin1String("mount"), qPrintable(s.argv.join(' ')));
@@ -216,18 +216,73 @@ private slots:
     {
         drives(kSystem + ',' + kGames);
         const QList<gw::Step> steps = gw::ExtraDrivesItem().applySteps(gw::SystemIdentity(), context());
-        QCOMPARE(steps.size(), 5); // folder, fstab, reload, mount, owner
+        QCOMPARE(steps.size(), 5); // folder, mount, owner, fstab, reload
         for (const gw::Step &s : steps)
             QVERIFY(s.needsRoot);
         QCOMPARE(steps[0].argv, (QStringList{"mkdir", "-p", "/mnt/Games"}));
-        // Appended, never replaced: the system's own lines stay.
-        QVERIFY(steps[1].argv.contains(QStringLiteral("oflag=append")));
-        QVERIFY(steps[1].argv.contains(QStringLiteral("conv=notrunc")));
-        QVERIFY(steps[1].input.contains("UUID=86b91583-0c00-418a-8257-fdd28be2daae /mnt/Games ext4 "
-                                        "nofail,noatime,nosuid,nodev,x-gvfs-show 0 0\n"));
-        QCOMPARE(steps[3].argv, (QStringList{"mount", "/mnt/Games"}));
-        QCOMPARE(steps[4].argv.mid(3), (QStringList{"sh", "/mnt/Games",
+        QCOMPARE(steps[1].argv, (QStringList{"mount", "-t", "ext4", "-o", "nofail,noatime,nosuid,nodev,x-gvfs-show",
+                                             "UUID=86b91583-0c00-418a-8257-fdd28be2daae", "/mnt/Games"}));
+        QCOMPARE(steps[2].argv.mid(3), (QStringList{"sh", "/mnt/Games",
                                                     QStringLiteral("%1:%2").arg(::getuid()).arg(::getgid())}));
+        // Appended, never replaced: the system's own lines stay.
+        QVERIFY(steps[3].argv.contains(QStringLiteral("oflag=append")));
+        QVERIFY(steps[3].argv.contains(QStringLiteral("conv=notrunc")));
+        QVERIFY(steps[3].input.contains("UUID=86b91583-0c00-418a-8257-fdd28be2daae /mnt/Games ext4 "
+                                        "nofail,noatime,nosuid,nodev,x-gvfs-show 0 0\n"));
+        QCOMPARE(steps[4].argv, (QStringList{"systemctl", "daemon-reload"}));
+    }
+
+    // GRND-0168: devices sharing one UUID (a btrfs over three disks, or
+    // copies of one disk) get one line, and none when one of them is the
+    // system's own.
+    void drivesSharingAUuidGetOneLine()
+    {
+        const char *pool = "9999aaaa-0000-0000-0000-000000000000";
+        drives(kSystem + ',' + row("sdb", nullptr, "disk", "btrfs", pool, "Pool") + ','
+               + row("sdc", nullptr, "disk", "btrfs", pool, "Pool") + ',' + row("sdd", nullptr, "disk", "btrfs", pool, "Pool"));
+        QCOMPARE(missing().size(), 1);
+        int lines = 0;
+        for (const gw::Step &s : gw::ExtraDrivesItem().applySteps(gw::SystemIdentity(), context()))
+            lines += int(s.input.count("UUID="));
+        QCOMPARE(lines, 1);
+
+        drives(kSystem + ',' + row("sdb", nullptr, "disk", "btrfs", "257f1bea-2290-4d24-96a5-f0e7c377416d"));
+        QCOMPARE(check().state, gw::CheckState::NotNeeded);
+    }
+
+    // GRND-0169: each drive's line is written only once it is mounted and
+    // handed over, so a drive that fails leaves itself and those after it
+    // reading as not done.
+    void eachLineIsWrittenAfterItsDriveIsMounted()
+    {
+        drives(kSystem + ',' + kGames + ',' + row("sdc", nullptr, "disk", "ext4", "bbbb2222-0000-0000-0000-000000000000", "Films"));
+        const QList<gw::Step> steps = gw::ExtraDrivesItem().applySteps(gw::SystemIdentity(), context());
+        for (const QString &uuid : {QStringLiteral("86b91583-0c00-418a-8257-fdd28be2daae"),
+                                    QStringLiteral("bbbb2222-0000-0000-0000-000000000000")}) {
+            qsizetype mount = -1, line = -1;
+            for (qsizetype i = 0; i < steps.size(); ++i) {
+                if (steps[i].argv[0] == QLatin1String("mount") && steps[i].argv.contains(QStringLiteral("UUID=") + uuid))
+                    mount = i;
+                if (steps[i].input.contains(uuid.toUtf8())) {
+                    QCOMPARE(line, qsizetype(-1));
+                    QCOMPARE(steps[i].input.count("UUID="), qsizetype(1));
+                    line = i;
+                }
+            }
+            QVERIFY2(mount >= 0 && line > mount + 1, qPrintable(uuid));
+        }
+    }
+
+    // GRND-0170: a drive open on the desktop is handed over where it is open.
+    void anEmptyDriveOpenOnTheDesktopIsHandedOver()
+    {
+        drives(kSystem + ',' + row("sdb", nullptr, "disk", "ext4", "86b91583-0c00-418a-8257-fdd28be2daae", "Games",
+                                   "/run/media/ants/Games"));
+        const QList<gw::Step> steps = gw::ExtraDrivesItem().applySteps(gw::SystemIdentity(), context());
+        bool handedOver = false;
+        for (const gw::Step &s : steps)
+            handedOver = handedOver || (s.argv[0] == QLatin1String("sh") && s.argv.contains(QStringLiteral("/run/media/ants/Games")));
+        QVERIFY(handedOver);
     }
 
     // The owner step's shell, run for real against a folder: an empty one
@@ -236,7 +291,10 @@ private slots:
     void theOwnerStepOnlyTouchesAnEmptyDrive()
     {
         drives(kSystem + ',' + kGames);
-        const gw::Step owner = gw::ExtraDrivesItem().applySteps(gw::SystemIdentity(), context()).last();
+        const QList<gw::Step> steps = gw::ExtraDrivesItem().applySteps(gw::SystemIdentity(), context());
+        const auto ownerStep = std::find_if(steps.cbegin(), steps.cend(), [](const gw::Step &s) { return s.argv[0] == QLatin1String("sh"); });
+        QVERIFY(ownerStep != steps.cend());
+        const gw::Step owner = *ownerStep;
         write(m_bin.filePath(QStringLiteral("chown")), "#!/bin/sh\necho \"$@\" >> \"$2/chowned\"\n", true);
         write(m_bin.filePath(QStringLiteral("find")), "#!/bin/sh\nexec /usr/bin/find \"$@\"\n", true);
         auto runOn = [&](const QString &dir) {

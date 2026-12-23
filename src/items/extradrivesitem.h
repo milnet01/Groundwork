@@ -14,7 +14,7 @@ struct ExtraDrive
 {
     QString path, uuid, fstype;
     QString mountPoint; // /mnt/<label>, made unique
-    bool openElsewhere = false; // mounted under /run/media: left alone until the next start
+    QString openAt; // where the desktop has it open under /run/media, or empty
 };
 
 class ExtraDrivesItem : public Item

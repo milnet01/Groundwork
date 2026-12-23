@@ -121,8 +121,11 @@ QList<ExtraDrive> ExtraDrivesItem::missing(const CheckContext &context, QString 
     for (const QJsonValue &v : list.toArray())
         byName.insert(v.toObject().value(QStringLiteral("name")).toString(), v.toObject());
 
-    QList<ExtraDrive> drives;
-    QSet<QString> taken = fstab.mountPoints;
+    // Devices sharing one UUID are one filesystem (a btrfs over several
+    // disks) or copies of one disk, which a UUID= line cannot tell apart: so
+    // one line for them all, and none when any of them is in use.
+    QHash<QString, QList<QJsonObject>> byUuid;
+    QStringList uuids;
     for (const QJsonValue &v : list.toArray()) {
         const QJsonObject device = v.toObject();
         const QString type = device.value(QStringLiteral("type")).toString();
@@ -136,24 +139,38 @@ QList<ExtraDrive> ExtraDrivesItem::missing(const CheckContext &context, QString 
             || flag(disk.value(QStringLiteral("rm"))) || flag(disk.value(QStringLiteral("hotplug")))
             || disk.value(QStringLiteral("tran")).toString() == QLatin1String("usb"))
             continue;
+        const QString uuid = device.value(QStringLiteral("uuid")).toString();
+        if (!byUuid.contains(uuid))
+            uuids << uuid;
+        byUuid[uuid] << device;
+    }
+
+    QList<ExtraDrive> drives;
+    QSet<QString> taken = fstab.mountPoints;
+    for (const QString &uuid : std::as_const(uuids)) {
+        const QList<QJsonObject> &group = byUuid[uuid];
+        const QJsonObject &device = group.first();
         // Where it is mounted now: under /run/media the desktop opened it
         // when clicked; under /mnt or /media someone set it up; anywhere
         // else it is the system's own, such as / or swap.
-        bool openElsewhere = false, byHand = false, system = false;
-        for (const QJsonValue &m : device.value(QStringLiteral("mountpoints")).toArray()) {
-            const QString point = m.toString();
-            if (m.isNull())
-                continue;
-            if (point.startsWith(QLatin1String("/run/media/")))
-                openElsewhere = true;
-            else if (point.startsWith(QLatin1String("/mnt/")) || point.startsWith(QLatin1String("/media/")))
-                byHand = true;
-            else
-                system = true;
+        QString openAt;
+        bool byHand = false, system = false, isListed = false;
+        for (const QJsonObject &member : group) {
+            isListed = isListed || listed(fstab, member);
+            for (const QJsonValue &m : member.value(QStringLiteral("mountpoints")).toArray()) {
+                const QString point = m.toString();
+                if (m.isNull())
+                    continue;
+                if (point.startsWith(QLatin1String("/run/media/")))
+                    openAt = point;
+                else if (point.startsWith(QLatin1String("/mnt/")) || point.startsWith(QLatin1String("/media/")))
+                    byHand = true;
+                else
+                    system = true;
+            }
         }
         if (system)
             continue;
-        const bool isListed = listed(fstab, device);
         if (!isListed && byHand)
             continue; // mounted by something other than fstab: never touched
         if (found)
@@ -162,8 +179,8 @@ QList<ExtraDrive> ExtraDrivesItem::missing(const CheckContext &context, QString 
             continue;
         const QString point = mountPoint(context, device, taken);
         taken << point;
-        drives << ExtraDrive{device.value(QStringLiteral("path")).toString(), device.value(QStringLiteral("uuid")).toString(),
-                             device.value(QStringLiteral("fstype")).toString(), point, openElsewhere};
+        drives << ExtraDrive{device.value(QStringLiteral("path")).toString(), uuid,
+                             device.value(QStringLiteral("fstype")).toString(), point, openAt};
     }
     why->clear();
     return drives;
@@ -194,29 +211,34 @@ QList<Step> ExtraDrivesItem::applySteps(const SystemIdentity &, const CheckConte
         return {};
     const QString label = tr("Connecting extra drives at start-up");
     QStringList points;
-    QByteArray lines = "\n# Written by Groundwork: extra drives connect at start-up.\n";
-    for (const ExtraDrive &d : drives) {
+    for (const ExtraDrive &d : drives)
         points << d.mountPoint;
-        lines += QStringLiteral("UUID=%1 %2 %3 %4 0 0\n").arg(d.uuid, d.mountPoint, d.fstype, kOptions).toUtf8();
-    }
-    QList<Step> steps{makeDirectoriesStep(points, label),
-                      {{QStringLiteral("dd"), QStringLiteral("of=") + kFstab, QStringLiteral("oflag=append"),
-                        QStringLiteral("conv=notrunc"), QStringLiteral("status=none")},
-                       true, Step::Tool::Generic, label, {}, lines},
-                      {{QStringLiteral("systemctl"), QStringLiteral("daemon-reload")}, true, Step::Tool::Generic, label}};
+    QList<Step> steps{makeDirectoriesStep(points, label)};
     // The Worker runs as the user, so its own ids name them.
     const QString owner = QStringLiteral("%1:%2").arg(::getuid()).arg(::getgid());
+    // Each drive's line is written last, once it is mounted and handed over,
+    // and the Worker stops at a failed step: so a drive that fails, and every
+    // one after it, still reads as not done.
+    QByteArray heading = "\n# Written by Groundwork: extra drives connect at start-up.\n";
     for (const ExtraDrive &d : drives) {
-        if (d.openElsewhere)
-            continue; // already open on the desktop; its line takes effect at the next start
-        steps << Step{{QStringLiteral("mount"), d.mountPoint}, true, Step::Tool::Generic, label};
+        // One open on the desktop stays there; its line takes effect at the next start.
+        if (d.openAt.isEmpty())
+            steps << Step{{QStringLiteral("mount"), QStringLiteral("-t"), d.fstype, QStringLiteral("-o"), kOptions,
+                           QStringLiteral("UUID=") + d.uuid, d.mountPoint},
+                          true, Step::Tool::Generic, label};
         // An empty drive becomes the user's; one holding files keeps its owner.
         steps << Step{{QStringLiteral("sh"), QStringLiteral("-c"),
                        QStringLiteral("if [ -z \"$(find \"$1\" -mindepth 1 -maxdepth 1 ! -name lost+found -print "
                                       "-quit)\" ]; then chown \"$2\" \"$1\"; fi"),
-                       QStringLiteral("sh"), d.mountPoint, owner},
+                       QStringLiteral("sh"), d.openAt.isEmpty() ? d.mountPoint : d.openAt, owner},
                       true, Step::Tool::Generic, label};
+        steps << Step{{QStringLiteral("dd"), QStringLiteral("of=") + kFstab, QStringLiteral("oflag=append"),
+                       QStringLiteral("conv=notrunc"), QStringLiteral("status=none")},
+                      true, Step::Tool::Generic, label, {},
+                      heading + QStringLiteral("UUID=%1 %2 %3 %4 0 0\n").arg(d.uuid, d.mountPoint, d.fstype, kOptions).toUtf8()};
+        heading.clear();
     }
+    steps << Step{{QStringLiteral("systemctl"), QStringLiteral("daemon-reload")}, true, Step::Tool::Generic, label};
     return steps;
 }
 
