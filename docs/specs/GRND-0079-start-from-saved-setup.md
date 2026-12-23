@@ -118,7 +118,7 @@ Carried items come after every Groundwork item, in this order:
 | `carried-source:<alias>` | zypper source | Done when `/etc/zypp/repos.d` holds a source with this alias or this `baseurl` (`parseRepoFile`); otherwise couldn't tell when a `.repo` file there cannot be read, or `<alias>.repo` holds another source | § 4.3 |
 | `carried-packages` | file | Done when `rpm -q` finds every kept name; the detail names the rest | § 4.4 |
 | `carried-flatpaks` | file | Done when `flatpak list --app --columns=application,installation` lists every kept app, in either installation, so one a Groundwork item installed for everyone is not installed again | one `flatpak install -y --noninteractive --system` or `--user` `REMOTE APP` step per missing app, `alsoOk = {1}` |
-| `carried-settings` | file | `tar --diff` of the kept paths: 0 Done, 1 not done unless it reports only owners and modes, 2 not done when it reports only links held as plain files and missing files, otherwise couldn't tell | § 4.5 |
+| `carried-settings` | file | `tar --diff` of the kept paths: 0 Done, 1 not done unless it reports only owners and modes, 2 not done when it reports only links held as plain files, files under a folder held as a link, and missing files, otherwise couldn't tell | § 4.5 |
 
 A Flatpak remote becomes no item. `flatpak remote-add` of its URL alone
 exits 1, "public key not found", and the manifest holds no key (measured

@@ -990,6 +990,33 @@ private slots:
         QVERIFY(QFile::exists(home(QStringLiteral(".config/dolphinrc.~2~"))));
     }
 
+    // GRND-0158: a settings folder that is a link to a folder elsewhere
+    // makes tar --diff exit 2. It is not done, so the other settings still
+    // come back: the restore makes a folder there and keeps the link beside
+    // it as a numbered copy.
+    void aSettingsFolderThatIsALinkIsNotDone()
+    {
+        const gw::Manifest m = homeAndManifest();
+        const QString file = save(m);
+        QVERIFY(!file.isEmpty());
+        const QByteArray homePath = qgetenv("HOME");
+        qputenv("HOME", m_home.toUtf8());
+        const gw::CarriedItems carried = gw::carriedItems(m, file, gw::catalogue());
+        qputenv("HOME", homePath);
+        const gw::Item &settings = *carried.owned.back();
+        QCOMPARE(settings.id(), gw::kCarriedSettingsId);
+        const gw::CheckContext context{gw::FileReader()};
+        const QString elsewhere = m_dir->filePath(QStringLiteral("elsewhere-ssh"));
+        QVERIFY(QDir().rename(home(QStringLiteral(".ssh")), elsewhere));
+        QVERIFY(QFile::link(elsewhere, home(QStringLiteral(".ssh"))));
+        QCOMPARE(settings.check(context).state, gw::CheckState::NotDone);
+
+        const QList<gw::Step> steps = settings.applySteps({}, context);
+        QCOMPARE(tar(steps[0].argv.mid(1), steps[0].input), 0);
+        QVERIFY(QFileInfo(home(QStringLiteral(".ssh.~1~"))).isSymLink());
+        QCOMPARE(settings.check(context).state, gw::CheckState::Done);
+    }
+
     // GRND-0079, INV-5: an archive holding a link out of the home folder,
     // then a file under it, writes nothing outside.
     void aSettingCannotWriteThroughALinkOutOfTheHomeFolder()

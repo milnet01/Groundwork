@@ -36,19 +36,22 @@ bool onlyOwnerOrModeDiffers(const CommandResult &diff)
 
 // tar --diff exits 2 on a link the home folder holds as a plain file, as
 // tar leaves one it was stopped before making (GRND-0121, measured
-// 2026-12-05). That and a missing file are not done, not "couldn't tell":
-// restoring again makes the link.
+// 2026-12-05), and on a file under a folder the home folder holds as a link
+// (GRND-0158, measured 2026-12-23). Those and a missing file are not done,
+// not "couldn't tell": restoring again makes the link, or the folder, keeping
+// the link beside it as a numbered copy.
 bool onlyLinksOrFilesMissing(const CommandResult &diff)
 {
-    static const QStringList kinds{QStringLiteral(": Cannot readlink: Invalid argument"),
-                                   QStringLiteral(": Warning: Cannot stat: No such file or directory")};
+    static const QStringList linkKinds{QStringLiteral(": Cannot readlink: Invalid argument"),
+                                       QStringLiteral(": Cannot stat: Invalid cross-device link")};
+    static const QString missingKind = QStringLiteral(": Warning: Cannot stat: No such file or directory");
     bool link = false;
     for (const QString &line : QString::fromUtf8(diff.err).split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
         if (line.endsWith(QLatin1String(": Exiting with failure status due to previous errors")))
             continue;
-        if (line.endsWith(kinds.first()))
+        if (std::any_of(linkKinds.cbegin(), linkKinds.cend(), [&](const QString &kind) { return line.endsWith(kind); }))
             link = true;
-        else if (!line.endsWith(kinds.last()))
+        else if (!line.endsWith(missingKind))
             return false;
     }
     return link;
