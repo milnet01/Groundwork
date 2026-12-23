@@ -2091,7 +2091,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0151] **A test that claims the sharing check runs no administrator or firewall command cannot fail.**
+- ✅ [GRND-0151] **A test that claims the sharing check runs no administrator or firewall command cannot fail.**
   Review type: Test. Severity: HIGH. From: V-089 (T-01).
   tests/tst_networksharesitem.cpp:295-309 (fake at :66-77)
   Only fake systemctl writes to the calls file; PATH is that one folder
@@ -2102,7 +2102,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0152] **The test for "service manager did not answer" would pass even without that handling.**
+- ✅ [GRND-0152] **The test for "service manager did not answer" would pass even without that handling.**
   Review type: Test. Severity: HIGH. From: V-090 (T-02).
   tests/tst_carrysystem.cpp:284-296 (fake tar :27-33)
   PATH is only the fakes (:289); fake tar ends in cat, which is not
@@ -2333,7 +2333,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0172] **No test for Cancel in the in-page password field, a run ending while it waits, or a failed run leading on.**
+- ✅ [GRND-0172] **No test for Cancel in the in-page password field, a run ending while it waits, or a failed run leading on.**
   Review type: Codebase. Severity: MEDIUM. From: V-047 (T-21).
   tests/tst_askpass.cpp:146-171; tests/tst_wizard.cpp:1630-1670
   tst_askpass run-page test only types a password and presses Return;
@@ -2355,7 +2355,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: worker.
 
-- 📋 [GRND-0174] **No test that a restore choice is refused when it names an item, source, Flatpak source or setting the file lacks.**
+- ✅ [GRND-0174] **No test that a restore choice is refused when it names an item, source, Flatpak source or setting the file lacks.**
   Review type: Test. Severity: MEDIUM. From: V-096 (T-22).
   src/carry/carrieditems.cpp:654-695 (used at src/worker/worker.cpp:672)
   notInFile asserts cover packages, Flatpak apps, mounts, shares, system
@@ -2366,7 +2366,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0175] **No test for failed listings when restoring or saving, or for the drive free-space reading.**
+- ✅ [GRND-0175] **No test for failed listings when restoring or saving, or for the drive free-space reading.**
   Review type: Test. Severity: MEDIUM. From: V-097 (T-23).
   src/carry/carrieditems.cpp:112,166,259,311;
   src/carry/carry.cpp:286-341,442
@@ -2377,7 +2377,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0176] **GitHub job failures are untested (list read, saving choices, warning, Copy/Open buttons, gh not starting).**
+- ✅ [GRND-0176] **GitHub job failures are untested (list read, saving choices, warning, Copy/Open buttons, gh not starting).**
   Review type: Test. Severity: MEDIUM. From: V-108 (T-28).
   src/github/github.cpp:105;
   src/gui/githubpages.cpp:164-167,185,253-256,299-300,421-427
@@ -2389,7 +2389,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: github.
 
-- 📋 [GRND-0177] **No test for cancelling the in-page password box, a run ending while it waits, or an install that exits with an error.**
+- ✅ [GRND-0177] **No test for cancelling the in-page password box, a run ending while it waits, or an install that exits with an error.**
   Review type: Test. Severity: MEDIUM. From: V-112 (T-21).
   src/gui/runpage.cpp:85-86,106-107,150-153
   tst_askpass.cpp:146-167 only presses Return;
@@ -2400,7 +2400,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0178] **No test of the folder-list item inside the wizard.**
+- ✅ [GRND-0178] **No test of the folder-list item inside the wizard.**
   Review type: Test. Severity: MEDIUM. From: V-113 (T-29).
   src/gui/wizard.cpp:848-849,903
   FakeFolderListItem used only in the row test (tst_wizard.cpp:640);
@@ -2410,7 +2410,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0179] **No test for removable drives or drives already listed by label or partition ID.**
+- ✅ [GRND-0179] **No test for removable drives or drives already listed by label or partition ID.**
   Review type: Test. Severity: MEDIUM. From: V-125 (T-24).
   src/items/extradrivesitem.cpp:67-69,135-136
   tst_extradrivesitem.cpp:22-23 always sends partuuid:null and rm:false
@@ -2419,7 +2419,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0180] **No test for which sleep settings file wins.**
+- ✅ [GRND-0180] **No test for which sleep settings file wins.**
   Review type: Test. Severity: MEDIUM. From: V-126 (T-25).
   src/items/hibernateitem.cpp:73-86
   tst_hibernateitem.cpp:102-107: main file is comment-only, drop-ins
@@ -2429,7 +2429,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0181] **No test for a timer switched on by the system maker, or an idle earlyoom.**
+- ✅ [GRND-0181] **No test for a timer switched on by the system maker, or an idle earlyoom.**
   Review type: Test. Severity: MEDIUM. From: V-127 (T-26).
   src/items/wakeitem.cpp:60; src/items/memoryitem.cpp:75
   tst_wakeitem.cpp:30 writes only the /etc wants link;
@@ -2439,7 +2439,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0182] **No test that Extra drives is offered in the app.**
+- ✅ [GRND-0182] **No test that Extra drives is offered in the app.**
   Review type: Test. Severity: MEDIUM. From: V-128 (T-27).
   src/items/catalogue.cpp:157
   grep tests: no "extra-drives"/extraDrives
@@ -2448,7 +2448,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0183] **A hung worker would be counted as success by several tests.**
+- ✅ [GRND-0183] **A hung worker would be counted as success by several tests.**
   Review type: Test. Severity: MEDIUM. From: V-133 (T-07).
   tests/tst_worker.cpp:432; tests/tst_github.cpp:98
   waitForFinished result ignored, then exitCode() is read (0 for an
@@ -2459,7 +2459,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0184] **The clean-up of a half-written save file is never tested.**
+- ✅ [GRND-0184] **The clean-up of a half-written save file is never tested.**
   Review type: Test. Severity: MEDIUM. From: V-134 (T-08).
   tests/tst_worker.cpp:928-937; fake tar ~:66-72;
   src/worker/worker.cpp:503
@@ -2470,7 +2470,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0185] **The password box Cancel test passes even if Cancel does nothing.**
+- ✅ [GRND-0185] **The password box Cancel test passes even if Cancel does nothing.**
   Review type: Test. Severity: MEDIUM. From: V-135 (T-09).
   tests/tst_askpass.cpp:68-74
   A new QDialog result() is 0 = Rejected, and that is the only assert
@@ -2479,7 +2479,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0186] **A failing password test would crash or hang the whole test program.**
+- ✅ [GRND-0186] **A failing password test would crash or hang the whole test program.**
   Review type: Test. Severity: MEDIUM. From: V-136 (T-10).
   tests/tst_askpass.cpp:102-104,116-118,132-137,158-165
   Each std::thread has a QTRY/QVERIFY that can return before join
@@ -2490,7 +2490,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0187] **The bad firewall zone test also passes if no restore steps are produced at all.**
+- ✅ [GRND-0187] **The bad firewall zone test also passes if no restore steps are produced at all.**
   Review type: Test. Severity: MEDIUM. From: V-137 (T-11).
   tests/tst_carrysystem.cpp:605-609
   Only assert is stepIndex(...)==-1; stepsOf returns an empty list when
@@ -2500,7 +2500,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0188] **The save-and-read-back test would miss lost source settings (enabled, refresh, signature check, key).**
+- ✅ [GRND-0188] **The save-and-read-back test would miss lost source settings (enabled, refresh, signature check, key).**
   Review type: Test. Severity: MEDIUM. From: V-138 (T-12).
   tests/tst_carry.cpp:455-467 (sample :113-118); src/carry/carry.h:50-55
   Sample source leaves all four at struct defaults and the reader falls
@@ -2510,7 +2510,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0189] **"Drive added but not mounted now" test passes if nothing is added.**
+- ✅ [GRND-0189] **"Drive added but not mounted now" test passes if nothing is added.**
   Review type: Test. Severity: MEDIUM. From: V-139 (T-13).
   tests/tst_extradrivesitem.cpp:164-173
   Only a loop asserting no step is "mount"; an empty step list passes
@@ -2519,7 +2519,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0190] **The low-memory killer settings file is only checked for not being empty.**
+- ✅ [GRND-0190] **The low-memory killer settings file is only checked for not being empty.**
   Review type: Test. Severity: MEDIUM. From: V-140 (T-14).
   tests/tst_memoryitem.cpp:154
   QVERIFY(!inputFor(oomd.conf.d file).isEmpty()) is the only content
@@ -2529,7 +2529,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0191] **The test that the GitHub sign-in code is never logged cannot realistically fail.**
+- ✅ [GRND-0191] **The test that the GitHub sign-in code is never logged cannot realistically fail.**
   Review type: Test. Severity: MEDIUM. From: V-141 (T-15).
   tests/tst_github.cpp:459-475
   The separate worker is never given the code; FAKE_GH_CONTINUE is not
@@ -2541,7 +2541,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0192] **One failing wizard test can leave a changed PATH or theme behind and make later tests fail.**
+- ✅ [GRND-0192] **One failing wizard test can leave a changed PATH or theme behind and make later tests fail.**
   Review type: Test. Severity: MEDIUM. From: V-142 (T-16).
   tests/tst_wizard.cpp:589-612, 836-849; cleanup() :324-335
   PATH and theme restored only at the end of the test body; cleanup()
@@ -2551,7 +2551,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0193] **"Nothing is deleted before you confirm" is not really checked.**
+- ✅ [GRND-0193] **"Nothing is deleted before you confirm" is not really checked.**
   Review type: Test. Severity: MEDIUM. From: V-143 (T-17).
   tests/tst_wizard.cpp:2074-2077; src/gui/wizard.cpp:461-465
   The call log is written by a child process and counted straight after
@@ -2561,7 +2561,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0194] **The saved-date-is-UTC test cannot fail on a computer set to UTC, such as the CI runner.**
+- ✅ [GRND-0194] **The saved-date-is-UTC test cannot fail on a computer set to UTC, such as the CI runner.**
   Review type: Test. Severity: MEDIUM. From: V-144 (T-18).
   tests/tst_wizard.cpp:1894-1912
   Test comment: "Red only where local time is not UTC"; no TZ set in the
@@ -2571,7 +2571,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0195] **Failed firewall/printer saves and the desktop password route are untested.**
+- ✅ [GRND-0195] **Failed firewall/printer saves and the desktop password route are untested.**
   Review type: Test. Severity: MEDIUM. From: V-147 (T-30).
   src/worker/worker.cpp:302,557,605; src/worker/privilege.cpp:23-31
   [confirmed in part] No fake failure for the system save steps (only
