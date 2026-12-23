@@ -55,4 +55,9 @@ enum class Asked { NoChannel, Answered, Cancelled };
 // sudoPrompt names. On Answered, password holds it and a newline.
 Asked askWindow(const QString &path, const QString &sudoPrompt, QByteArray *password);
 
+// Zeroes a password's bytes where they lie, once used (GRND-0142). Qt's own
+// copies, such as a text field's, are out of reach.
+void wipe(QByteArray &bytes);
+void wipe(QString &text);
+
 } // namespace gw

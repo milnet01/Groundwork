@@ -11,9 +11,12 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QProcess>
 #include <QPushButton>
+#include <QTimer>
 #include <QtTest>
 
+#include <algorithm>
 #include <thread>
 
 class TstAskpass : public QObject
@@ -53,6 +56,32 @@ private slots:
     {
         gw::AskpassDialog d(QStringLiteral("Password for root: "));
         QVERIFY(allText(d).contains(QLatin1String("Password for root:")));
+    }
+
+    // GRND-0141: the prompt comes from sudo or PAM, so markup in it is shown
+    // as text, never obeyed.
+    void thePromptIsPlainText()
+    {
+        gw::AskpassDialog d(QStringLiteral("<b>Password</b> for root:"));
+        QLabel *shown = nullptr;
+        for (auto *label : d.findChildren<QLabel *>())
+            if (label->text().contains(QLatin1String("<b>")))
+                shown = label;
+        QVERIFY(shown);
+        QCOMPARE(shown->textFormat(), Qt::PlainText);
+    }
+
+    // GRND-0142: a password's bytes are zeroed where they lie.
+    void wipeZeroesThePasswordInPlace()
+    {
+        QByteArray secret("s3cret\n");
+        const char *at = secret.constData();
+        gw::wipe(secret);
+        QVERIFY(std::all_of(at, at + 7, [](char c) { return c == 0; }));
+        QString typed = QString::fromLatin1("s3cret"); // owned, unlike a literal
+        const QChar *chars = typed.constData();
+        gw::wipe(typed);
+        QVERIFY(std::all_of(chars, chars + 6, [](QChar c) { return c.isNull(); }));
     }
 
     void okReturnsWhatWasTyped()
@@ -166,6 +195,62 @@ private slots:
         QCOMPARE(asked, gw::Asked::Answered);
         QCOMPARE(reply, QByteArray("s3cret\n"));
         QTRY_VERIFY(!page.findChild<gw::AskpassDialog *>());
+    }
+
+    // GRND-0127: the built program, run by sudo -A in askpass mode, prints
+    // the window's answer and a newline for sudo, or nothing and exit 1 on
+    // Cancel.
+    void askpassModeHandsTheWindowsAnswerToSudo_data()
+    {
+        QTest::addColumn<bool>("answer");
+        QTest::newRow("answered") << true;
+        QTest::newRow("cancelled") << false;
+    }
+    void askpassModeHandsTheWindowsAnswerToSudo()
+    {
+        QFETCH(bool, answer);
+        gw::PasswordChannel channel;
+        QVERIFY(channel.listen());
+        QString prompt;
+        connect(&channel, &gw::PasswordChannel::asked, &channel, [&](const QString &p) {
+            prompt = p;
+            answer ? channel.reply(QStringLiteral("s3cret")) : channel.refuse();
+        });
+        QProcess askpass;
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        env.insert(QStringLiteral("GROUNDWORK_ASKPASS"), QStringLiteral("1"));
+        env.insert(QString::fromLatin1(gw::kAskpassSocketVar), channel.path());
+        env.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("offscreen"));
+        askpass.setProcessEnvironment(env);
+        askpass.start(QStringLiteral(GROUNDWORK_BIN), {QStringLiteral("root")});
+        QVERIFY(askpass.waitForStarted());
+        QTRY_COMPARE_WITH_TIMEOUT(askpass.state(), QProcess::NotRunning, 20000);
+        QCOMPARE(prompt, QStringLiteral("root"));
+        QCOMPARE(askpass.exitStatus(), QProcess::NormalExit);
+        QCOMPARE(askpass.exitCode(), answer ? 0 : 1);
+        QCOMPARE(askpass.readAllStandardOutput(), answer ? QByteArray("s3cret\n") : QByteArray());
+    }
+
+    // GRND-0127: with no window to ask, askpass mode shows its own box, and
+    // Cancel there returns 1.
+    void askpassModesOwnBoxCancelReturnsOne()
+    {
+        const QByteArray old = qgetenv(gw::kAskpassSocketVar);
+        qunsetenv(gw::kAskpassSocketVar);
+        bool shown = false;
+        QTimer poll;
+        connect(&poll, &QTimer::timeout, this, [&] {
+            if (auto *box = qobject_cast<gw::AskpassDialog *>(QApplication::activeModalWidget())) {
+                shown = true;
+                box->reject();
+            }
+        });
+        poll.start(20);
+        const int result = gw::runAskpass(QStringLiteral("root"));
+        if (!old.isNull())
+            qputenv(gw::kAskpassSocketVar, old);
+        QVERIFY(shown);
+        QCOMPARE(result, 1);
     }
 
     // With no window listening, askpass mode shows its own box, as before.

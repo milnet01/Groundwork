@@ -33,7 +33,9 @@ bool fillAddress(const QString &path, sockaddr_un *address)
 QByteArray readAll(int fd, qsizetype limit)
 {
     QByteArray data;
-    char buffer[512];
+    constexpr qsizetype kChunk = 512;
+    data.reserve(limit + kChunk); // no regrowth leaves a stray copy of a password
+    char buffer[kChunk];
     while (data.size() < limit) {
         const ssize_t got = ::read(fd, buffer, sizeof buffer);
         if (got < 0 && errno == EINTR)
@@ -42,6 +44,7 @@ QByteArray readAll(int fd, qsizetype limit)
             break;
         data.append(buffer, got);
     }
+    ::explicit_bzero(buffer, sizeof buffer);
     return data;
 }
 
@@ -123,8 +126,11 @@ void PasswordChannel::take()
 
 void PasswordChannel::reply(const QString &password)
 {
-    if (m_client >= 0)
-        writeAll(m_client, password.toUtf8() + '\n');
+    if (m_client >= 0) {
+        QByteArray bytes = password.toUtf8() + '\n';
+        writeAll(m_client, bytes);
+        wipe(bytes);
+    }
     refuse();
 }
 
@@ -154,6 +160,18 @@ Asked askWindow(const QString &path, const QString &sudoPrompt, QByteArray *pass
     *password = readAll(fd, kMaxPrompt);
     ::close(fd);
     return password->isEmpty() ? Asked::Cancelled : Asked::Answered;
+}
+
+void wipe(QByteArray &bytes)
+{
+    if (!bytes.isEmpty())
+        ::explicit_bzero(bytes.data(), size_t(bytes.size()));
+}
+
+void wipe(QString &text)
+{
+    if (!text.isEmpty())
+        ::explicit_bzero(text.data(), size_t(text.size()) * sizeof(QChar));
 }
 
 } // namespace gw

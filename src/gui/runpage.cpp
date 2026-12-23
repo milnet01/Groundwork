@@ -101,9 +101,11 @@ void RunPage::askPassword(const QString &sudoPrompt)
     form->setWindowFlags(Qt::Widget);
     static_cast<QVBoxLayout *>(layout())->insertWidget(1, form);
     connect(form, &QDialog::finished, this, [this, form](int result) {
-        if (result == QDialog::Accepted)
-            m_passwords->reply(form->password());
-        else
+        if (result == QDialog::Accepted) {
+            QString typed = form->password();
+            m_passwords->reply(typed);
+            wipe(typed); // GRND-0142
+        } else
             m_passwords->refuse();
         form->deleteLater();
     });

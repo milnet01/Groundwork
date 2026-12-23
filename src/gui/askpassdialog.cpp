@@ -30,6 +30,7 @@ AskpassDialog::AskpassDialog(const QString &sudoPrompt, QWidget *parent)
     else if (kBareName.match(account).hasMatch())
         text = tr("Type your password (the password for %1).").arg(account);
     auto *prompt = new QLabel(text, this);
+    prompt->setTextFormat(Qt::PlainText); // it comes from sudo or PAM (GRND-0141)
     prompt->setWordWrap(true);
     prompt->setBuddy(m_field);
     m_field->setEchoMode(QLineEdit::Password);
@@ -60,6 +61,7 @@ int runAskpass(const QString &sudoPrompt)
         case Asked::Answered:
             std::fwrite(reply.constData(), 1, size_t(reply.size()), stdout);
             std::fflush(stdout);
+            wipe(reply);
             return 0;
         case Asked::Cancelled:
             return 1;
@@ -70,9 +72,12 @@ int runAskpass(const QString &sudoPrompt)
     AskpassDialog dialog(sudoPrompt);
     if (dialog.exec() != QDialog::Accepted)
         return 1;
-    const QByteArray bytes = dialog.password().toUtf8() + '\n';
+    QString typed = dialog.password();
+    QByteArray bytes = typed.toUtf8() + '\n';
     std::fwrite(bytes.constData(), 1, size_t(bytes.size()), stdout);
     std::fflush(stdout);
+    wipe(typed);
+    wipe(bytes);
     return 0;
 }
 
