@@ -7,10 +7,12 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -21,6 +23,7 @@ namespace {
 
 const QByteArray kSudo = R"(#!/bin/sh
 echo "sudo $*" >> "$FAKE_LOG"
+if [ -n "$SUDO_ASKPASS" ]; then echo "askpass $SUDO_ASKPASS $GROUNDWORK_ASKPASS" >> "$FAKE_LOG"; fi
 case " $* " in *" -v "*)
   if [ "$1" != "-n" ] && [ -n "$FAKE_SUDO_FAIL" ]; then exit 1; fi
   exit 0;;
@@ -67,10 +70,14 @@ const QByteArray kRecord = R"(#!/bin/sh
 echo "${0##*/} $*" >> "$FAKE_LOG"
 )";
 
-// Saving a setup (GRND-0078): the real tar, unless told to fail writing.
+// Saving a setup (GRND-0078): the real tar, unless told to fail writing,
+// when it leaves half a file behind as a failing tar can.
 const QByteArray kTar = R"(#!/bin/sh
 echo "tar $*" >> "$FAKE_LOG"
-if [ "$1" = --create ] && [ -n "$FAKE_TAR_FAIL" ]; then cat > /dev/null; exit 2; fi
+if [ "$1" = --create ] && [ -n "$FAKE_TAR_FAIL" ]; then
+  while [ $# -gt 0 ]; do if [ "$1" = --file ]; then echo half-written > "$2"; fi; shift; done
+  cat > /dev/null; exit 2
+fi
 exec /usr/bin/tar "$@"
 )";
 
@@ -352,8 +359,8 @@ class TstWorker : public QObject
                                                    QStringLiteral("--file"), file, QStringLiteral("-C"), staged,
                                                    QStringLiteral("groundwork-setup.json"), QStringLiteral("-C"),
                                                    m_dir->path(), QStringLiteral(".config/dolphinrc"), QStringLiteral(".ssh")});
-        tar.waitForFinished();
-        return tar.exitCode() == 0 ? file : QString();
+        const bool made = tar.waitForFinished() && tar.exitStatus() == QProcess::NormalExit && tar.exitCode() == 0;
+        return made ? file : QString();
     }
     static QJsonObject savedManifest()
     {
@@ -446,9 +453,14 @@ class TstWorker : public QObject
 
     Run finish(QProcess &p)
     {
-        p.waitForFinished(30000);
         Run r;
-        r.exitCode = p.exitCode();
+        // A Worker that hangs or crashes is never read as exit 0.
+        if (p.waitForFinished(30000) && p.exitStatus() == QProcess::NormalExit) {
+            r.exitCode = p.exitCode();
+        } else {
+            p.kill();
+            p.waitForFinished();
+        }
         for (const QString &line : QString::fromUtf8(p.readAllStandardOutput()).split(QLatin1Char('\n')))
             if (auto m = gw::parseMarker(line))
                 r.markers << *m;
@@ -996,6 +1008,7 @@ cat > "$FAKE_WRITTEN$out"
         QCOMPARE(r.endsFor(QStringLiteral("save-setup")).value(1), QStringLiteral("fail"));
         QCOMPARE(r.exitCode, 1);
         QVERIFY(!QFile::exists(output));
+        QVERIFY(!QFile::exists(output + QStringLiteral(".partial")));
     }
 
     // GRND-0085: a file under a setting that cannot be read is left out;
@@ -1340,6 +1353,45 @@ cat > "$FAKE_WRITTEN$out"
         QVERIFY(!QFile::exists(output));
         QVERIFY(!QFile::exists(output + QStringLiteral(".partial")));
         QCOMPARE(r.count(QStringLiteral("find")), 0);
+    }
+
+    // GRND-0195: a system part that cannot be read, or handed over once
+    // saved, saves nothing; the part-written file and root's folder go.
+    void aFailedSystemSaveSavesNothing_data()
+    {
+        QTest::addColumn<QString>("failing");
+        QTest::newRow("reading the firewall") << "find";
+        QTest::newRow("handing its archive over") << "chown";
+    }
+    void aFailedSystemSaveSavesNothing()
+    {
+        QFETCH(QString, failing);
+        setUpSystemFolders();
+        writeFile(m_bin + QLatin1Char('/') + failing, "#!/bin/sh\necho \"${0##*/} $*\" >> \"$FAKE_LOG\"\nexit 1\n", true);
+        const QString output = m_dir->filePath(QStringLiteral("saved.tar"));
+        const Run r = save(saveChoices(output, {"firewall"}));
+        QCOMPARE(r.count(failing), 1);
+        QCOMPARE(r.exitCode, 1);
+        QCOMPARE(r.endsFor(QStringLiteral("save-setup")).value(1), QStringLiteral("fail"));
+        QVERIFY(r.endsFor(QStringLiteral("save-setup")).value(2).contains(QLatin1String("Nothing was saved")));
+        QVERIFY(!QFile::exists(output));
+        QVERIFY(!QFile::exists(output + QStringLiteral(".partial")));
+        QVERIFY(QDir(m_root + QStringLiteral("/run")).entryList(QDir::NoDotAndDotDot | QDir::AllEntries).isEmpty());
+    }
+
+    // GRND-0195: on a desktop, sudo asks through Groundwork's own box
+    // (askpass mode), and the box words the prompt.
+    void onADesktopSudoAsksThroughGroundworksBox()
+    {
+        m_env.insert(QStringLiteral("DISPLAY"), QStringLiteral(":99"));
+        const Run r = run({QStringLiteral("system-update")});
+        QCOMPARE(r.exitCode, 0);
+        QVERIFY2(r.calls.contains(QStringLiteral("sudo -A -p %p -v")), qPrintable(r.calls.join(QLatin1Char('\n'))));
+        const QStringList asked = r.calls.filter(QRegularExpression(QStringLiteral("^askpass ")));
+        QCOMPARE(asked.size(), 1);
+        const QStringList fields = asked.first().split(QLatin1Char(' '));
+        QCOMPARE(QFileInfo(fields.value(1)).canonicalFilePath(), QFileInfo(QStringLiteral(GROUNDWORK_BIN)).canonicalFilePath());
+        QCOMPARE(fields.value(2), QStringLiteral("1"));
     }
 
     void anUnknownKindSavesNothing()
