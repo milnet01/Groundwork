@@ -2582,7 +2582,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: worker.
 
-- 📋 [GRND-0196] **The list of folders that hold passwords is typed separately from the list of apps, so a newly added app could be treated as safe.**
+- ✅ [GRND-0196] **The list of folders that hold passwords is typed separately from the list of apps, so a newly added app could be treated as safe.**
   Review type: Debt. Severity: HIGH. From: V-086 (RD-01).
   src/carry/settingsgroups.cpp:30-69, 104-117
   Read both: every browser, Discord, SSH and GnuPG path in groups() is
@@ -2756,7 +2756,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: build.
 
-- 📋 [GRND-0212] **Small build and packaging fixes in documents.**
+- ✅ [GRND-0212] **Small build and packaging fixes in documents.**
   Review type: Document. Severity: LOW. From: V-151, V-152.
   - V-151 .github/workflows/ci.yml:44: Update the GitHub checkout step
   used by the build checks
@@ -3033,7 +3033,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: tests.
 
-- 📋 [GRND-0224] **Tidy-ups in the save and restore code.**
+- 🚧 [GRND-0224] **Tidy-ups in the save and restore code.**
   Review type: Debt. Severity: MEDIUM. From: V-098, V-099, V-100, V-162,
   V-163, V-164, V-165, V-166, V-167.
   - V-098 src/carry/carry.cpp:52-56; settingsgroups.cpp:89-94: The
@@ -3058,12 +3058,16 @@ built as 0.4.0 instead.
   restored files land is unexplained
   - V-167 src/carry/carrieditems.cpp:465-470: No note says why two
   printer files get a new owner and permissions
+  2026-12-23 (1f05d36): tidy-ups done in part with 0225, 0227, 0228,
+  0230. Left: behaviour decisions V-083, V-129, V-121, V-172;
+  user-visible text V-119, V-173, V-243 (translation pass); large
+  refactors V-100, V-131, V-150, V-123; V-237 (readers differ).
   **Layman:** Housekeeping so the save and restore code is easier to look after.
   Kind: refactor.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0225] **Tidy-ups in the core and background helper code.**
+- 🚧 [GRND-0225] **Tidy-ups in the core and background helper code.**
   Review type: Debt. Severity: MEDIUM. From: V-102, V-148, V-149, V-150,
   V-171, V-172, V-173, V-174, V-175, V-176, V-260, V-264, V-265, V-266.
   - V-102 src/main.cpp:151-154: Nothing explains why the window rebuild
@@ -3096,12 +3100,16 @@ built as 0.4.0 instead.
   not exist
   - V-266 src/worker/worker.cpp:697, 752: Two file-only jobs skip the
   system check without saying why
+  2026-12-23 (1f05d36): tidy-ups done in part with 0225, 0227, 0228,
+  0230. Left: behaviour decisions V-083, V-129, V-121, V-172;
+  user-visible text V-119, V-173, V-243 (translation pass); large
+  refactors V-100, V-131, V-150, V-123; V-237 (readers differ).
   **Layman:** Housekeeping behind the scenes so the code is easier to look after.
   Kind: refactor.
   Source: review-2026-12-22.
   Lanes: core, worker.
 
-- 📋 [GRND-0226] **Small document corrections.**
+- 🚧 [GRND-0226] **Small document corrections.**
   Review type: Document. Severity: MEDIUM. From: V-103, V-104, V-105,
   V-106, V-018, V-177, V-178, V-179, V-180, V-181, V-182, V-183, V-184,
   V-185, V-186, V-187, V-188, V-189, V-190, V-191, V-192, V-193, V-194,
@@ -3158,12 +3166,15 @@ built as 0.4.0 instead.
   the hibernate item unreleased
   - V-196 docs/design.md:315-317; src/worker/worker.cpp:293-295: Design
   omits that a finished item is re-applied when its value changes
+  2026-12-23 (7bf66f3): done except V-104 (no Leap 16.1 OBS repository
+  yet; README sends 16.1 users to the AppImage) and V-195 (GRND-0068
+  text in the roadmap store).
   **Layman:** Some of the written guides do not quite match what the app does.
   Kind: doc-fix.
   Source: review-2026-12-22.
   Lanes: docs.
 
-- 📋 [GRND-0227] **Tidy-ups in the wizard code.**
+- 🚧 [GRND-0227] **Tidy-ups in the wizard code.**
   Review type: Debt. Severity: MEDIUM. From: V-114, V-115, V-116, V-117,
   V-118, V-119, V-120, V-121, V-122, V-123, V-201, V-214, V-215, V-216,
   V-217, V-218, V-219, V-220, V-221, V-222, V-223, V-224, V-225, V-226,
@@ -3225,12 +3236,16 @@ built as 0.4.0 instead.
   - V-228 src/gui/runpage.h:40: Unused function: list of run hints
   - V-229 src/gui/wizard.h:122: Unused function: read back the drive
   choice
+  2026-12-23 (1f05d36): tidy-ups done in part with 0225, 0227, 0228,
+  0230. Left: behaviour decisions V-083, V-129, V-121, V-172;
+  user-visible text V-119, V-173, V-243 (translation pass); large
+  refactors V-100, V-131, V-150, V-123; V-237 (readers differ).
   **Layman:** Housekeeping so the screen code is easier to look after.
   Kind: refactor.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0228] **Tidy-ups in the setup item code.**
+- 🚧 [GRND-0228] **Tidy-ups in the setup item code.**
   Review type: Debt. Severity: MEDIUM. From: V-129, V-130, V-131, V-132,
   V-083, V-236, V-237, V-238, V-239, V-240, V-241, V-242, V-243.
   - V-129 src/items/antsterminalitem.cpp:29-35; oneupitem.cpp:27-33;
@@ -3268,12 +3283,16 @@ built as 0.4.0 instead.
   explained
   - V-243 src/items/bootmenuitem.cpp:11, 88-89, 102, 108: The 3-second
   wait is typed into three messages as well as the setting
+  2026-12-23 (1f05d36): tidy-ups done in part with 0225, 0227, 0228,
+  0230. Left: behaviour decisions V-083, V-129, V-121, V-172;
+  user-visible text V-119, V-173, V-243 (translation pass); large
+  refactors V-100, V-131, V-150, V-123; V-237 (readers differ).
   **Layman:** Housekeeping so the set-up choices are easier to look after.
   Kind: refactor.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0229] **Small corrections to build and packaging comments.**
+- ✅ [GRND-0229] **Small corrections to build and packaging comments.**
   Review type: Debt. Severity: LOW. From: V-153, V-154.
   - V-153 CMakeLists.txt:101 (Worker target at 122-124): A build-file
   comment sits over the wrong part
@@ -3284,7 +3303,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: build.
 
-- 📋 [GRND-0230] **Tidy-ups in the GitHub code.**
+- 🚧 [GRND-0230] **Tidy-ups in the GitHub code.**
   Review type: Debt. Severity: LOW. From: V-198, V-199, V-200.
   - V-198 src/github/github.cpp:15; src/carry/systemparts.cpp:21;
   src/items/networksharesitem.cpp:33: The same folder-matching helper
@@ -3294,6 +3313,10 @@ built as 0.4.0 instead.
   written five times
   - V-200 src/github/github.cpp:100-106: A "list damaged" flag also
   covers GitHub failing or timing out
+  2026-12-23 (1f05d36): tidy-ups done in part with 0225, 0227, 0228,
+  0230. Left: behaviour decisions V-083, V-129, V-121, V-172;
+  user-visible text V-119, V-173, V-243 (translation pass); large
+  refactors V-100, V-131, V-150, V-123; V-237 (readers differ).
   **Layman:** Housekeeping so the GitHub part is easier to look after.
   Kind: refactor.
   Source: review-2026-12-22.
@@ -3812,7 +3835,7 @@ scheduled.
   /etc/systemd/sleep.conf.d/99-groundwork-hibernate.conf (suspend off,
   hibernate on, HibernateMode=shutdown). Suspend targets are not masked:
   AllowSuspend=no already makes systemd refuse to sleep, so the one file
-  is the whole undo. Unreleased.
+  is the whole undo. Shipped in 0.6.1.
   **Layman:** The computer can save everything and switch off, then carry on where it left off, for machines where sleep does not work.
   Kind: feature.
   Source: user-request-2026-10-10.
