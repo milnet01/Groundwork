@@ -3,6 +3,7 @@
 #include "askpassdialog.h"
 #include "core/markers.h"
 #include "passwordchannel.h"
+#include "scrolledpage.h"
 
 #include <QLabel>
 #include <QLineEdit>
@@ -50,7 +51,8 @@ RunPage::RunPage(QWidget *parent)
     toggle->setCheckable(true);
     connect(toggle, &QToolButton::toggled, m_details, &QWidget::setVisible);
 
-    auto *layout = new QVBoxLayout(this);
+    // A long run scrolls rather than growing past the screen.
+    QVBoxLayout *layout = m_content = scrolled(this);
     layout->addWidget(m_progress);
     layout->addWidget(m_now);
     layout->addLayout(m_rows);
@@ -103,7 +105,7 @@ void RunPage::askPassword(const QString &sudoPrompt)
     delete m_passwordForm;
     auto *form = new AskpassDialog(sudoPrompt, this);
     form->setWindowFlags(Qt::Widget);
-    static_cast<QVBoxLayout *>(layout())->insertWidget(1, form);
+    m_content->insertWidget(1, form);
     connect(form, &QDialog::finished, this, [this, form](int result) {
         if (result == QDialog::Accepted) {
             QString typed = form->password();

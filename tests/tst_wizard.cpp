@@ -2172,6 +2172,59 @@ private slots:
         QTRY_COMPARE(asked.load(), int(gw::Asked::Cancelled));
     }
 
+    // GRND-0149: a long run scrolls rather than growing past the screen.
+    void aLongRunScrolls()
+    {
+        gw::RunPage page;
+        QList<QPair<QString, QString>> titles;
+        for (int i = 0; i < 200; ++i)
+            titles.append({QString::number(i), QStringLiteral("Step %1").arg(i)});
+        page.start(QStringLiteral("true"), {}, titles);
+        const int lines = page.fontMetrics().lineSpacing() * 40;
+        QVERIFY2(page.minimumSizeHint().height() < lines,
+                 qPrintable(QStringLiteral("%1 >= %2").arg(page.minimumSizeHint().height()).arg(lines)));
+        QTRY_VERIFY(!page.isRunning());
+    }
+
+    // GRND-0150: a long list of changes scrolls on "Ready to apply".
+    void aLongReviewListScrolls()
+    {
+        QList<FakeItem> sixty;
+        for (int i = 0; i < 60; ++i)
+            sixty.append(FakeItem(QStringLiteral("item%1").arg(i), gw::Level::Essentials, false));
+        QList<const gw::Item *> items;
+        for (const FakeItem &item : sixty)
+            items.append(&item);
+        const gw::Catalogue sixtyRows(items);
+        auto w = make(QStringLiteral("en"), &sixtyRows);
+        QTRY_VERIFY(w->checksDone());
+        for (const FakeItem &item : sixty) {
+            if (!w->selection().contains(item.id()))
+                w->row(item.id())->toggle()->click();
+        }
+        QCOMPARE(w->runOrder().size(), 60);
+        for (int i = 0; i < 10 && w->currentPage()->title() != QLatin1String("Ready to apply"); ++i)
+            w->next();
+        QCOMPARE(w->currentPage()->title(), QStringLiteral("Ready to apply"));
+        const int lines = w->fontMetrics().lineSpacing() * 30;
+        QVERIFY2(w->currentPage()->minimumSizeHint().height() < lines,
+                 qPrintable(QStringLiteral("%1 >= %2").arg(w->currentPage()->minimumSizeHint().height()).arg(lines)));
+    }
+
+    // GRND-0165: with large text the first page scrolls rather than squeezing.
+    void theFirstPageScrollsWithLargeText()
+    {
+        const QFont usual = QApplication::font();
+        const auto restore = qScopeGuard([&] { QApplication::setFont(usual); });
+        QFont large = usual;
+        large.setPointSizeF(usual.pointSizeF() * 3);
+        QApplication::setFont(large);
+        auto w = make();
+        const int half = w->screen()->availableGeometry().height() / 2;
+        QVERIFY2(w->page(0)->minimumSizeHint().height() < half,
+                 qPrintable(QStringLiteral("%1 >= %2").arg(w->page(0)->minimumSizeHint().height()).arg(half)));
+    }
+
 };
 
 QTEST_MAIN(TstWizard)

@@ -6,6 +6,7 @@
 #include "itemrow.h"
 #include "runpage.h"
 #include "savedsetuppage.h"
+#include "scrolledpage.h"
 #include "switch.h"
 #include "themes.h"
 
@@ -182,7 +183,8 @@ public:
             emit completeChanged();
         });
 
-        auto *layout = new QVBoxLayout(this);
+        // Large text scrolls rather than squeezing the page.
+        QVBoxLayout *layout = scrolled(this);
         layout->addWidget(intro);
         layout->addWidget(languageLabel);
         layout->addWidget(languages);
@@ -306,7 +308,7 @@ public:
         m_list->setTextFormat(Qt::PlainText);
         m_error->setWordWrap(true);
         m_error->hide();
-        auto *layout = new QVBoxLayout(this);
+        QVBoxLayout *layout = scrolled(this); // a long list of changes scrolls
         layout->addWidget(m_list);
         layout->addWidget(m_error);
         layout->addStretch();
@@ -392,7 +394,7 @@ private:
         m_github = new QPushButton(Wizard::tr("Copy your GitHub projects…"), this);
         m_github->setObjectName(QStringLiteral("copyGithub"));
         m_github->hide();
-        static_cast<QVBoxLayout *>(layout())->addWidget(m_github, 0, Qt::AlignLeading);
+        contentLayout()->addWidget(m_github, 0, Qt::AlignLeading);
         connect(this, &RunPage::runFinished, m_github, &QWidget::show);
         connect(m_github, &QPushButton::clicked, m_wizard, &Wizard::startGithubJob, Qt::QueuedConnection);
     }
@@ -403,7 +405,7 @@ private:
         m_back = new QPushButton(Wizard::tr("Back to my choices"), this);
         m_back->setObjectName(QStringLiteral("backToChoices"));
         m_back->hide();
-        static_cast<QVBoxLayout *>(layout())->addWidget(m_back, 0, Qt::AlignLeading);
+        contentLayout()->addWidget(m_back, 0, Qt::AlignLeading);
         connect(this, &RunPage::runFinished, m_back, &QWidget::show);
         connect(m_back, &QPushButton::clicked, this, [this] {
             m_back->setEnabled(false);
@@ -444,7 +446,7 @@ private:
         layout->addWidget(remove, 0, Qt::AlignLeading);
         layout->addWidget(erase, 0, Qt::AlignLeading);
         layout->addWidget(confirm);
-        static_cast<QVBoxLayout *>(this->layout())->addWidget(offer);
+        contentLayout()->addWidget(offer);
 
         connect(this, &RunPage::runFinished, offer, [this, offer] {
             const SavedSetup *saved = m_wizard->savedSetup();

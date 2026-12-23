@@ -49,6 +49,10 @@ public:
 signals:
     void runFinished();
 
+protected:
+    // The page's content, inside its scroll area.
+    QVBoxLayout *contentLayout() const { return m_content; }
+
 private:
     void readOutput();
     void handleLine(const QString &line);
@@ -63,6 +67,7 @@ private:
     bool m_refusingPasswords = false;
     QHash<QString, QLabel *> m_status;
     QStringList m_hints;
+    QVBoxLayout *m_content = nullptr;
     QVBoxLayout *m_rows;
     QLabel *m_hintLabel;
     QLabel *m_summary;
