@@ -26,8 +26,10 @@ public:
     // apply nothing, unless the row opened with folders, so that a user can
     // remove the last one.
     QString value() const;
-    // Adds a folder, or says why not beneath the list.
-    void addFolder(const QString &path, bool write = false);
+    // Adds a folder and returns true, or says why not beneath the list.
+    bool addFolder(const QString &path, bool write = false);
+    // Takes a folder off the list, if it is there.
+    void removeFolder(const QString &path);
     // Why the last folder was refused; empty if it was not.
     QString refusal() const;
 
@@ -39,6 +41,7 @@ private:
         QWidget *widget;
     };
     void addLine(const ListedFolder &folder);
+    void removeLine(QWidget *widget);
     void chooseFolder();
     void updateAddButton();
 

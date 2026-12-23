@@ -1069,6 +1069,34 @@ private slots:
         QCOMPARE(manifest.value("settings").toArray().size(), 2); // the two parts' rows
     }
 
+    // GRND-0126: a saved share switched off after going back leaves
+    // network-shares' list, and forgetting the saved file takes its shares
+    // with it.
+    void savedSharesFollowTheirSwitches()
+    {
+        m_saved.systemId = QStringLiteral("opensuse-tumbleweed");
+        m_saved.shares = {{QStringLiteral("/mnt/Games/Music"), true}, {QStringLiteral("/mnt/Games/Dropped"), false}};
+        auto w = fromSaved(&withShares);
+        QVERIFY(w);
+        QWizardPage *page = w->currentPage();
+        auto listed = [&w] {
+            QStringList paths;
+            if (const auto folders = gw::parseFolderList(w->row(QStringLiteral("network-shares"))->value()))
+                for (const gw::ListedFolder &folder : *folders)
+                    paths << folder.path;
+            return paths;
+        };
+        w->next();
+        QCOMPARE(listed(), (QStringList{QStringLiteral("/mnt/Games/Music"), QStringLiteral("/mnt/Games/Dropped")}));
+        w->back();
+        QCOMPARE(w->currentPage(), page);
+        page->findChild<QCheckBox *>(QStringLiteral("network-shares//mnt/Games/Dropped"))->click();
+        w->next();
+        QCOMPARE(listed(), QStringList{QStringLiteral("/mnt/Games/Music")});
+        w->clearSavedSetup();
+        QCOMPARE(listed(), QStringList{});
+    }
+
     // GRND-0065: the job, from the first page to its Start page, read.
     std::unique_ptr<gw::Wizard> githubJob()
     {

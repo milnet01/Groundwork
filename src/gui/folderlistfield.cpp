@@ -47,7 +47,7 @@ QString FolderListField::value() const
     return folderListValue(folders);
 }
 
-void FolderListField::addFolder(const QString &path, bool write)
+bool FolderListField::addFolder(const QString &path, bool write)
 {
     QString why = m_item.whyRefused(path);
     if (why.isEmpty() && m_held.contains(path))
@@ -57,10 +57,28 @@ void FolderListField::addFolder(const QString &path, bool write)
         why = tr("This folder is already on the list.");
     m_refusal->setText(why);
     m_refusal->setVisible(!why.isEmpty());
-    if (why.isEmpty() && m_lines.size() < kMaxListedFolders) {
-        addLine({path, write});
-        updateAddButton();
+    if (!why.isEmpty() || m_lines.size() >= kMaxListedFolders)
+        return false;
+    addLine({path, write});
+    updateAddButton();
+    return true;
+}
+
+void FolderListField::removeFolder(const QString &path)
+{
+    for (const Line &line : std::as_const(m_lines)) {
+        if (line.path == path) {
+            removeLine(line.widget);
+            return;
+        }
     }
+}
+
+void FolderListField::removeLine(QWidget *widget)
+{
+    m_lines.removeIf([widget](const Line &line) { return line.widget == widget; });
+    widget->deleteLater();
+    updateAddButton();
 }
 
 QString FolderListField::refusal() const { return m_refusal->text(); }
@@ -76,11 +94,7 @@ void FolderListField::addLine(const ListedFolder &folder)
     write->setAccessibleDescription(folder.path);
     auto *remove = new QPushButton(tr("Remove"), widget);
     remove->setAccessibleName(tr("Remove %1").arg(folder.path));
-    connect(remove, &QPushButton::clicked, this, [this, widget] {
-        m_lines.removeIf([widget](const Line &line) { return line.widget == widget; });
-        widget->deleteLater();
-        updateAddButton();
-    });
+    connect(remove, &QPushButton::clicked, this, [this, widget] { removeLine(widget); });
 
     auto *controls = new QHBoxLayout;
     controls->addWidget(write, 1);

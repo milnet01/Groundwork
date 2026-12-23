@@ -86,6 +86,7 @@ struct SavedSetup
     QList<Entry> entries;
     bool rowsMade = false;    // the page has made its rows
     bool keptSwitched = false; // the kept items were switched on, once (INV-1)
+    QStringList sharesAdded;   // folders put on network-shares' list, so they leave it with their switch
     Selection switchedOn;      // what this setup switched on, so clearing switches it off
     Selection switchedOff;     // what its items switched off by including it, so clearing switches it on
     bool holdsSecrets() const;
@@ -141,7 +142,8 @@ public:
     // switches start as spec 4.2 and INV-8 say.
     void addCarriedRow(ItemRow *row);
     void startCarried();
-    // On leaving the saved setup page, once: kept items switched on (INV-1).
+    // On leaving the saved setup page: kept items switched on, once (INV-1),
+    // and network-shares' list made to hold the shares still on.
     void switchOnKept();
     QString restoreChoicesPath() const;
     // Writes what stays switched on from the saved file (spec 4.6).

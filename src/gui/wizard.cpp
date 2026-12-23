@@ -1020,6 +1020,10 @@ void Wizard::clearSavedSetup()
         if (row && row->reason() == tr("You had this before."))
             row->setReason({});
     }
+    if (ItemRow *row = m_rows.value(kNetworkSharesId); row && row->folderList()) {
+        for (const QString &path : std::as_const(m_saved->sharesAdded))
+            row->folderList()->removeFolder(path);
+    }
     m_saved.reset();
     refreshRows({}, {}, {}, true);
 }
@@ -1052,29 +1056,44 @@ void Wizard::startCarried()
 
 void Wizard::switchOnKept()
 {
-    if (!m_saved || m_saved->keptSwitched)
+    if (!m_saved)
         return;
-    m_saved->keptSwitched = true;
-    for (const QString &id : std::as_const(m_saved->carried.keptItems)) {
-        if (m_results.value(id).state != CheckState::NotDone)
-            continue;
-        // One that accepts a licence waits for the user's own say (INV-1).
-        if (catalogue().find(id)->acceptsLicence()) {
-            if (ItemRow *row = m_rows.value(id))
-                row->setReason(tr("You had this before."));
-            continue;
+    if (!m_saved->keptSwitched) {
+        m_saved->keptSwitched = true;
+        for (const QString &id : std::as_const(m_saved->carried.keptItems)) {
+            if (m_results.value(id).state != CheckState::NotDone)
+                continue;
+            // One that accepts a licence waits for the user's own say (INV-1).
+            if (catalogue().find(id)->acceptsLicence()) {
+                if (ItemRow *row = m_rows.value(id))
+                    row->setReason(tr("You had this before."));
+                continue;
+            }
+            switchOnSaved(id);
         }
-        switchOnSaved(id);
     }
-    // The shares still on join the folders network-shares already holds.
+    // The shares still on join the folders network-shares already holds,
+    // each time the page is left, so one switched off since leaves the list
+    // (GRND-0126).
     if (ItemRow *row = m_rows.value(kNetworkSharesId); row && row->folderList()) {
         Manifest kept;
         for (const SavedSetup::Entry &entry : std::as_const(m_saved->entries)) {
             if (entry.id == kNetworkSharesId && entry.on && entry.on->isChecked())
                 entry.keep(kept);
         }
+        QStringList keptPaths;
         for (const CarriedShare &share : std::as_const(kept.shares))
-            row->folderList()->addFolder(share.path, share.write);
+            keptPaths << share.path;
+        for (const QString &path : std::exchange(m_saved->sharesAdded, {})) {
+            if (keptPaths.contains(path))
+                m_saved->sharesAdded << path;
+            else
+                row->folderList()->removeFolder(path);
+        }
+        for (const CarriedShare &share : std::as_const(kept.shares)) {
+            if (!m_saved->sharesAdded.contains(share.path) && row->folderList()->addFolder(share.path, share.write))
+                m_saved->sharesAdded << share.path;
+        }
         if (!kept.shares.isEmpty())
             switchOnSaved(kNetworkSharesId);
     }
