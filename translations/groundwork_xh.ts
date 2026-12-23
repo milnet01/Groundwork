@@ -1945,7 +1945,7 @@
     </message>
     <message>
         <source>Adding the Packman software source</source>
-        <translation>Kongezwa umthombo wesoftwe i-Packman</translation>
+        <translation>Kongezwa umthombo wesoftwe we-Packman</translation>
     </message>
     <message>
         <source>Reading Packman&apos;s software list</source>
