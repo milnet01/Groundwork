@@ -307,8 +307,10 @@ private slots:
     // INV-1: an unreadable or absent setting never reads as done.
     void aFirewallThatCannotBeReadIsNeverDone()
     {
-        // No systemctl at all: the service manager cannot answer.
+        // No systemctl at all: the service manager cannot answer. The fake
+        // tar still lists the file, so only the service manager is in doubt.
         QVERIFY(QFile::remove(m_bin + QStringLiteral("/systemctl")));
+        QVERIFY(QFile::link(QStringLiteral("/usr/bin/cat"), m_bin + QStringLiteral("/cat")));
         qputenv("PATH", m_bin.toUtf8());
         gw::Manifest kept;
         kept.systemParts = {part(gw::kFirewallPart)};
@@ -316,7 +318,9 @@ private slots:
         const gw::Item *item = itemIn(carried, gw::kCarriedFirewallId);
         QVERIFY(item);
         QVERIFY(item->dependsOn().contains(QStringLiteral("firewall")));
-        QCOMPARE(item->check(context()).state, gw::CheckState::CouldNotTell);
+        const gw::CheckResult r = item->check(context());
+        QCOMPARE(r.state, gw::CheckState::CouldNotTell);
+        QCOMPARE(r.detail, QStringLiteral("The service manager did not answer."));
     }
 
     // INV-3: the file's rows and members agree, through the real reader and
@@ -729,7 +733,11 @@ private slots:
     void aBadDefaultZoneIsLeftOut()
     {
         writeFile(m_dir->filePath(QStringLiteral("firewalld.conf")), "DefaultZone=home; rm -rf /\n");
-        QCOMPARE(stepIndex(stepsOf(gw::kFirewallPart), QStringLiteral("firewall-cmd --set-default-zone")), qsizetype(-1));
+        const QList<gw::Step> steps = stepsOf(gw::kFirewallPart);
+        QCOMPARE(stepIndex(steps, QStringLiteral("firewall-cmd --set-default-zone")), qsizetype(-1));
+        // The zones are still restored; only the default zone is left out.
+        QVERIFY(stepIndex(steps, QStringLiteral("install --backup=numbered -m 0640 -- /dev/stdin /etc/firewalld/zones/home.xml")) >= 0);
+        QVERIFY(stepIndex(steps, QStringLiteral("firewall-cmd --reload")) >= 0);
     }
 
     // INV-10.
