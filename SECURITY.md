@@ -31,7 +31,7 @@ This file is only what an outside reader needs.
 - **The password channel, a socket the window opens so askpass mode can
   ask it for the root password.** The socket sits in a folder only the
   user can open, made with `mkdtemp` (`src/gui/passwordchannel.cpp`).
-  No test checks the folder's mode.
+  Checks: `tests/tst_askpass.cpp`, `theWindowAnswersAskpassMode`.
 
 ## Supported versions
 

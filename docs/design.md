@@ -291,6 +291,10 @@ items.
   through it. Nothing else may start a root process.
 - **No shell.** Every command is a fixed argument list. Nothing builds a
   command string for `sh -c`.
+  One exception, accepted by the user on 2026-12-23: extra drives hand an
+  empty drive to the user through a fixed `sh -c` script, which takes no
+  user text, only the mount point and owner as arguments
+  (`src/items/extradrivesitem.cpp`).
   A step may carry text for its command's standard input; a file is
   written that way, by `dd of=<path> status=none`, so its text stays
   out of the log.
