@@ -2593,7 +2593,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0197] **Startup checks run one at a time.**
+- ✅ [GRND-0197] **Startup checks run one at a time.**
   Review type: Codebase. Severity: HIGH. From: V-087 (RC-59).
   src/core/checkrunner.cpp:10-16; src/gui/wizard.cpp:682-697
   Plain for-loop over items. It runs off the window thread, so the
@@ -2603,7 +2603,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: core.
 
-- 📋 [GRND-0198] **The rules for folders that are off limits are written twice.**
+- ✅ [GRND-0198] **The rules for folders that are off limits are written twice.**
   Review type: Debt. Severity: HIGH. From: V-088 (RD-03).
   src/github/github.cpp:122-142; src/items/networksharesitem.cpp:137-157
   Read both: same system list, /run/media exception and hidden-folder
@@ -2614,7 +2614,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: github.
 
-- 📋 [GRND-0199] **Removing saved passwords may be slow on a large setup.**
+- ✅ [GRND-0199] **Removing saved passwords may be slow on a large setup.**
   Review type: Codebase. Severity: MEDIUM. From: V-092 (RC-62).
   src/carry/carry.cpp:798-818
   Read: loop over members x rows, with a scan of found secrets and each
@@ -2624,7 +2624,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0200] **Checking a large saved file may be slow.**
+- ✅ [GRND-0200] **Checking a large saved file may be slow.**
   Review type: Codebase. Severity: MEDIUM. From: V-093 (RC-63).
   src/carry/carry.cpp:676-689
   Read: each member is compared with every listed path
@@ -2633,27 +2633,33 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0201] **Measuring settings sizes reads the same folders twice.**
+- 🚫 [GRND-0201] **Measuring settings sizes reads the same folders twice.**
   Review type: Codebase. Severity: MEDIUM. From: V-094 (RC-65).
   src/carry/carry.cpp:371-391
   Read: du run once with -b and again with --inodes over the same paths
+  2026-12-23: measured, not worth it. du takes 0.13 s per pass at 50,000
+  entries; since GRND-0203 the settings are sized while the package list
+  is read, so the second pass is hidden.
   **Layman:** Working out settings sizes does the same work twice.
   Kind: perf.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0202] **The saved file is listed several times over for each system part.**
+- 🚫 [GRND-0202] **The saved file is listed several times over for each system part.**
   Review type: Codebase. Severity: MEDIUM. From: V-095 (RC-66).
   src/carry/systemparts.cpp:123-126;
   src/carry/carrieditems.cpp:344,390,449
   Read: two tar listings per call, called from check and again from
   applySteps
+  2026-12-23: measured, not worth it. 50,000 members (100 MB): plain
+  listing 0.09 s, verbose 0.23 s; about 1.3 s over a whole restore, all
+  off the window thread.
   **Layman:** Restoring may be slower because the saved file is read over and over.
   Kind: perf.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0203] **The save page gathers its four lists one after another.**
+- ✅ [GRND-0203] **The save page gathers its four lists one after another.**
   Review type: Codebase. Severity: MEDIUM. From: V-101 (RC-61).
   src/main.cpp:133-139; src/gui/carrypages.cpp:116-119
   gatherPrograms, gatherSources, gatherSystem, gatherSettings called in
@@ -2663,7 +2669,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: core.
 
-- 📋 [GRND-0204] **Reading your GitHub projects asks its questions one after another.**
+- ✅ [GRND-0204] **Reading your GitHub projects asks its questions one after another.**
   Review type: Codebase. Severity: MEDIUM. From: V-107 (RC-67).
   src/github/github.cpp:93-104
   auth status, api user and repo list run in series via context.run; the
@@ -2673,7 +2679,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: github.
 
-- 📋 [GRND-0205] **The window can freeze while checking free space on a slow drive.**
+- ✅ [GRND-0205] **The window can freeze while checking free space on a slow drive.**
   Review type: Codebase. Severity: MEDIUM. From: V-109 (RC-71 (carry
   page part)).
   src/gui/carrypages.cpp:311; src/carry/carry.cpp:442-456
@@ -2684,7 +2690,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0206] **The window can freeze while listing drives.**
+- ✅ [GRND-0206] **The window can freeze while listing drives.**
   Review type: Codebase. Severity: MEDIUM. From: V-110 (RC-72).
   src/gui/preparepages.cpp:145; src/drives/drives.cpp:185-212
   lookAgain() calls survey() on the window thread; it runs lsblk and
@@ -2694,7 +2700,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0207] **The folder screen can freeze while it asks how much room a drive has.**
+- ✅ [GRND-0207] **The folder screen can freeze while it asks how much room a drive has.**
   Review type: Codebase. Severity: MEDIUM. From: V-111 (RC-71
   (githubpages part)).
   src/gui/githubpages.cpp:401; src/main.cpp:141;
@@ -2706,7 +2712,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0208] **Checking some app bundles asks the package system once per package, which is slower than needed.**
+- ✅ [GRND-0208] **Checking some app bundles asks the package system once per package, which is slower than needed.**
   Review type: Codebase. Severity: MEDIUM. From: V-124 (RC-69).
   src/items/appitems.cpp:52-58
   Loop runs rpm -q per package (tree-sitter has 25), stopping at the
@@ -2716,7 +2722,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0209] **Removing saved passwords rewrites the whole file twice.**
+- ✅ [GRND-0209] **Removing saved passwords rewrites the whole file twice.**
   Review type: Codebase. Severity: MEDIUM. From: V-145 (RC-64).
   src/worker/worker.cpp:727-731
   Two consecutive `tar --delete` steps (secret members, then the
@@ -2730,6 +2736,10 @@ built as 0.4.0 instead.
   Review type: Codebase. Severity: MEDIUM. From: V-146 (RC-68).
   src/worker/worker.cpp:824-865
   Single for loop, each runStep blocks until the clone ends.
+  2026-12-23: left for a decision. Copying at once changes the run page
+  (one project at a time, "2 of 5", stop between projects, one ordered
+  log). Recommendation: leave it, or allow up to 3 at once with a small
+  design for showing several copies.
   **Layman:** Copying many projects could be quicker.
   Kind: perf.
   Source: review-2026-12-22.
