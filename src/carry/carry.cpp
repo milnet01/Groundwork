@@ -3,6 +3,7 @@
 #include "core/folderlist.h"
 #include "core/translations.h"
 #include "items/networksharesitem.h"
+#include "items/packman.h"
 
 #include <QCoreApplication>
 #include <QDirIterator>
@@ -56,8 +57,6 @@ const QStringList kSharedSettings{
 };
 
 bool isInstallation(const QString &text) { return text == QLatin1String("system") || text == QLatin1String("user"); }
-
-bool truthy(const QString &value) { return value == QLatin1String("1") || value == QLatin1String("yes") || value == QLatin1String("true"); }
 
 // A member is under a setting's path when it is that path, or inside it.
 bool isUnder(const QString &member, const QString &path)
@@ -250,11 +249,11 @@ std::optional<QList<ZypperSource>> parseRepoFile(const QByteArray &text)
         else if (key == QLatin1String("priority"))
             source.priority = value.toInt();
         else if (key == QLatin1String("enabled"))
-            source.enabled = truthy(value);
+            source.enabled = repoSwitchOn(value);
         else if (key == QLatin1String("autorefresh"))
-            source.autorefresh = truthy(value);
+            source.autorefresh = repoSwitchOn(value);
         else if (key == QLatin1String("gpgcheck"))
-            source.gpgcheck = truthy(value);
+            source.gpgcheck = repoSwitchOn(value);
     }
     if (sources.isEmpty())
         return std::nullopt;

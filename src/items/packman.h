@@ -26,4 +26,8 @@ QString packmanAlias(const CheckContext &context);
 // from.
 QList<Step> packmanSteps(const SystemIdentity &system, const CheckContext &context, QString *alias);
 
+// A .repo file's yes for a switch such as enabled: 1, yes or true. The
+// saved-setup reader reads the same (GRND-0171).
+bool repoSwitchOn(const QString &value);
+
 } // namespace gw

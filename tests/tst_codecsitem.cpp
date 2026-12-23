@@ -78,6 +78,17 @@ private slots:
         QVERIFY(gw::packmanAlias(context()).isEmpty());
     }
 
+    // GRND-0171: a hand-edited file, with spaces round "=" and yes for on,
+    // is read as the saved-setup reader reads it.
+    void aHandEditedRepoFileIsRead()
+    {
+        const QByteArray url = "https://ftp.gwdg.de/pub/linux/misc/packman/suse/openSUSE_Tumbleweed/\n";
+        repo(QStringLiteral("packman.repo"), "[packman]\nenabled = yes\nbaseurl = " + url);
+        QCOMPARE(gw::packmanAlias(context()), QStringLiteral("packman"));
+        repo(QStringLiteral("packman.repo"), "[packman]\nenabled = 0\nbaseurl = " + url);
+        QVERIFY(gw::packmanAlias(context()).isEmpty());
+    }
+
     void disabledRepoDoesNotCount()
     {
         repo(QStringLiteral("packman.repo"),

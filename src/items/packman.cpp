@@ -39,11 +39,15 @@ QString aliasWhere(const CheckContext &context, Matches baseurlMatches, bool *di
                 alias = line.mid(1, line.size() - 2);
                 matches = false;
                 enabled = true;
-            } else if (line.startsWith(QLatin1String("baseurl="))) {
-                matches = baseurlMatches(line);
-            } else if (line.startsWith(QLatin1String("enabled="))) {
-                enabled = line.mid(8).trimmed() == QLatin1String("1");
+                continue;
             }
+            // A hand-edited file may put spaces round "=" (GRND-0171).
+            const qsizetype eq = line.indexOf(QLatin1Char('='));
+            const QString key = line.left(eq).trimmed();
+            if (eq > 0 && key == QLatin1String("baseurl"))
+                matches = baseurlMatches(line.mid(eq + 1).trimmed());
+            else if (eq > 0 && key == QLatin1String("enabled"))
+                enabled = repoSwitchOn(line.mid(eq + 1).trimmed());
         }
         if (!finish().isEmpty())
             return finish();
@@ -80,6 +84,11 @@ QList<Step> usableRepository(const CheckContext &context, const QString &urlPart
 }
 
 QString packmanAlias(const CheckContext &context) { return aliasWhere(context, isFullPackman); }
+
+bool repoSwitchOn(const QString &value)
+{
+    return value == QLatin1String("1") || value == QLatin1String("yes") || value == QLatin1String("true");
+}
 
 QList<Step> packmanSteps(const SystemIdentity &system, const CheckContext &context, QString *alias)
 {
