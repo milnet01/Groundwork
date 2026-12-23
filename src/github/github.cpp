@@ -12,14 +12,6 @@
 #include <QSet>
 
 namespace gw {
-namespace {
-
-bool isAtOrBelow(const QString &path, const QString &dir)
-{
-    return path == dir || path.startsWith(dir + QLatin1Char('/'));
-}
-
-} // namespace
 
 bool isRepositoryName(const QString &text)
 {
@@ -131,23 +123,10 @@ QString githubFolderProblem(const QString &folder)
     if (!QDir::isAbsolutePath(folder) || folder != QDir::cleanPath(folder))
         return QCoreApplication::translate("gw::GitHub", "This folder's path could not be used.");
     // The system folders of GRND-0066 spec 4.3.
-    if (folder == QLatin1String("/"))
+    if (isSystemFolder(folder))
         return QCoreApplication::translate("gw::GitHub", "This folder holds system files. Choose another.");
-    for (const char *dir : {"/bin", "/boot", "/dev", "/etc", "/lib", "/lib64", "/opt", "/proc", "/root", "/sbin", "/sys",
-                            "/usr", "/var"}) {
-        if (isAtOrBelow(folder, QLatin1String(dir)))
-            return QCoreApplication::translate("gw::GitHub", "This folder holds system files. Choose another.");
-    }
-    if (isAtOrBelow(folder, QStringLiteral("/run")) && !isAtOrBelow(folder, QStringLiteral("/run/media")))
-        return QCoreApplication::translate("gw::GitHub", "This folder holds system files. Choose another.");
-    for (const QString &home : homeFolders()) {
-        if (!isAtOrBelow(folder, home))
-            continue;
-        for (const QString &part : folder.mid(home.size()).split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
-            if (part.startsWith(QLatin1Char('.')))
-                return QCoreApplication::translate("gw::GitHub", "Hidden folders in your home folder hold settings. Choose another.");
-        }
-    }
+    if (isInHiddenHomeFolder(folder))
+        return QCoreApplication::translate("gw::GitHub", "Hidden folders in your home folder hold settings. Choose another.");
     // A link leads where it points, so the rules hold there too (GRND-0134).
     const QString real = realPath(folder);
     if (real.isEmpty())

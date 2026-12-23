@@ -31,11 +31,6 @@ const QStringList kReservedNames = {QStringLiteral("global"),  QStringLiteral("h
                                     QStringLiteral("print$"),  QStringLiteral("ipc$"),    QStringLiteral("profiles"),
                                     QStringLiteral("users"),   QStringLiteral("groups"),  QStringLiteral("netlogon")};
 
-bool isAtOrBelow(const QString &path, const QString &dir)
-{
-    return path == dir || path.startsWith(dir + QLatin1Char('/'));
-}
-
 struct Section
 {
     QString name, path;
@@ -135,11 +130,7 @@ QString NetworkSharesItem::whyPathRefused(const QString &path)
         return tr("This folder's path is too long to share.");
     if (path == QLatin1String("/"))
         return tr("The whole computer cannot be shared.");
-    for (const char *dir : {"/bin", "/boot", "/dev", "/etc", "/lib", "/lib64", "/opt", "/proc", "/root", "/sbin",
-                            "/sys", "/usr", "/var"})
-        if (isAtOrBelow(path, QLatin1String(dir)))
-            return tr("This folder holds system files, so it cannot be shared.");
-    if (isAtOrBelow(path, QStringLiteral("/run")) && !isAtOrBelow(path, QStringLiteral("/run/media")))
+    if (isSystemFolder(path))
         return tr("This folder holds system files, so it cannot be shared.");
 
     if (path == QLatin1String("/home"))
@@ -148,13 +139,9 @@ QString NetworkSharesItem::whyPathRefused(const QString &path)
     for (const QString &home : homeFolders()) {
         if (isAtOrBelow(home, path))
             return tr("Your home folder holds keys and passwords, so it cannot be shared whole. Choose a folder inside it.");
-        if (isAtOrBelow(path, home)) {
-            const QStringList parts = path.mid(home.size()).split(QLatin1Char('/'), Qt::SkipEmptyParts);
-            for (const QString &part : parts)
-                if (part.startsWith(QLatin1Char('.')))
-                    return tr("Hidden folders in your home folder hold settings and keys, so they cannot be shared.");
-        }
     }
+    if (isInHiddenHomeFolder(path))
+        return tr("Hidden folders in your home folder hold settings and keys, so they cannot be shared.");
     return {};
 }
 
