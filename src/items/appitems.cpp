@@ -49,14 +49,15 @@ CheckResult PackageItem::check(const CheckContext &context) const
     auto release = context.readFile(QStringLiteral("/etc/os-release"));
     if (!release)
         release = context.readFile(QStringLiteral("/usr/lib/os-release"));
-    for (const QStringList packageNames = packages(parseOsRelease(release.value_or(QByteArray()))); const QString &package : packageNames) {
-        const CommandResult r = context.run({QStringLiteral("rpm"), QStringLiteral("-q"), package});
-        if (!r.started || r.timedOut)
-            return {CheckState::CouldNotTell, QCoreApplication::translate("gw::Apps", "The installed packages could not be listed.")};
-        if (r.exitCode != 0)
-            return {CheckState::NotDone, {}};
-    }
-    return {CheckState::Done, {}};
+    const QStringList packageNames = packages(parseOsRelease(release.value_or(QByteArray())));
+    if (packageNames.isEmpty())
+        return {CheckState::Done, {}};
+    // One question for the whole list: rpm -q exits with the number of
+    // packages it did not find.
+    const CommandResult r = context.run(QStringList{QStringLiteral("rpm"), QStringLiteral("-q")} + packageNames);
+    if (!r.started || r.timedOut)
+        return {CheckState::CouldNotTell, QCoreApplication::translate("gw::Apps", "The installed packages could not be listed.")};
+    return {r.exitCode == 0 ? CheckState::Done : CheckState::NotDone, {}};
 }
 
 QList<Step> PackageItem::applySteps(const SystemIdentity &system, const CheckContext &) const

@@ -8,6 +8,10 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+// rpm -q with only package a installed: it exits with the number of
+// packages it did not find.
+const QByteArray kOnlyAInstalled = "n=0; shift; for p; do [ \"$p\" = a ] || n=$((n+1)); done; exit $n";
+
 class TstAppItems : public QObject
 {
     Q_OBJECT
@@ -62,11 +66,27 @@ private slots:
     void packageItemNeedsEveryPackage()
     {
         const gw::PackageItem item(QStringLiteral("dev-x"), "X", "Installs X.", {QStringLiteral("a"), QStringLiteral("b")});
-        fake(QStringLiteral("rpm"), "[ \"$2\" = a ] && exit 0; exit 1"); // a only
+        fake(QStringLiteral("rpm"), kOnlyAInstalled);
         QCOMPARE(item.check(context()).state, gw::CheckState::NotDone);
         fake(QStringLiteral("rpm"), "exit 0");
         QCOMPARE(item.check(context()).state, gw::CheckState::Done);
         QCOMPARE(item.applySteps(tumbleweed(), context())[0].argv, QStringList({"zypper", "-n", "install", "a", "b"}));
+    }
+
+    // GRND-0208: one rpm question for the whole list, not one per package.
+    // rpm -q exits with the number of packages it did not find.
+    void packageItemAsksRpmOnce()
+    {
+        const gw::PackageItem item(QStringLiteral("dev-z"), "Z", "Installs Z.",
+                                   {QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")});
+        const QString log = m_root.filePath(QStringLiteral("rpm-calls"));
+        const QByteArray missing = "n=0; shift; for p; do case \"$p\" in a|b) ;; *) n=$((n+1));; esac; done; exit $n";
+        fake(QStringLiteral("rpm"), "echo \"$*\" >> '" + log.toUtf8() + "'; " + missing);
+        QCOMPARE(item.check(context()).state, gw::CheckState::NotDone);
+        QFile calls(log);
+        QVERIFY(calls.open(QIODevice::ReadOnly));
+        QCOMPARE(calls.readAll(), QByteArray("-q a b c\n"));
+        QVERIFY(calls.remove());
     }
 
     // GRND-0081: a package Leap lacks is neither installed nor needed there.
@@ -77,7 +97,7 @@ private slots:
         const gw::SystemIdentity leap = gw::parseOsRelease("ID=opensuse-leap\nVERSION_ID=16.0\n");
         QCOMPARE(item.applySteps(tumbleweed(), context())[0].argv, QStringList({"zypper", "-n", "install", "a", "r"}));
         QCOMPARE(item.applySteps(leap, context())[0].argv, QStringList({"zypper", "-n", "install", "a"}));
-        fake(QStringLiteral("rpm"), "[ \"$2\" = a ] && exit 0; exit 1"); // a only
+        fake(QStringLiteral("rpm"), kOnlyAInstalled);
         QVERIFY(QDir().mkpath(m_root.filePath(QStringLiteral("etc"))));
         QFile release(m_root.filePath(QStringLiteral("etc/os-release")));
         QVERIFY(release.open(QIODevice::WriteOnly | QIODevice::Truncate));
