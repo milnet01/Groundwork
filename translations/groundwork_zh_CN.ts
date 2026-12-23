@@ -908,7 +908,7 @@
     </message>
     <message>
         <source>The whole drive for openSUSE, with a separate home</source>
-        <translation>整个驱动器用于 openSUSE，并单独分出 home</translation>
+        <translation>整个驱动器用于 openSUSE，并单独分出主目录</translation>
     </message>
     <message>
         <source>openSUSE in the free space beside Windows</source>
@@ -2440,7 +2440,7 @@
     <name>gw::WakeItem</name>
     <message>
         <source>Calmer wake from hibernation</source>
-        <translation>从休眠中更平静地唤醒</translation>
+        <translation>更平稳地从休眠中唤醒</translation>
     </message>
     <message>
         <source>Spreads out the maintenance jobs that were missed while the computer slept, so they no longer all start the moment it wakes.</source>

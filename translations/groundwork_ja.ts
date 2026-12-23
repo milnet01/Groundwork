@@ -207,7 +207,7 @@
     </message>
     <message>
         <source>Installs htop, which shows what is using the computer&apos;s memory and processor.</source>
-        <translation>コンピューターのメモリやプロセッサーを何が使っているかを表示する htop をインストールします。</translation>
+        <translation>コンピューターのメモリーやプロセッサーを何が使っているかを表示する htop をインストールします。</translation>
     </message>
     <message>
         <source>7-Zip</source>
@@ -908,7 +908,7 @@
     </message>
     <message>
         <source>The whole drive for openSUSE, with a separate home</source>
-        <translation>ドライブ全体を openSUSE に（home を分ける）</translation>
+        <translation>ドライブ全体を openSUSE に（ホームを分ける）</translation>
     </message>
     <message>
         <source>openSUSE in the free space beside Windows</source>
@@ -1133,7 +1133,7 @@
     </message>
     <message>
         <source>Flatpak did not list its app sources.</source>
-        <translation>Flatpak がアプリの入手元を一覧表示しませんでした。</translation>
+        <translation>Flatpak がアプリのソースを一覧表示しませんでした。</translation>
     </message>
     <message>
         <source>Flathub is not added yet.</source>
@@ -1214,7 +1214,7 @@
     </message>
     <message>
         <source>Keeps a small log of what is using the computer&apos;s memory whenever it runs short, so after a freeze the cause can be found.</source>
-        <translation>コンピューターのメモリが不足するたびに、何がメモリを使っているかを小さなログに記録し、フリーズ後に原因を突き止められるようにします。</translation>
+        <translation>コンピューターのメモリーが不足するたびに、何がメモリーを使っているかを小さなログに記録し、フリーズ後に原因を突き止められるようにします。</translation>
     </message>
     <message>
         <source>The service manager did not answer.</source>
@@ -1600,11 +1600,11 @@
     </message>
     <message>
         <source>How much memory the computer has could not be read.</source>
-        <translation>コンピューターのメモリ量を読み取れませんでした。</translation>
+        <translation>コンピューターのメモリー量を読み取れませんでした。</translation>
     </message>
     <message>
         <source>The swap space the computer wakes from is smaller than its memory, so it might not hold everything.</source>
-        <translation>復帰に使うスワップ領域がメモリより小さいため、すべてを保存できない可能性があります。</translation>
+        <translation>復帰に使うスワップ領域がメモリーより小さいため、すべてを保存できない可能性があります。</translation>
     </message>
     <message>
         <source>The sleep settings are not yet the ones this item sets.</source>
@@ -1662,7 +1662,7 @@
     </message>
     <message>
         <source>Room to hibernate sizes the swap to this computer&apos;s memory, %1. Preparing the drive for another computer? Build your own layout, with swap the size of that computer&apos;s memory.</source>
-        <translation>「休止状態用の領域」は、スワップをこのコンピューターのメモリ（%1）と同じサイズにします。別のコンピューター用にドライブを準備していますか？ 自分でレイアウトを作り、スワップをそのコンピューターのメモリと同じサイズにしてください。</translation>
+        <translation>「休止状態用の領域」は、スワップをこのコンピューターのメモリー（%1）と同じサイズにします。別のコンピューター用にドライブを準備していますか？ 自分でレイアウトを作り、スワップをそのコンピューターのメモリーと同じサイズにしてください。</translation>
     </message>
     <message>
         <source>Build my own layout</source>
@@ -2272,7 +2272,7 @@
     </message>
     <message>
         <source>Keeps programs in memory longer before moving them out to the slower disk.</source>
-        <translation>プログラムを低速なディスクへ移す前に、より長くメモリに留めます。</translation>
+        <translation>プログラムを低速なディスクへ移す前に、より長くメモリーに留めます。</translation>
     </message>
     <message>
         <source>The kernel&apos;s setting could not be read.</source>
@@ -2280,11 +2280,11 @@
     </message>
     <message>
         <source>Programs are moved out of memory to the disk early.</source>
-        <translation>プログラムが早い段階でメモリからディスクへ移されます。</translation>
+        <translation>プログラムが早い段階でメモリーからディスクへ移されます。</translation>
     </message>
     <message>
         <source>Keeping programs in memory longer</source>
-        <translation>プログラムをより長くメモリに留めています</translation>
+        <translation>プログラムをより長くメモリーに留めています</translation>
     </message>
 </context>
 <context>
@@ -2614,7 +2614,7 @@
     </message>
     <message>
         <source>Saved setups (groundwork-setup-*.tar)</source>
-        <translation>保存したセットアップ (groundwork-setup-*.tar)</translation>
+        <translation>保存したセットアップ（groundwork-setup-*.tar）</translation>
     </message>
     <message>
         <source>Ready to apply</source>
@@ -2753,7 +2753,7 @@
     </message>
     <message>
         <source>Not needed here.</source>
-        <translation>このコンピューターでは不要です。</translation>
+        <translation>ここでは不要です。</translation>
     </message>
     <message>
         <source>Skipped: %1 did not complete.</source>
@@ -2781,7 +2781,7 @@
     </message>
     <message>
         <source>The layout file could not be read.</source>
-        <translation>レイアウトファイルを読み込めませんでした。</translation>
+        <translation>レイアウトファイルを読み取れませんでした。</translation>
     </message>
     <message>
         <source>This is not the drive you chose: it may have been changed or unplugged.</source>

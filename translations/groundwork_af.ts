@@ -25,7 +25,7 @@
     </message>
     <message>
         <source>Installing Packman&apos;s video driver for AMD graphics</source>
-        <translation>Installeer tans Packman se videodrywer vir AMD-grafika</translation>
+        <translation>Besig om Packman se videodrywer vir AMD-grafika te installeer</translation>
     </message>
 </context>
 <context>
@@ -56,11 +56,11 @@
     </message>
     <message>
         <source>Installing Ants Terminal</source>
-        <translation>Ants Terminal word geïnstalleer</translation>
+        <translation>Besig om Ants Terminal te installeer</translation>
     </message>
     <message>
         <source>Making Ants Terminal the desktop&apos;s terminal</source>
-        <translation>Ants Terminal word die werkskerm se terminaal</translation>
+        <translation>Besig om Ants Terminal as die werkskerm se terminaal te stel</translation>
     </message>
 </context>
 <context>
@@ -684,7 +684,7 @@
     </message>
     <message>
         <source>Installing Claude Code</source>
-        <translation>Claude Code word geïnstalleer</translation>
+        <translation>Besig om Claude Code te installeer</translation>
     </message>
     <message>
         <source>Reading Groundwork&apos;s built-in signing key for Claude Code</source>
@@ -746,7 +746,7 @@
     </message>
     <message>
         <source>Switching the system to Packman&apos;s builds</source>
-        <translation>Skakel tans die stelsel oor na Packman se pakkette</translation>
+        <translation>Besig om die stelsel oor te skakel na Packman se pakkette</translation>
     </message>
     <message>
         <source>Installing the media codecs</source>
@@ -1255,7 +1255,7 @@
     </message>
     <message>
         <source>Installing game controller support and GameMode</source>
-        <translation>Ondersteuning vir speletjiebeheerders en GameMode word geïnstalleer</translation>
+        <translation>Besig om ondersteuning vir speletjiebeheerders en GameMode te installeer</translation>
     </message>
 </context>
 <context>
@@ -1707,7 +1707,7 @@
     </message>
     <message>
         <source>Limiting the size of the system log</source>
-        <translation>Die grootte van die stelsellog word beperk</translation>
+        <translation>Besig om die grootte van die stelsellog te beperk</translation>
     </message>
 </context>
 <context>
@@ -1856,7 +1856,7 @@
     </message>
     <message>
         <source>Switching NumLock on at the login screen</source>
-        <translation>NumLock word by die aanmeldskerm aangeskakel</translation>
+        <translation>Besig om NumLock by die aanmeldskerm aan te skakel</translation>
     </message>
 </context>
 <context>
@@ -1934,7 +1934,7 @@
     </message>
     <message>
         <source>Installing OneUp</source>
-        <translation>Installeer tans OneUp</translation>
+        <translation>Besig om OneUp te installeer</translation>
     </message>
 </context>
 <context>
@@ -2287,7 +2287,7 @@
     </message>
     <message>
         <source>Keeping programs in memory longer</source>
-        <translation>Programme word langer in die geheue gehou</translation>
+        <translation>Besig om programme langer in die geheue te hou</translation>
     </message>
 </context>
 <context>
@@ -2437,7 +2437,7 @@
     </message>
     <message>
         <source>Installing Virtual Machine Manager</source>
-        <translation>Installeer tans Virtual Machine Manager</translation>
+        <translation>Besig om Virtual Machine Manager te installeer</translation>
     </message>
 </context>
 <context>
@@ -2777,7 +2777,7 @@
     </message>
     <message>
         <source>Preparing a drive</source>
-        <translation>Berei &apos;n skyf voor</translation>
+        <translation>Besig om &apos;n skyf voor te berei</translation>
     </message>
     <message>
         <source>Nothing was written.</source>
@@ -2797,7 +2797,7 @@
     </message>
     <message>
         <source>Writing the partition table</source>
-        <translation>Skryf die partisietabel</translation>
+        <translation>Besig om die partisietabel te skryf</translation>
     </message>
     <message>
         <source>The drive may now be left without partitions; prepare it again.</source>
@@ -2809,7 +2809,7 @@
     </message>
     <message>
         <source>Formatting %1</source>
-        <translation>Formateer %1</translation>
+        <translation>Besig om %1 te formateer</translation>
     </message>
     <message>
         <source>The drive is partitioned but not fully formatted.</source>
@@ -2821,7 +2821,7 @@
     </message>
     <message>
         <source>In the installer, choose to use the existing partitions rather than its own proposal, and set each one as below.</source>
-        <translation>Kies in die installeerder om die bestaande partisies te gebruik eerder as sy eie voorstel, en stel elkeen soos hieronder.</translation>
+        <translation>Kies in die installeerder om eerder die bestaande partisies as sy eie voorstel te gebruik, en stel elkeen soos hieronder in.</translation>
     </message>
     <message>
         <source>Saving the setup</source>
@@ -2873,7 +2873,7 @@
     </message>
     <message>
         <source>Some files in these settings could not be read, so they were left out: %1.</source>
-        <translation>Sommige lêers in hierdie instellings kon nie gelees word nie, en is uitgelaat: %1.</translation>
+        <translation>Sommige lêers in hierdie instellings kon nie gelees word nie en is dus uitgelaat: %1.</translation>
     </message>
     <message>
         <source>These settings changed while they were saved, perhaps because the app was open: %1. Close it and save again to be sure.</source>
@@ -2941,7 +2941,7 @@
     </message>
     <message>
         <source>A part-copied folder is at %1. Delete it, then copy again.</source>
-        <translation>&apos;n Gedeeltelik gekopieerde vouer is by %1. Skrap dit, en kopieer dan weer.</translation>
+        <translation>&apos;n Gedeeltelik gekopieerde vouer is by %1. Vee dit uit en kopieer dan weer.</translation>
     </message>
     <message>
         <source>Copying failed: GitHub did not accept your sign-in, or could not be reached. Choose &quot;Copy your GitHub projects&quot; again to sign in again.</source>

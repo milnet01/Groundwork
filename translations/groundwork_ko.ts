@@ -908,7 +908,7 @@
     </message>
     <message>
         <source>The whole drive for openSUSE, with a separate home</source>
-        <translation>드라이브 전체를 openSUSE에, home 분리</translation>
+        <translation>드라이브 전체를 openSUSE에, 별도의 홈 파티션과 함께</translation>
     </message>
     <message>
         <source>openSUSE in the free space beside Windows</source>
@@ -1230,7 +1230,7 @@
     </message>
     <message>
         <source>Reading Groundwork&apos;s built-in freeze recorder script</source>
-        <translation>Groundwork에 내장된 멈춤 기록 스크립트 읽는 중</translation>
+        <translation>Groundwork에 내장된 멈춤 기록기 스크립트를 읽는 중</translation>
     </message>
 </context>
 <context>
@@ -1336,7 +1336,7 @@
     </message>
     <message>
         <source>Drive at %1</source>
-        <translation>%1의 드라이브</translation>
+        <translation>%1에 있는 드라이브</translation>
     </message>
     <message>
         <source>Shared folder %1: others may add files</source>
@@ -1693,7 +1693,7 @@
     </message>
     <message>
         <source>Keeps the system&apos;s log to at most 1 GB, deleting the oldest entries first, so it can never fill the drive.</source>
-        <translation>시스템 로그를 최대 1GB로 유지하고 가장 오래된 항목부터 삭제하여 드라이브가 가득 차지 않도록 합니다.</translation>
+        <translation>시스템 로그를 최대 1 GB로 유지하고 가장 오래된 항목부터 삭제하여 드라이브가 가득 차지 않도록 합니다.</translation>
     </message>
     <message>
         <source>It also deletes entries older than three months, and leaves at least 2 GB of the drive free.</source>
@@ -1701,7 +1701,7 @@
     </message>
     <message>
         <source>The system&apos;s log may grow larger than 1 GB.</source>
-        <translation>시스템 로그가 1GB보다 커질 수 있습니다.</translation>
+        <translation>시스템 로그가 1 GB보다 커질 수 있습니다.</translation>
     </message>
     <message>
         <source>Limiting the size of the system log</source>
@@ -2276,7 +2276,7 @@
     </message>
     <message>
         <source>The kernel&apos;s setting could not be read.</source>
-        <translation>커널 설정을 읽을 수 없었습니다.</translation>
+        <translation>커널 설정을 읽을 수 없습니다.</translation>
     </message>
     <message>
         <source>Programs are moved out of memory to the disk early.</source>
@@ -2299,7 +2299,7 @@
     </message>
     <message>
         <source>The kernel&apos;s setting could not be read.</source>
-        <translation>커널 설정을 읽을 수 없었습니다.</translation>
+        <translation>커널 설정을 읽을 수 없습니다.</translation>
     </message>
     <message>
         <source>The escape keys are switched off.</source>
@@ -2929,7 +2929,7 @@
     </message>
     <message>
         <source>git could not be set up to use your sign-in, so git push may ask for it. Copying goes on.</source>
-        <translation>git이 로그인 정보를 쓰도록 설정하지 못해, git push가 로그인을 물을 수 있습니다. 복사는 계속합니다.</translation>
+        <translation>git이 로그인 정보를 사용하도록 설정하지 못해 git push 시 로그인을 요청할 수 있습니다. 복사는 계속됩니다.</translation>
     </message>
     <message>
         <source>Already there, so it was left as it is.</source>

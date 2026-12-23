@@ -618,7 +618,7 @@
     </message>
     <message>
         <source>size unknown</source>
-        <translation>ubungakanani abaziwa</translation>
+        <translation>ubungakanani abukaziwa</translation>
     </message>
     <message>
         <source>The saved file could not be read.</source>
@@ -638,7 +638,7 @@
     </message>
     <message>
         <source>%1 is not carried: it has a setting “%2” that Groundwork cannot carry.</source>
-        <translation>I-%1 ayithwalwa: ineseti ethi “%2” i-Groundwork engenako ukuyithwala.</translation>
+        <translation>I-%1 ayithwalwa: inesetingi ethi “%2” i-Groundwork engenako ukuyithwala.</translation>
     </message>
     <message>
         <source>%1 is not carried: %2</source>
@@ -804,7 +804,7 @@
     </message>
     <message>
         <source>Use</source>
-        <translation>Usetyenziso</translation>
+        <translation>Ukusetyenziswa</translation>
     </message>
     <message>
         <source>Size</source>
@@ -1158,7 +1158,7 @@
     </message>
     <message>
         <source>This folder is already shared as %1.</source>
-        <translation>Le folda sele yabelwana njengo-%1.</translation>
+        <translation>Le folda sele yabelwana njenge-%1.</translation>
     </message>
     <message>
         <source>This folder is already on the list.</source>
@@ -1174,7 +1174,7 @@
     </message>
     <message>
         <source>Remove %1</source>
-        <translation>Susa u-%1</translation>
+        <translation>Susa i-%1</translation>
     </message>
     <message>
         <source>Choose a folder to share</source>
@@ -1232,7 +1232,7 @@
     </message>
     <message>
         <source>Reading Groundwork&apos;s built-in freeze recorder script</source>
-        <translation>Kufundwa iskripthi esakhelwe ngaphakathi kwi-Groundwork esirekhoda ukuma</translation>
+        <translation>Kufundwa iskripthi esakhelwe ngaphakathi kwi-Groundwork esirekhoda ukukhenkceza</translation>
     </message>
 </context>
 <context>
@@ -2421,7 +2421,7 @@
     </message>
     <message>
         <source>The processor&apos;s details could not be read.</source>
-        <translation>Iinkcukacha zeprosesa azikwazanga kufundwa.</translation>
+        <translation>Iinkcukacha zeprosesa azikwazanga ukufundwa.</translation>
     </message>
     <message>
         <source>This computer&apos;s processor cannot run virtual machines.</source>
@@ -2694,7 +2694,7 @@
     </message>
     <message>
         <source>&lt; &amp;Back</source>
-        <translation>&lt; &amp;Emva</translation>
+        <translation>&lt; &amp;Buyela umva</translation>
     </message>
     <message>
         <source>&amp;Next &gt;</source>

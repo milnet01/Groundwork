@@ -854,7 +854,7 @@
     </message>
     <message>
         <source>Groundwork prepares one drive. A drive in use cannot be chosen.</source>
-        <translation>Groundwork एक ड्राइव तैयार करता है। उपयोग में चल रही ड्राइव नहीं चुनी जा सकती।</translation>
+        <translation>Groundwork एक ड्राइव तैयार करता है। जिस ड्राइव का उपयोग हो रहा है, उसे नहीं चुना जा सकता।</translation>
     </message>
     <message>
         <source>Look again</source>
@@ -2634,7 +2634,7 @@
     </message>
     <message>
         <source>These run in this order after one password.</source>
-        <translation>ये एक पासवर्ड के बाद इसी क्रम में चलेंगे।</translation>
+        <translation>ये एक पासवर्ड डालने के बाद इसी क्रम में चलेंगे।</translation>
     </message>
     <message>
         <source>Something you switched on still needs a value, such as a folder to share. Go back and fill it in.</source>
@@ -2841,7 +2841,7 @@
     </message>
     <message>
         <source>The folder to save in was not found.</source>
-        <translation>सेव करने के लिए चुना गया फ़ोल्डर नहीं मिला।</translation>
+        <translation>जिस फ़ोल्डर में सेव करना है वह नहीं मिला।</translation>
     </message>
     <message>
         <source>%1 is no longer in the home folder.</source>

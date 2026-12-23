@@ -721,11 +721,11 @@
     <name>gw::CodecsItem</name>
     <message>
         <source>Media codecs</source>
-        <translation>媒體轉碼器</translation>
+        <translation>媒體編解碼器</translation>
     </message>
     <message>
         <source>Adds the Packman software source, trusts its signing key, switches the system to Packman&apos;s builds, and installs the codecs that let videos and music play, in the browser too.</source>
-        <translation>新增 Packman 軟體來源，信任其簽署金鑰，將系統切換為 Packman 的套件，並安裝讓影片和音樂能夠播放的轉碼器，瀏覽器中也可以。</translation>
+        <translation>新增 Packman 軟體來源，信任其簽署金鑰，將系統切換為 Packman 的套件，並安裝讓影片和音樂能夠播放的編解碼器，瀏覽器中也可以。</translation>
     </message>
     <message>
         <source>The installed packages could not be listed.</source>
@@ -733,7 +733,7 @@
     </message>
     <message>
         <source>Packman is added, but the codecs are not installed from it yet.</source>
-        <translation>已新增 Packman，但尚未從中安裝轉碼器。</translation>
+        <translation>已新增 Packman，但尚未從中安裝編解碼器。</translation>
     </message>
     <message>
         <source>Packman&apos;s full software source is not added yet.</source>
@@ -749,7 +749,7 @@
     </message>
     <message>
         <source>Installing the media codecs</source>
-        <translation>正在安裝媒體轉碼器</translation>
+        <translation>正在安裝媒體編解碼器</translation>
     </message>
 </context>
 <context>
@@ -908,7 +908,7 @@
     </message>
     <message>
         <source>The whole drive for openSUSE, with a separate home</source>
-        <translation>整個磁碟機給 openSUSE，並另外分出 home</translation>
+        <translation>整個磁碟機給 openSUSE，並另外分出獨立的家目錄</translation>
     </message>
     <message>
         <source>openSUSE in the free space beside Windows</source>
@@ -1214,7 +1214,7 @@
     </message>
     <message>
         <source>Keeps a small log of what is using the computer&apos;s memory whenever it runs short, so after a freeze the cause can be found.</source>
-        <translation>每當電腦記憶體不足時，記錄一份關於記憶體被誰占用的小日誌，以便在當機後能找出原因。</translation>
+        <translation>每當電腦記憶體不足時，記錄一份關於記憶體被誰佔用的小日誌，以便在當機後能找出原因。</translation>
     </message>
     <message>
         <source>The service manager did not answer.</source>
@@ -1359,7 +1359,7 @@
     </message>
     <message>
         <source>Hidden folders in your home folder hold settings. Choose another.</source>
-        <translation>您家目錄資料夾中的隱藏資料夾包含設定。請選擇另一個。</translation>
+        <translation>您個人資料夾中的隱藏資料夾包含設定。請選擇另一個。</translation>
     </message>
     <message>
         <source>This folder is reached through a link that cannot be followed. Choose another.</source>
@@ -1514,7 +1514,7 @@
     </message>
     <message>
         <source>Copy the code</source>
-        <translation>複製代碼</translation>
+        <translation>複製驗證碼</translation>
     </message>
     <message>
         <source>Open the browser</source>
@@ -1522,7 +1522,7 @@
     </message>
     <message>
         <source>GitHub shows a page asking for a one-time code. Groundwork never sees your password.</source>
-        <translation>GitHub 會顯示一個要求輸入一次性代碼的頁面。Groundwork 永遠看不到您的密碼。</translation>
+        <translation>GitHub 會顯示一個要求輸入一次性驗證碼的頁面。Groundwork 永遠看不到您的密碼。</translation>
     </message>
     <message>
         <source>Waiting for GitHub…</source>
@@ -1530,7 +1530,7 @@
     </message>
     <message>
         <source>Open the browser, enter this code, and approve Groundwork&apos;s sign-in there. This page moves on by itself.</source>
-        <translation>開啟瀏覽器，輸入這個代碼，然後在那裡核准 Groundwork 的登入。此頁面會自動繼續。</translation>
+        <translation>開啟瀏覽器，輸入這組驗證碼，然後在那裡核准 Groundwork 的登入。此頁面會自動繼續。</translation>
     </message>
     <message>
         <source>Signing in did not finish. Press the button to try again.</source>
@@ -1542,7 +1542,7 @@
     </message>
     <message>
         <source>No password store was found, so your GitHub sign-in is kept in a plain file in your home folder.</source>
-        <translation>找不到密碼儲存區，所以您的 GitHub 登入資訊保存在家目錄中的一個普通檔案裡。</translation>
+        <translation>找不到密碼儲存區，所以您的 GitHub 登入資訊保存在個人資料夾中的一個一般檔案裡。</translation>
     </message>
     <message>
         <source>Signed in. Reading your projects…</source>
@@ -1588,7 +1588,7 @@
     </message>
     <message>
         <source>Secure Boot is on, and it stops the computer hibernating.</source>
-        <translation>安全開機已開啟，它會阻止電腦休眠。</translation>
+        <translation>Secure Boot 已開啟，它會阻止電腦休眠。</translation>
     </message>
     <message>
         <source>This computer cannot hibernate.</source>
@@ -1779,11 +1779,11 @@
     </message>
     <message>
         <source>Your home folder holds keys and passwords, so it cannot be shared whole. Choose a folder inside it.</source>
-        <translation>您的家目錄資料夾包含金鑰和密碼，因此無法整個共用。請選擇其中的資料夾。</translation>
+        <translation>您的個人資料夾包含金鑰和密碼，因此無法整個共用。請選擇其中的資料夾。</translation>
     </message>
     <message>
         <source>Hidden folders in your home folder hold settings and keys, so they cannot be shared.</source>
-        <translation>您家目錄資料夾中的隱藏資料夾包含設定和金鑰，因此無法共用。</translation>
+        <translation>您個人資料夾中的隱藏資料夾包含設定和金鑰，因此無法共用。</translation>
     </message>
     <message>
         <source>Share folders on the network</source>

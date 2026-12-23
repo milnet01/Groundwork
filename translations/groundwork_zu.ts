@@ -726,7 +726,7 @@
     </message>
     <message>
         <source>Adds the Packman software source, trusts its signing key, switches the system to Packman&apos;s builds, and installs the codecs that let videos and music play, in the browser too.</source>
-        <translation>Yengeza umthombo wesofthiwe i-Packman, yethembe ukhiye wayo wokusayina, ishintshele uhlelo emaphaketheni e-Packman, bese ifaka ama-codec avumela amavidiyo nomculo ukuthi kudlale, nasesipheqululini.</translation>
+        <translation>Yengeza umthombo wesofthiwe we-Packman, yethembe ukhiye wayo wokusayina, ishintshele uhlelo emaphaketheni e-Packman, bese ifaka ama-codec avumela amavidiyo nomculo ukuthi kudlale, nasesipheqululini.</translation>
     </message>
     <message>
         <source>The installed packages could not be listed.</source>
@@ -1848,7 +1848,7 @@
     </message>
     <message>
         <source>The login screen is not SDDM, the one this sets up.</source>
-        <translation>Isikrini sokungena akusona i-SDDM, okuyiso lokhu okusisetha.</translation>
+        <translation>Isikrini sokungena akusona i-SDDM, okuyiyona esethwa yilokhu.</translation>
     </message>
     <message>
         <source>NumLock is not switched on at the login screen.</source>
@@ -1863,15 +1863,15 @@
     <name>gw::NvidiaItem</name>
     <message>
         <source>NVIDIA graphics driver</source>
-        <translation>Umshayeli wemifanekiso we-NVIDIA</translation>
+        <translation>Umshayeli wamagrafiki we-NVIDIA</translation>
     </message>
     <message>
         <source>Installs NVIDIA&apos;s driver for this graphics card, which accepts NVIDIA&apos;s licence. It takes effect after a restart.</source>
-        <translation>Ifaka umshayeli we-NVIDIA waleli khadi lemifanekiso, okusho ukwamukela ilayisensi ye-NVIDIA. Uqala ukusebenza ngemuva kokuqala kabusha.</translation>
+        <translation>Ifaka umshayeli we-NVIDIA waleli khadi lamagrafiki, okusho ukwamukela ilayisensi ye-NVIDIA. Uqala ukusebenza ngemuva kokuqala kabusha.</translation>
     </message>
     <message>
         <source>No NVIDIA graphics card was found.</source>
-        <translation>Alitholakalanga ikhadi lemifanekiso le-NVIDIA.</translation>
+        <translation>Alitholakalanga ikhadi lamagrafiki le-NVIDIA.</translation>
     </message>
     <message>
         <source>This NVIDIA card is too old for NVIDIA&apos;s current drivers; the built-in driver is used.</source>
@@ -1945,7 +1945,7 @@
     </message>
     <message>
         <source>Adding the Packman software source</source>
-        <translation>Kungezwa umthombo wesofthiwe i-Packman</translation>
+        <translation>Kungezwa umthombo wesofthiwe we-Packman</translation>
     </message>
     <message>
         <source>Reading Packman&apos;s software list</source>
@@ -2417,7 +2417,7 @@
     </message>
     <message>
         <source>Installs Virtual Machine Manager, which runs other operating systems in a window. It is ready after a restart.</source>
-        <translation>Ifaka i-Virtual Machine Manager, esebenzisa ezinye izinhlelo zokusebenza ewindini. Isilungile ngemuva kokuqala kabusha.</translation>
+        <translation>Ifaka i-Virtual Machine Manager, esebenzisa ezinye izistimu zokusebenza ewindini. Isilungile ngemuva kokuqala kabusha.</translation>
     </message>
     <message>
         <source>The processor&apos;s details could not be read.</source>
@@ -2945,7 +2945,7 @@
     </message>
     <message>
         <source>Copying failed: GitHub did not accept your sign-in, or could not be reached. Choose &quot;Copy your GitHub projects&quot; again to sign in again.</source>
-        <translation>Ukukopisha kuhlulekile: I-GitHub ayikwamukelanga ukungena kwakho, noma ayitholakalanga. Khetha futhi “Kopisha amaphrojekthi akho e-GitHub” ukuze ungene futhi.</translation>
+        <translation>Ukukopisha kuhlulekile: I-GitHub ayikwamukelanga ukungena kwakho, noma ayifinyeleleki. Khetha futhi “Kopisha amaphrojekthi akho e-GitHub” ukuze ungene futhi.</translation>
     </message>
 </context>
 </TS>
