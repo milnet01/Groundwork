@@ -366,15 +366,21 @@ QList<SettingsRow> gatherSettings(const CheckContext &context, const QString &ho
         if (context.fileExists(home + QLatin1Char('/') + path))
             entries << path;
     }
-    entries.removeIf([](const QString &entry) { return !isSettingsPath(entry); });
+    // tar saves only files, folders and links; a leftover socket or pipe
+    // would get no member, and the saved file would read as missing it.
+    entries.removeIf([&home](const QString &entry) {
+        const QFileInfo info(home + QLatin1Char('/') + entry);
+        return !isSettingsPath(entry) || !(info.isSymLink() || info.isFile() || info.isDir());
+    });
 
     QList<SettingsRow> rows = groupSettings(entries);
     if (rows.isEmpty())
         return rows;
     // One du for every path, for bytes and then for entries. It exits 1
-    // when part of a folder is unreadable, and still prints the rest.
+    // when part of a folder is unreadable, and still prints the rest. -l
+    // (in -sl) counts links, or a second name for one file is not printed.
     auto du = [&](const QString &what) {
-        QStringList argv{QStringLiteral("du"), QStringLiteral("-s"), what, QStringLiteral("--")};
+        QStringList argv{QStringLiteral("du"), QStringLiteral("-sl"), what, QStringLiteral("--")};
         for (const QString &entry : std::as_const(entries))
             argv << home + QLatin1Char('/') + entry;
         const CommandResult r = context.run(argv, kCarryTimeoutMs);
@@ -717,7 +723,10 @@ QString membersProblem(const QStringList &members, const Manifest &manifest)
 QStringList createArguments(const QString &partial, const QString &stateDir, const QString &home)
 {
     // An unreadable file is left out with a warning, not a failure (GRND-0085).
+    // A name holding a control character, a line break say, could not be
+    // listed back as one name, so it is left out too.
     return {QStringLiteral("--create"), QStringLiteral("--format=posix"), QStringLiteral("--ignore-failed-read"),
+            QStringLiteral("--exclude=*[[:cntrl:]]*"),
             QStringLiteral("--file"), partial, QStringLiteral("-C"), stateDir, kManifestName, QStringLiteral("-C"), home,
             QStringLiteral("--verbatim-files-from"), QStringLiteral("--null"), QStringLiteral("--files-from=-")};
 }

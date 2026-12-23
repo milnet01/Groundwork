@@ -4,6 +4,7 @@
 // saved file becomes, restored with the same real tar.
 #include "carry/carry.h"
 #include "carry/carrieditems.h"
+#include "core/folderlist.h"
 #include "items/catalogue.h"
 
 #include <QDir>
@@ -14,6 +15,10 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <cstring>
+
+#include <sys/socket.h>
+#include <sys/un.h>
 #include <unistd.h>
 
 namespace {
@@ -1308,6 +1313,87 @@ private slots:
         gw::Manifest down = file;
         down.flatpaks[2].installation = QStringLiteral("user");
         QVERIFY(gw::notInFile(down, file).contains(QLatin1String("com.spotify.Client")));
+    }
+    // GRND-0214 (V-156): a control character anywhere in a settings path
+    // refuses it, even when the path is otherwise good.
+    void aControlCharacterRefusesASettingsPath()
+    {
+        for (const char *bad : {".config/a\x01b", ".config/a\tb", ".config/a\x7f", ".ssh\r"})
+            QVERIFY2(!gw::isSettingsPath(QString::fromLatin1(bad)), bad);
+    }
+
+    // GRND-0214 (V-157): the computer's name is cut to safe characters, and
+    // a name with none left becomes "computer".
+    void anUnsafeComputerNameIsCutDown()
+    {
+        const QDate day(2026, 10, 19);
+        QCOMPARE(gw::setupFileName(QStringLiteral("a/b c;d"), day), QStringLiteral("groundwork-setup-abcd-2026-10-19.tar"));
+        QCOMPARE(gw::setupFileName(QString(), day), QStringLiteral("groundwork-setup-computer-2026-10-19.tar"));
+        QCOMPARE(gw::setupFileName(QStringLiteral("//"), day), QStringLiteral("groundwork-setup-computer-2026-10-19.tar"));
+        QCOMPARE(gw::setupFileName(QStringLiteral("püc"), day), QStringLiteral("groundwork-setup-pc-2026-10-19.tar"));
+    }
+
+    // GRND-0214 (V-158): a list with no format, or format 0, is not a
+    // setup file; a share listed twice, or past the limit, is skipped.
+    void aMissingFormatOrTooManySharesIsHandled()
+    {
+        QJsonObject json = gw::manifestJson(homeAndManifest());
+        QString why;
+        QStringList skipped;
+        json.remove("format");
+        QVERIFY(!gw::readManifest(json, &why, &skipped));
+        QVERIFY2(why.contains(QLatin1String("not a Groundwork setup file")), qPrintable(why));
+        json.insert("format", 0);
+        why.clear();
+        QVERIFY(!gw::readManifest(json, &why, &skipped));
+        QVERIFY2(why.contains(QLatin1String("not a Groundwork setup file")), qPrintable(why));
+
+        json.insert("format", 1);
+        QJsonArray shares{QJsonObject{{"path", "/mnt/Games/Music"}, {"write", true}},
+                          QJsonObject{{"path", "/mnt/Games/Music"}, {"write", false}}};
+        for (int i = 0; i < gw::kMaxListedFolders; ++i)
+            shares.append(QJsonObject{{"path", QStringLiteral("/mnt/Games/F%1").arg(i)}, {"write", false}});
+        json.insert("shares", shares);
+        skipped.clear();
+        const std::optional<gw::Manifest> m = gw::readManifest(json, &why, &skipped);
+        QVERIFY2(m, qPrintable(why));
+        QCOMPARE(m->shares.size(), qsizetype(gw::kMaxListedFolders));
+        QCOMPARE(m->shares.first(), (gw::CarriedShare{QStringLiteral("/mnt/Games/Music"), true}));
+        QCOMPARE(skipped.size(), 2); // the repeat, and the one past the limit
+    }
+
+    // GRND-0213 (V-057): two names for one file each get a size; du prints
+    // a hard link's second name only when told to count links.
+    void aSettingWithAHardLinkIsSized()
+    {
+        writeFile(home(QStringLiteral(".config/dolphinrc")), "[General]\n");
+        QVERIFY(::link(home(QStringLiteral(".config/dolphinrc")).toLocal8Bit().constData(),
+                       home(QStringLiteral(".config/someapp")).toLocal8Bit().constData()) == 0);
+        const QList<gw::SettingsRow> rows = gw::gatherSettings(gw::CheckContext(gw::FileReader()), m_home);
+        QCOMPARE(rows.size(), 2);
+        for (const gw::SettingsRow &row : rows)
+            QVERIFY2(row.bytes >= 0, qPrintable(row.name));
+    }
+
+    // GRND-0215 (V-060): a leftover socket is not a setting tar can save,
+    // so it is not offered.
+    void aSocketIsNotOffered()
+    {
+        writeFile(home(QStringLiteral(".config/dolphinrc")), "x");
+        const QByteArray path = home(QStringLiteral(".config/app.socket")).toLocal8Bit();
+        sockaddr_un address{};
+        address.sun_family = AF_UNIX;
+        QVERIFY(size_t(path.size()) < sizeof address.sun_path);
+        std::memcpy(address.sun_path, path.constData(), size_t(path.size()));
+        const int fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
+        QVERIFY(fd >= 0);
+        const bool bound = ::bind(fd, reinterpret_cast<const sockaddr *>(&address), sizeof address) == 0;
+        ::close(fd);
+        QVERIFY(bound);
+        QStringList offered;
+        for (const gw::SettingsRow &row : gw::gatherSettings(gw::CheckContext(gw::FileReader()), m_home))
+            offered << row.paths;
+        QCOMPARE(offered, QStringList{QStringLiteral(".config/dolphinrc")});
     }
 };
 

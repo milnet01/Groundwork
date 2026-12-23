@@ -523,6 +523,16 @@ private slots:
         QVERIFY(!result.detail.isEmpty());
         QVERIFY(list.isEmpty());
     }
+    // GRND-0221 (V-080): a share's folder written with a slash at the end,
+    // in quotes, or under Samba's other name for path, is still that folder.
+    void aShareWrittenAnotherWayHoldsItsFolder()
+    {
+        fixture(kConf, "[A]\n   path = /mnt/A/\n[B]\n   path = \"/mnt/B\"\n[C]\n   directory = /mnt/C\n");
+        const gw::CheckResult r = m_item.check(context());
+        QCOMPARE(r.heldFolders.value(QStringLiteral("/mnt/A")), QStringLiteral("A"));
+        QCOMPARE(r.heldFolders.value(QStringLiteral("/mnt/B")), QStringLiteral("B"));
+        QCOMPARE(r.heldFolders.value(QStringLiteral("/mnt/C")), QStringLiteral("C"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TstNetworkSharesItem)

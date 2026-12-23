@@ -30,6 +30,12 @@ public:
     static QStringList shareNames(const QStringList &paths, const QStringList &taken);
     // Samba's own sections, and those a package's smb.conf brings.
     static bool isReservedName(const QString &name);
+    // A share's folder as Samba reads it: quotes dropped, and no slash at
+    // the end, so "/mnt/A/" and "/mnt/A" are one folder.
+    static QString sharePath(const QString &written);
+    // The folders Groundwork shares now, as a value; only its own file is
+    // read, not the services the check asks about.
+    static QString sharedFolders(const CheckContext &context);
 
 private:
     // The rules on a path as written (spec 4.3).

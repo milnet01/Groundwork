@@ -788,6 +788,126 @@ private slots:
         for (const QString &id : {gw::kCarriedFirewallId, gw::kCarriedPrintersId, gw::kCarriedMountsId})
             QVERIFY(gw::isCarriedId(id));
     }
+
+    // GRND-0213 (V-051): "auto" may mount a btrfs sub-volume, which is part
+    // of the system drive, so a sub-volume line never travels.
+    void aSubvolumeLineOfAnyTypeIsNotCarried()
+    {
+        QVERIFY(!gw::isCarriedMount({QStringLiteral("UUID=1"), QStringLiteral("/mnt/a"), QStringLiteral("auto"),
+                                     QStringLiteral("subvol=@home")}));
+        QVERIFY(!gw::isCarriedMount({QStringLiteral("UUID=1"), QStringLiteral("/mnt/a"), QStringLiteral("auto"),
+                                     QStringLiteral("nofail,subvolid=256")}));
+    }
+
+    // GRND-0213 (V-052): two kept drives wanting one folder clash with each
+    // other; only the first is added, the second is named.
+    void keptDrivesThatClashAreNotBothAdded()
+    {
+        writeFile(m_root + QStringLiteral("/dev/disk/by-uuid/11111111-0000-0000-0000-000000000001"), "");
+        writeFile(m_root + QStringLiteral("/dev/disk/by-uuid/22222222-0000-0000-0000-000000000002"), "");
+        gw::Manifest kept;
+        kept.mounts = {{QStringLiteral("UUID=11111111-0000-0000-0000-000000000001"), QStringLiteral("/mnt/Data"),
+                        QStringLiteral("ext4"), QStringLiteral("nofail")},
+                       {QStringLiteral("UUID=22222222-0000-0000-0000-000000000002"), QStringLiteral("/mnt/Data"),
+                        QStringLiteral("ext4"), QStringLiteral("nofail")}};
+        const gw::CarriedItems carried = gw::carriedItems(kept, QStringLiteral("/data/saved.tar"), catalogue);
+        const gw::Item *item = itemIn(carried, gw::kCarriedMountsId);
+        QVERIFY(item);
+        const QList<gw::Step> steps = item->applySteps({}, context());
+        QVERIFY(steps.size() > 1);
+        const QString lines = QString::fromUtf8(steps[1].input);
+        QCOMPARE(lines.count(QLatin1String("/mnt/Data")), 1);
+        QVERIFY2(lines.contains(QLatin1String("11111111")), qPrintable(lines));
+        QVERIFY2(item->check(context()).detail.contains(QLatin1String("/mnt/Data")), "the second drive is named");
+    }
+
+    // GRND-0213 (V-053): mount reads the last of nofail and fail, so a kept
+    // "fail" is dropped and nofail always stands.
+    void aKeptFailOptionCannotCancelNofail()
+    {
+        writeFile(m_root + QStringLiteral("/dev/disk/by-uuid/11111111-0000-0000-0000-000000000001"), "");
+        gw::Manifest kept;
+        kept.mounts = {{QStringLiteral("UUID=11111111-0000-0000-0000-000000000001"), QStringLiteral("/mnt/Data"),
+                        QStringLiteral("ext4"), QStringLiteral("nofail,noatime,fail")}};
+        const gw::CarriedItems carried = gw::carriedItems(kept, QStringLiteral("/data/saved.tar"), catalogue);
+        const gw::Item *item = itemIn(carried, gw::kCarriedMountsId);
+        QVERIFY(item);
+        const QList<gw::Step> steps = item->applySteps({}, context());
+        QVERIFY(steps.size() > 1);
+        const QString line = QString::fromUtf8(steps[1].input).split(QLatin1Char('\n')).filter(QLatin1String("/mnt/Data")).value(0);
+        const QStringList options = line.split(QLatin1Char(' ')).value(3).split(QLatin1Char(','));
+        QVERIFY2(options.contains(QLatin1String("nofail")) && !options.contains(QLatin1String("fail")), qPrintable(line));
+    }
+
+    // GRND-0213 (V-056): a line the owner commented out is a choice: that
+    // drive or folder is not added again.
+    void aDriveSwitchedOffInTheListIsNotAddedAgain()
+    {
+        writeFile(m_root + QStringLiteral("/dev/disk/by-uuid/11111111-0000-0000-0000-000000000001"), "");
+        writeFile(m_root + QStringLiteral("/etc/fstab"), "#UUID=11111111-0000-0000-0000-000000000001 /mnt/Data ext4 nofail 0 0\n");
+        gw::Manifest kept;
+        kept.mounts = {{QStringLiteral("UUID=11111111-0000-0000-0000-000000000001"), QStringLiteral("/mnt/Data"),
+                        QStringLiteral("ext4"), QStringLiteral("nofail")}};
+        const gw::CarriedItems carried = gw::carriedItems(kept, QStringLiteral("/data/saved.tar"), catalogue);
+        const gw::Item *item = itemIn(carried, gw::kCarriedMountsId);
+        QVERIFY(item);
+        QCOMPARE(item->check(context()).state, gw::CheckState::Done);
+        QVERIFY(item->applySteps({}, context()).isEmpty());
+    }
+
+    // GRND-0213 (V-054): Samba's other spellings of guest ok and writable
+    // mean the same share.
+    void sharesWrittenWithOtherSpellingsAreCarried()
+    {
+        const QByteArray conf = "[Music]\n   path = /mnt/Games/Music\n   public = yes\n   write ok = yes\n"
+                                "[Films]\n   directory = /mnt/Games/Films\n   guest ok = yes\n";
+        const gw::FoundShares found = gw::carriedShares(conf, {});
+        QCOMPARE(found.shares, (QList<gw::CarriedShare>{{QStringLiteral("/mnt/Games/Music"), true},
+                                                        {QStringLiteral("/mnt/Games/Films"), false}}));
+        QVERIFY2(found.notCarried.isEmpty(), qPrintable(found.notCarried.join(QLatin1Char('\n'))));
+    }
+
+    // GRND-0213 (V-155): the folders Groundwork shares are read from its own
+    // file, without the sharing check's service questions, so they are
+    // found even when the service manager does not answer.
+    void sharedFoldersAreGatheredWithoutTheServiceCheck()
+    {
+        QVERIFY(QFile::remove(m_bin + QStringLiteral("/systemctl")));
+        writeFile(m_root + QStringLiteral("/etc/samba/groundwork-shares.conf"),
+                  "[global]\n[Music]\n   path = /mnt/Games/Music\n   read only = no\n");
+        qputenv("PATH", m_bin.toUtf8());
+        gw::Gathered found;
+        gw::gatherSystem(context(), &found);
+        QCOMPARE(found.shares, (QList<gw::CarriedShare>{{QStringLiteral("/mnt/Games/Music"), true}}));
+    }
+
+    // GRND-0214 (V-160): classes.conf may hold a password, so it is written
+    // for root alone and then handed to cupsd's group.
+    void classesConfIsWrittenForRootAndCups()
+    {
+        tarLists({{'-', QStringLiteral(".groundwork-system/printers/printers.conf")},
+                  {'-', QStringLiteral(".groundwork-system/printers/classes.conf")}});
+        const QList<gw::Step> steps = stepsOf(gw::kPrintersPart, true);
+        const qsizetype write = stepIndex(steps, QStringLiteral("install --backup=numbered -m 0600 -- /dev/stdin /etc/cups/classes.conf"));
+        const qsizetype owner = stepIndex(steps, QStringLiteral("chown root:lp /etc/cups/classes.conf"));
+        QVERIFY2(write >= 0 && owner > write, qPrintable(QStringLiteral("%1 %2").arg(write).arg(owner)));
+    }
+
+    // GRND-0214 (V-161): a long list of names shows ten, then how many more.
+    void aLongListOfDrivesIsShortened()
+    {
+        gw::Manifest kept;
+        for (int i = 0; i < 12; ++i)
+            kept.mounts << gw::CarriedMount{QStringLiteral("UUID=%1").arg(i), QStringLiteral("/mnt/Absent%1").arg(i),
+                                            QStringLiteral("ext4"), QStringLiteral("nofail")};
+        const gw::CarriedItems carried = gw::carriedItems(kept, QStringLiteral("/data/saved.tar"), catalogue);
+        const gw::Item *item = itemIn(carried, gw::kCarriedMountsId);
+        QVERIFY(item);
+        const QString detail = item->check(context()).detail;
+        QVERIFY2(detail.contains(QLatin1String("and 2 more")), qPrintable(detail));
+        QVERIFY2(detail.contains(QLatin1String("/mnt/Absent9")) && !detail.contains(QLatin1String("/mnt/Absent10")),
+                 qPrintable(detail));
+    }
 };
 
 QTEST_GUILESS_MAIN(TstCarrySystem)

@@ -49,8 +49,8 @@ QList<Section> readSections(const QByteArray &text)
         } else if (!sections.isEmpty() && !line.startsWith(QLatin1Char('#')) && !line.startsWith(QLatin1Char(';'))) {
             const QString key = line.section(QLatin1Char('='), 0, 0).trimmed().toLower();
             const QString setting = line.section(QLatin1Char('='), 1).trimmed();
-            if (key == QLatin1String("path"))
-                sections.last().path = setting;
+            if (key == QLatin1String("path") || key == QLatin1String("directory")) // Samba's two names for it
+                sections.last().path = NetworkSharesItem::sharePath(setting);
             else if (key == QLatin1String("read only"))
                 sections.last().readOnly = setting.toLower() != QLatin1String("no");
         }
@@ -108,6 +108,19 @@ QByteArray sharesFileText(const QList<ListedFolder> &folders, const QStringList 
     return text;
 }
 } // namespace
+
+QString NetworkSharesItem::sharePath(const QString &written)
+{
+    QString path = written;
+    if (path.size() >= 2 && path.startsWith(QLatin1Char('"')) && path.endsWith(QLatin1Char('"')))
+        path = path.mid(1, path.size() - 2);
+    return path.isEmpty() ? path : QDir::cleanPath(path);
+}
+
+QString NetworkSharesItem::sharedFolders(const CheckContext &context)
+{
+    return appliedValue(context.readFile(kShares).value_or(QByteArray()));
+}
 
 bool NetworkSharesItem::isReservedName(const QString &name)
 {

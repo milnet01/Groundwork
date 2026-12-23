@@ -56,15 +56,16 @@ QList<ShareSection> readShareSections(const QByteArray &smbConf)
         const QString key = line.section(QLatin1Char('='), 0, 0).trimmed().toLower();
         const QString value = line.section(QLatin1Char('='), 1).trimmed();
         ShareSection &section = sections.last();
-        if (key == QLatin1String("path"))
-            section.path = value;
-        else if (key == QLatin1String("guest ok"))
+        // Samba takes each setting under more than one name.
+        if (key == QLatin1String("path") || key == QLatin1String("directory"))
+            section.path = NetworkSharesItem::sharePath(value);
+        else if (key == QLatin1String("guest ok") || key == QLatin1String("public"))
             section.guestOk = isTrue(value);
         // One setting under two names: the last line decides, as testparm
         // reads it (GRND-0132).
         else if (key == QLatin1String("read only"))
             section.write = isFalse(value);
-        else if (key == QLatin1String("writable") || key == QLatin1String("writeable"))
+        else if (key == QLatin1String("writable") || key == QLatin1String("writeable") || key == QLatin1String("write ok"))
             section.write = isTrue(value);
         else if (key == QLatin1String("valid users") || key == QLatin1String("invalid users")
                  || key == QLatin1String("hosts allow") || key == QLatin1String("hosts deny")
@@ -194,8 +195,9 @@ bool isCarriedMount(const CarriedMount &mount)
         QStringLiteral("vfat"), QStringLiteral("xfs")};
     if (!localTypes.contains(mount.fstype))
         return false;
+    // "auto" may mount a btrfs sub-volume too, so any type with one stays.
     const QString lower = mount.options.toLower();
-    if (mount.fstype == QLatin1String("btrfs") && lower.contains(QLatin1String("subvol")))
+    if (lower.contains(QLatin1String("subvol")))
         return false;
     return !lower.contains(QLatin1String("password")) && !lower.contains(QLatin1String("credentials"))
            && !lower.contains(QLatin1String("user=")) && !lower.contains(QLatin1String("helper"));
@@ -258,7 +260,7 @@ void gatherSystem(const CheckContext &context, Gathered *into)
     if (const std::optional<QByteArray> fstab = context.readFile(QStringLiteral("/etc/fstab")))
         into->mounts = carriedMounts(*fstab);
     const FoundShares shares = carriedShares(context.readFile(QStringLiteral("/etc/samba/smb.conf")).value_or(QByteArray()),
-                                             NetworkSharesItem().check(context).currentValue);
+                                             NetworkSharesItem::sharedFolders(context));
     into->shares = shares.shares;
     into->sharesNotCarried = shares.notCarried;
 }

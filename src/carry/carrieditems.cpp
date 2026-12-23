@@ -545,10 +545,13 @@ public:
         QByteArray lines = "\n# Written by Groundwork: drives from a saved setup.\n";
         for (const CarriedMount &mount : missing.add) {
             points << mount.point;
-            // So a drive removed later cannot stop a start-up.
-            QString options = mount.options;
-            if (!options.split(QLatin1Char(',')).contains(QLatin1String("nofail")))
-                options = options.isEmpty() ? QStringLiteral("nofail") : options + QStringLiteral(",nofail");
+            // So a drive removed later cannot stop a start-up. mount reads
+            // the last of "nofail" and "fail", so a kept "fail" goes.
+            QStringList words = mount.options.split(QLatin1Char(','), Qt::SkipEmptyParts);
+            words.removeAll(QStringLiteral("fail"));
+            if (!words.contains(QLatin1String("nofail")))
+                words << QStringLiteral("nofail");
+            const QString options = words.join(QLatin1Char(','));
             lines += QStringLiteral("%1 %2 %3 %4 0 0\n").arg(mount.source, mount.point, mount.fstype, options).toUtf8();
         }
         QList<Step> steps{makeDirectoriesStep(points, label),
@@ -586,12 +589,17 @@ private:
     // What to add now: a drive that is here, whose source and mount point
     // /etc/fstab does not have (INV-6). Only a line holding both is this
     // drive already there; either alone, on any line, is taken (GRND-0156).
+    // A line the owner commented out counts: that choice stands, as
+    // ExtraDrivesItem keeps it.
     Missing missingMounts(const CheckContext &context, const QByteArray &fstab) const
     {
         QList<std::pair<QString, QString>> lines; // drive key, mount point
         for (const QString &line : QString::fromUtf8(fstab).split(QLatin1Char('\n'))) {
-            const QStringList fields = line.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
-            if (fields.size() < 2 || fields[0].startsWith(QLatin1Char('#')))
+            QString text = line.trimmed();
+            while (text.startsWith(QLatin1Char('#')))
+                text = text.mid(1).trimmed();
+            const QStringList fields = text.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+            if (fields.size() < 2)
                 continue;
             lines.append({driveKey(context, fields[0]), fields[1]});
         }
@@ -607,12 +615,14 @@ private:
             }
             if (sameLine)
                 continue; // this line, already there
-            if (!context.fileExists(devicePath(mount.source)))
+            if (!context.fileExists(devicePath(mount.source))) {
                 missing.absent << mount.point;
-            else if (taken)
+            } else if (taken) {
                 missing.taken << mount.point;
-            else
+            } else {
                 missing.add << mount;
+                lines.append({key, mount.point}); // a later kept drive cannot take it too
+            }
         }
         return missing;
     }
