@@ -1813,7 +1813,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0126] **Folders from a saved setup stay shared after you switch them off, go back, or drop the saved file.**
+- ✅ [GRND-0126] **Folders from a saved setup stay shared after you switch them off, go back, or drop the saved file.**
   Review type: Codebase. Severity: HIGH. From: V-003 (RC-05 = A1).
   src/gui/wizard.cpp:1055-1080, 984-1025
   switchOnKept returns once keptSwitched is set and only ever calls
@@ -1824,7 +1824,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0127] **The program path that hands the administrator password to sudo has no test.**
+- ✅ [GRND-0127] **The program path that hands the administrator password to sudo has no test.**
   Review type: Test. Severity: HIGH. From: V-004 (T-04).
   src/gui/askpassdialog.cpp:54-77; src/main.cpp:169-178
   grep -rn "runAskpass\|GROUNDWORK_ASKPASS" tests: only the socket
@@ -1867,7 +1867,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0131] **Backup copies of the Claude sign-in file start switched on with no warning.**
+- ✅ [GRND-0131] **Backup copies of the Claude sign-in file start switched on with no warning.**
   Review type: Codebase. Severity: MEDIUM. From: V-008 (A4).
   src/carry/settingsgroups.cpp:42
   Read: entry match is exact unless the pattern ends in *; this machine
@@ -1900,7 +1900,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0134] **A link lets copied projects land in a hidden settings folder.**
+- ✅ [GRND-0134] **A link lets copied projects land in a hidden settings folder.**
   Review type: Codebase. Severity: MEDIUM. From: V-011 (RC-22;
   readability lead github.cpp:133-139; RD-03 (link-check divergence
   part)).
@@ -1915,7 +1915,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: github.
 
-- 📋 [GRND-0135] **When your home folder is reached through a shortcut, its private keys can be shared by their real location.**
+- ✅ [GRND-0135] **When your home folder is reached through a shortcut, its private keys can be shared by their real location.**
   Review type: Codebase. Severity: MEDIUM. From: V-012 (RC-16).
   src/items/networksharesitem.cpp:144
   Probe with HOME=a link: whyRefused returned empty for /data,
@@ -1925,7 +1925,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0136] **If the sharing settings file cannot be read, each run adds to it again and can take over one of your own shares and open it to guests.**
+- ✅ [GRND-0136] **If the sharing settings file cannot be read, each run adds to it again and can take over one of your own shares and open it to guests.**
   Review type: Codebase. Severity: MEDIUM. From: V-013 (RC-20).
   src/items/networksharesitem.cpp:277 (and :235)
   Probe, mode-000 smb.conf: a [ROMS] share and another include line were
@@ -1936,7 +1936,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: items.
 
-- 📋 [GRND-0137] **If a stand-in command cannot run, the tests would run the real sudo or package manager.**
+- ✅ [GRND-0137] **If a stand-in command cannot run, the tests would run the real sudo or package manager.**
   Review type: Test. Severity: MEDIUM. From: V-014 (T-06).
   tests/tst_worker.cpp:461 (header :1-3); tests/tst_github.cpp:134-142
   PATH is fakes then /usr/bin:/bin, though the header says the fakes are
@@ -1979,7 +1979,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 📋 [GRND-0141] **Password box shows the incoming prompt as formatted text rather than plain text.**
+- ✅ [GRND-0141] **Password box shows the incoming prompt as formatted text rather than plain text.**
   Review type: Codebase. Severity: LOW. From: V-019 (RC-28).
   src/gui/askpassdialog.cpp:32 (text from :25-31)
   `new QLabel(text, this)` with no setTextFormat, so Qt auto-detects
@@ -1989,7 +1989,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0142] **Typed password is left in memory after use.**
+- ✅ [GRND-0142] **Typed password is left in memory after use.**
   Review type: Codebase. Severity: LOW. From: V-020 (RC-29).
   src/gui/passwordchannel.cpp:127, :154;
   src/gui/askpassdialog.cpp:58-61, :73
@@ -2000,7 +2000,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: gui.
 
-- 📋 [GRND-0143] **A shortcut pointing somewhere that cannot be followed is accepted as a shared folder.**
+- ✅ [GRND-0143] **A shortcut pointing somewhere that cannot be followed is accepted as a shared folder.**
   Review type: Codebase. Severity: LOW. From: V-021 (RC-49).
   src/items/networksharesitem.cpp:174-175
   Probe: links to /etc/gw-no-such and /root/x gave canonical path empty
