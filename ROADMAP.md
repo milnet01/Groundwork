@@ -682,6 +682,8 @@ were added on 2026-10-10 (GRND-0050).
   mark until a fluent person reads it, since Gemini and Claude are not
   native speakers. Done means: that read, then add "af" to kChecked in
   src/core/translations.cpp and flip this item.
+  Progress (2026-12-23): machine-checked by Gemini, DeepSeek and Qwen;
+  reviewed fixes applied (7ad261d, aab0513). Languages stay drafts: a machine check is not a fluent read.
   **Layman:** The whole app in Afrikaans.
   Kind: implement.
   Source: user-request-2026-10-02.
@@ -729,6 +731,9 @@ were added on 2026-10-10 (GRND-0050).
   page and all four options pages draw in zh_CN, zh_TW, ja and ko, every
   character shown, nothing clipped. One fault found: bold CJK text is
   smeared (GRND-0042).
+  Progress (2026-12-23): machine-checked by Gemini, DeepSeek and Qwen;
+  reviewed fixes applied (7ad261d, aab0513). DeepSeek's reply for the
+  last ko and zh_CN parts is still owed. Languages stay drafts: a machine check is not a fluent read.
   **Layman:** The app in Chinese, Japanese and Korean.
   Kind: implement.
   Source: user-request-2026-10-02.
@@ -744,6 +749,8 @@ were added on 2026-10-10 (GRND-0050).
   Progress (2026-10-08, 14:55): looked on screen. Welcome page and
   options pages draw in Hindi, every character shown, nothing clipped.
   Gemini check still owed: Pro failed every try today.
+  Progress (2026-12-23): machine-checked by Gemini, DeepSeek and Qwen;
+  reviewed fixes applied (7ad261d, aab0513). Languages stay drafts: a machine check is not a fluent read.
   **Layman:** The app in Hindi.
   Kind: implement.
   Source: user-request-2026-10-02.
@@ -775,6 +782,9 @@ were added on 2026-10-10 (GRND-0050).
   options pages draw in isiZulu and isiXhosa; the long lines fit and
   nothing is clipped. Gemini check still owed: Pro failed every try
   today.
+  Progress (2026-12-23): machine-checked by Gemini, DeepSeek and Qwen;
+  reviewed fixes applied (7ad261d, aab0513, 0e01a33). DeepSeek's reply
+  for the last zu and xh parts is still owed. Languages stay drafts: a machine check is not a fluent read.
   **Layman:** The app in isiZulu and isiXhosa.
   Kind: implement.
   Source: user-request-2026-10-07.
