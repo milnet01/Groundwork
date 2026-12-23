@@ -10,10 +10,14 @@
 namespace gw {
 namespace {
 
+// secret: every entry holds saved passwords, keys or a browser profile, so
+// the row is a secret one. Set here, beside the app's entries, so a new app
+// says whether it holds secrets in the same place it is added.
 struct Group
 {
     QString name;
     QStringList entries;
+    bool secret = false;
 };
 
 bool entryMatches(const QString &entry, const QString &pattern)
@@ -26,10 +30,9 @@ bool anyMatches(const QString &entry, const QStringList &patterns)
     return std::any_of(patterns.cbegin(), patterns.cend(), [&](const QString &p) { return entryMatches(entry, p); });
 }
 
-// Saved passwords, keys, tokens and browser profiles (spec 4.4, "at least").
+// Saved passwords, keys, tokens and browser profiles (spec 4.4, "at least")
+// that no app group below claims; a group's own secrets are its secret flag.
 const QStringList kSecrets{
-    QStringLiteral(".ssh"),
-    QStringLiteral(".gnupg"),
     QStringLiteral(".pki"),
     QStringLiteral(".password-store"),
     QStringLiteral(".netrc"),
@@ -46,30 +49,18 @@ const QStringList kSecrets{
     QStringLiteral(".npmrc"),
     QStringLiteral(".pypirc"),
     QStringLiteral(".cargo"),
-    QStringLiteral(".mozilla"),
-    QStringLiteral(".thunderbird"),
-    QStringLiteral(".config/google-chrome*"),
-    QStringLiteral(".config/chromium"),
-    QStringLiteral(".config/BraveSoftware"),
-    QStringLiteral(".config/microsoft-edge*"),
     QStringLiteral(".config/vivaldi"),
     QStringLiteral(".config/opera"),
     QStringLiteral(".config/gh"),
     QStringLiteral(".config/gcloud"),
     QStringLiteral(".config/rclone"),
-    QStringLiteral(".config/discord"),
-    QStringLiteral(".var/app/org.mozilla.firefox/config"),
-    QStringLiteral(".var/app/org.mozilla.Thunderbird/config"),
-    QStringLiteral(".var/app/com.google.Chrome/config"),
-    QStringLiteral(".var/app/com.brave.Browser/config"),
-    QStringLiteral(".var/app/org.chromium.Chromium/config"),
-    QStringLiteral(".var/app/com.microsoft.Edge/config"),
-    QStringLiteral(".var/app/com.discordapp.Discord/config"),
     QStringLiteral(".var/app/com.vivaldi.Vivaldi/config"),
     QStringLiteral(".var/app/com.opera.Opera/config"),
 };
 
-// Built on each call, so the names follow the language loaded.
+// Built on each call, so the names follow the language loaded. The
+// ~/.local/share folders named here must also be in carry.cpp's
+// kSharedSettings, which decides which of them are offered at all.
 QList<Group> groups()
 {
     return {
@@ -102,20 +93,20 @@ QList<Group> groups()
           QStringLiteral(".inputrc"), QStringLiteral(".alias")}},
         {QStringLiteral("Git"), {QStringLiteral(".gitconfig"), QStringLiteral(".config/git")}},
         {QStringLiteral("Vim"), {QStringLiteral(".vimrc"), QStringLiteral(".vim")}},
-        {QStringLiteral("Firefox"), {QStringLiteral(".mozilla"), QStringLiteral(".var/app/org.mozilla.firefox/config")}},
+        {QStringLiteral("Firefox"), {QStringLiteral(".mozilla"), QStringLiteral(".var/app/org.mozilla.firefox/config")}, true},
         {QStringLiteral("Thunderbird"),
-         {QStringLiteral(".thunderbird"), QStringLiteral(".var/app/org.mozilla.Thunderbird/config")}},
+         {QStringLiteral(".thunderbird"), QStringLiteral(".var/app/org.mozilla.Thunderbird/config")}, true},
         {QStringLiteral("Google Chrome"),
-         {QStringLiteral(".config/google-chrome*"), QStringLiteral(".var/app/com.google.Chrome/config")}},
+         {QStringLiteral(".config/google-chrome*"), QStringLiteral(".var/app/com.google.Chrome/config")}, true},
         {QStringLiteral("Chromium"),
-         {QStringLiteral(".config/chromium"), QStringLiteral(".var/app/org.chromium.Chromium/config")}},
+         {QStringLiteral(".config/chromium"), QStringLiteral(".var/app/org.chromium.Chromium/config")}, true},
         {QStringLiteral("Brave"),
-         {QStringLiteral(".config/BraveSoftware"), QStringLiteral(".var/app/com.brave.Browser/config")}},
+         {QStringLiteral(".config/BraveSoftware"), QStringLiteral(".var/app/com.brave.Browser/config")}, true},
         {QStringLiteral("Microsoft Edge"),
-         {QStringLiteral(".config/microsoft-edge*"), QStringLiteral(".var/app/com.microsoft.Edge/config")}},
-        {QStringLiteral("Discord"), {QStringLiteral(".config/discord"), QStringLiteral(".var/app/com.discordapp.Discord/config")}},
-        {QCoreApplication::translate("gw::Carry", "SSH keys"), {QStringLiteral(".ssh")}},
-        {QCoreApplication::translate("gw::Carry", "GnuPG keys"), {QStringLiteral(".gnupg")}},
+         {QStringLiteral(".config/microsoft-edge*"), QStringLiteral(".var/app/com.microsoft.Edge/config")}, true},
+        {QStringLiteral("Discord"), {QStringLiteral(".config/discord"), QStringLiteral(".var/app/com.discordapp.Discord/config")}, true},
+        {QCoreApplication::translate("gw::Carry", "SSH keys"), {QStringLiteral(".ssh")}, true},
+        {QCoreApplication::translate("gw::Carry", "GnuPG keys"), {QStringLiteral(".gnupg")}, true},
     };
 }
 
@@ -126,7 +117,7 @@ QList<SettingsRow> groupSettings(const QStringList &entries)
     QList<SettingsRow> rows;
     QStringList claimed;
     for (const QList<Group> allGroups = groups(); const Group &group : allGroups) {
-        SettingsRow row{group.name, {}, false, 0};
+        SettingsRow row{group.name, {}, group.secret, 0};
         for (const QString &entry : entries) {
             if (!claimed.contains(entry) && anyMatches(entry, group.entries))
                 row.paths << entry;
@@ -141,7 +132,7 @@ QList<SettingsRow> groupSettings(const QStringList &entries)
             rows << SettingsRow{entry, {entry}, false, 0};
     }
     for (SettingsRow &row : rows)
-        row.secret = std::any_of(row.paths.cbegin(), row.paths.cend(),
+        row.secret = row.secret || std::any_of(row.paths.cbegin(), row.paths.cend(),
                                  [](const QString &path) { return anyMatches(path, kSecrets); });
     return rows;
 }

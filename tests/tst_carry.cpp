@@ -515,8 +515,15 @@ private slots:
             QVERIFY2(row.bytes > 0, qPrintable(row.name)); // du read it
         }
         // Native Discord keeps its login token in .config/discord; the
-        // Flatpak browsers keep their profiles under config.
-        for (const char *path : {".config/discord", ".var/app/com.vivaldi.Vivaldi/config", ".var/app/com.opera.Opera/config"}) {
+        // Flatpak browsers keep their profiles under config. GRND-0196:
+        // every app group that holds secrets, native and Flatpak.
+        for (const char *path : {".config/discord", ".var/app/com.vivaldi.Vivaldi/config", ".var/app/com.opera.Opera/config",
+                                 ".ssh", ".gnupg", ".mozilla", ".thunderbird", ".config/google-chrome-beta",
+                                 ".config/chromium", ".config/BraveSoftware", ".config/microsoft-edge-dev",
+                                 ".var/app/org.mozilla.firefox/config", ".var/app/org.mozilla.Thunderbird/config",
+                                 ".var/app/com.google.Chrome/config", ".var/app/com.brave.Browser/config",
+                                 ".var/app/org.chromium.Chromium/config", ".var/app/com.microsoft.Edge/config",
+                                 ".var/app/com.discordapp.Discord/config"}) {
             const QList<gw::SettingsRow> one = gw::groupSettings({QString::fromLatin1(path)});
             QVERIFY2(one.size() == 1 && one.first().secret, path);
         }
