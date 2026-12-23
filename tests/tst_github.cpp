@@ -29,6 +29,15 @@ namespace {
 // answers from what the test set. No account, repository or token is real.
 const QByteArray kGh = R"(#!/bin/sh
 echo "gh $*" >> "$FAKE_LOG"
+# With FAKE_MEET set, waits up to 3 s for the other question to start, and
+# logs "met" when it did, so the test sees whether the two ran together.
+meet() {
+  [ -n "$FAKE_MEET" ] || return 0
+  touch "$FAKE_MEET.$1"
+  i=0
+  while [ ! -f "$FAKE_MEET.$2" ] && [ $i -lt 30 ]; do sleep 0.1; i=$((i+1)); done
+  [ -f "$FAKE_MEET.$2" ] && echo "met $1" >> "$FAKE_LOG"
+}
 case "$1 $2" in
   "auth status") [ -f "$FAKE_SIGNED_IN" ] && exit 0; exit 1;;
   "auth login")
@@ -41,8 +50,8 @@ case "$1 $2" in
     echo '! Authentication credentials saved in plain text' >&2
     touch "$FAKE_SIGNED_IN"
     exit 0;;
-  "api user") echo someone; exit 0;;
-  "repo list") if [ -n "$FAKE_LIST_FAILS" ]; then echo '[]'; exit 1; fi
+  "api user") meet user list; echo someone; exit 0;;
+  "repo list") meet list user; if [ -n "$FAKE_LIST_FAILS" ]; then echo '[]'; exit 1; fi
     echo '[{"nameWithOwner":"someone/project","isPrivate":false,"isFork":false,"diskUsage":10}]'; exit 0;;
   "auth setup-git") exit 0;;
   "repo clone") mkdir "$4"; exit 0;;
@@ -415,6 +424,20 @@ private slots:
         QCOMPARE(survey.repositories.size(), 1);
         QVERIFY(!survey.listDamaged);
         QVERIFY(calls().contains(QStringLiteral("gh repo list --limit 1000 --json nameWithOwner,isPrivate,isFork,diskUsage")));
+    }
+
+    // GRND-0204: once signed in, the account and the list are asked for
+    // together, since neither needs the other.
+    void theAccountAndTheListAreAskedForTogether()
+    {
+        writeFile(m_env.value(QStringLiteral("FAKE_SIGNED_IN")), "");
+        qputenv("FAKE_MEET", m_dir->filePath(QStringLiteral("meet")).toUtf8());
+        const auto unset = qScopeGuard([] { qunsetenv("FAKE_MEET"); });
+        const gw::GithubSurvey survey = gw::surveyGithub(gw::CheckContext{gw::FileReader()});
+        QCOMPARE(survey.account, QStringLiteral("someone"));
+        QCOMPARE(survey.repositories.size(), 1);
+        QVERIFY2(calls().contains(QStringLiteral("met user")), qPrintable(calls().join(QLatin1Char('\n'))));
+        QVERIFY(calls().contains(QStringLiteral("met list")));
     }
 
     // The job's page: the code shown large, copied and opened from buttons,

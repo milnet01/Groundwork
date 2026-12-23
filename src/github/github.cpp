@@ -11,6 +11,8 @@
 #include <QRegularExpression>
 #include <QSet>
 
+#include <future>
+
 namespace gw {
 
 bool isRepositoryName(const QString &text)
@@ -95,15 +97,19 @@ GithubSurvey surveyGithub(const CheckContext &context)
     survey.signedIn = context.run(signedInCheck()).ok();
     if (!survey.signedIn)
         return survey;
-    const CommandResult user = context.run({QStringLiteral("gh"), QStringLiteral("api"), QStringLiteral("user"),
-                                            QStringLiteral("--jq"), QStringLiteral(".login")});
-    if (user.ok())
-        survey.account = QString::fromUtf8(user.out).trimmed();
+    // The account and the list need nothing from each other, so both are
+    // asked at once: each waits on the network.
+    std::future<CommandResult> user = std::async(std::launch::async, [&context] {
+        return context.run({QStringLiteral("gh"), QStringLiteral("api"), QStringLiteral("user"), QStringLiteral("--jq"),
+                            QStringLiteral(".login")});
+    });
     const CommandResult list = context.run({QStringLiteral("gh"), QStringLiteral("repo"), QStringLiteral("list"),
                                             QStringLiteral("--limit"), QString::number(kGithubListLimit),
                                             QStringLiteral("--json"),
                                             QStringLiteral("nameWithOwner,isPrivate,isFork,diskUsage")},
                                            60000);
+    if (const CommandResult account = user.get(); account.ok())
+        survey.account = QString::fromUtf8(account.out).trimmed();
     const std::optional<QList<Repository>> repositories = list.ok() ? parseRepositories(list.out) : std::nullopt;
     survey.listDamaged = !repositories;
     survey.repositories = repositories.value_or(QList<Repository>{});
