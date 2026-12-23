@@ -13,6 +13,9 @@ class TstHibernateItem : public QObject
     Q_OBJECT
 
     std::unique_ptr<QTemporaryDir> m_root;
+    // Every sleep setting as the item wants it.
+    static constexpr const char *kItemsOwn = "[Sleep]\nAllowSuspend=no\nAllowHibernation=yes\nAllowSuspendThenHibernate=no\n"
+                                             "AllowHybridSleep=no\nHibernateMode=shutdown\n";
 
     void write(const QString &path, const QByteArray &text)
     {
@@ -105,6 +108,29 @@ private slots:
               "AllowHybridSleep=no\nHibernateMode=shutdown\n");
         QCOMPARE(state(), gw::CheckState::Done);
         write(QStringLiteral("etc/systemd/sleep.conf.d/60-later.conf"), "[Sleep]\nAllowSuspend=yes\n");
+        QCOMPARE(state(), gw::CheckState::NotDone);
+    }
+
+    // Only the main file of highest priority is read: /etc's hides
+    // /usr/lib's (systemd.syntax(7)).
+    void theMainFileInEtcHidesTheVendors()
+    {
+        offerable();
+        write(QStringLiteral("usr/lib/systemd/sleep.conf"), kItemsOwn);
+        QCOMPARE(state(), gw::CheckState::Done);
+        write(QStringLiteral("etc/systemd/sleep.conf"), "[Sleep]\n");
+        QCOMPARE(state(), gw::CheckState::NotDone);
+    }
+
+    // A drop-in overrides the main file, and one in /etc hides a drop-in of
+    // the same name in /usr/lib.
+    void aDropInWinsAndEtcHidesTheSameName()
+    {
+        offerable();
+        write(QStringLiteral("etc/systemd/sleep.conf"), "[Sleep]\nAllowSuspend=yes\nAllowHybridSleep=yes\n");
+        write(QStringLiteral("usr/lib/systemd/sleep.conf.d/50-same.conf"), kItemsOwn);
+        QCOMPARE(state(), gw::CheckState::Done);
+        write(QStringLiteral("etc/systemd/sleep.conf.d/50-same.conf"), "[Sleep]\nAllowSuspend=yes\n");
         QCOMPARE(state(), gw::CheckState::NotDone);
     }
 
