@@ -1,5 +1,6 @@
 #include "preparepages.h"
 
+#include "offthread.h"
 #include "switch.h"
 
 #include "core/translations.h"
@@ -142,10 +143,29 @@ bool DrivePage::isComplete() const { return m_choice->drive.has_value(); }
 
 void DrivePage::lookAgain()
 {
-    m_choice->found = m_choice->survey ? m_choice->survey() : DriveSurvey{};
-    const QString kept = m_choice->drive ? m_choice->drive->path : QString();
+    // lsblk can wait on a slow drive, so it runs off the window's thread.
+    // Until it answers, no drive is chosen; the one chosen before is chosen
+    // again if it is still there and free. Only the latest look counts.
+    if (m_choice->drive)
+        m_kept = m_choice->drive->path;
     m_choice->drive.reset();
+    m_list->setEnabled(false);
+    emit completeChanged();
+    const quint64 look = ++m_looks;
+    runOffThread<DriveSurvey>(
+        this, [survey = m_choice->survey] { return survey ? survey() : DriveSurvey{}; },
+        [this, look](const DriveSurvey &found) {
+            if (look == m_looks)
+                showDrives(found);
+        });
+}
+
+void DrivePage::showDrives(const DriveSurvey &found)
+{
+    m_choice->found = found;
+    const QString kept = std::exchange(m_kept, QString());
     clear(m_list, m_group);
+    m_list->setEnabled(true);
     auto *rows = static_cast<QVBoxLayout *>(m_list->layout());
     if (!m_choice->found.problem.isEmpty())
         rows->addWidget(wrapped(m_list, m_choice->found.problem));

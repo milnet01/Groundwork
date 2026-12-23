@@ -40,10 +40,13 @@ public:
 
 private:
     void lookAgain();
+    void showDrives(const DriveSurvey &found);
 
     PrepareChoice *m_choice;
     QWidget *m_list;
     QButtonGroup *m_group;
+    QString m_kept;      // the drive chosen before a look, chosen again after it
+    quint64 m_looks = 0; // so only the latest look's answer is shown
 };
 
 class WindowsPage : public QWizardPage

@@ -72,6 +72,7 @@ public:
 
 private:
     void refresh();
+    void showRoom(const FolderSpace &space);
 
     CarryChoice *m_choice;
     QLabel *m_file;
@@ -80,6 +81,8 @@ private:
     QLabel *m_problem;
     QLabel *m_error;
     QString m_problemText;
+    bool m_spaceKnown = false;
+    quint64 m_spaceAsked = 0; // so only the answer for the folder shown counts
 };
 
 } // namespace gw

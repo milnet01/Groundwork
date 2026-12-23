@@ -129,6 +129,7 @@ public:
 
 private:
     void refresh();
+    void showRoom(const FolderSpace &space); // unknown room shows no free space and no warning
 
     GithubChoice *m_choice;
     QLabel *m_folder;
@@ -137,6 +138,7 @@ private:
     QLabel *m_problem;
     QLabel *m_error;
     QString m_problemText;
+    quint64 m_spaceAsked = 0; // so only the answer for the folder shown counts
 };
 
 class GithubCopyPage : public RunPage

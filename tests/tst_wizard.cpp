@@ -37,6 +37,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <atomic>
 #include <thread>
 
@@ -191,6 +192,7 @@ class TstWizard : public QObject
     gw::Manifest m_saved;       // what the saved file holds
     gw::CheckState m_carriedState = gw::CheckState::NotDone; // what its items' checks say
     std::atomic<QThread *> m_readOn = nullptr, m_checkedOn = nullptr; // where the file was read and checked
+    std::atomic<QThread *> m_surveyedOn = nullptr, m_spaceOn = nullptr; // where drives and free space were read
     QString m_refused; // why the reader refuses the file, when it does
     std::atomic_bool m_holdRead = false; // the reader waits while set
     std::atomic_bool m_holdChecks = false, m_checksEnded = false; // the checks wait while set
@@ -249,6 +251,7 @@ class TstWizard : public QObject
         setup.jobs = jobs;
         setup.liveSystem = live;
         setup.surveyDrives = [this] {
+            m_surveyedOn = QThread::currentThread();
             gw::DriveSurvey survey = fakeSurvey();
             if (!m_surveyProblem.isEmpty()) {
                 survey.drives.clear();
@@ -263,7 +266,10 @@ class TstWizard : public QObject
                               {QStringLiteral("SSH keys"), {QStringLiteral(".ssh")}, true, 20}};
             return found;
         };
-        setup.folderSpace = [this](const QString &) { return gw::FolderSpace{m_free, QStringLiteral("ext4")}; };
+        setup.folderSpace = [this](const QString &) {
+            m_spaceOn = QThread::currentThread();
+            return gw::FolderSpace{m_free, QStringLiteral("ext4")};
+        };
         setup.surveyGithub = [this] { return m_github; };
         auto w = std::make_unique<gw::Wizard>(setup);
         w->show();
@@ -275,9 +281,10 @@ class TstWizard : public QObject
         auto w = make(QStringLiteral("en"), &catalogue, {gw::Job::SetUp, gw::Job::PrepareDrive});
         w->chooseJob(gw::Job::PrepareDrive);
         w->next();
-        auto *pick = w->currentPage()->findChild<QRadioButton *>(path);
-        if (!pick)
+        // The drives are listed off the window's thread.
+        if (!QTest::qWaitFor([&] { return w->currentPage()->findChild<QRadioButton *>(path) != nullptr; }))
             return nullptr;
+        auto *pick = w->currentPage()->findChild<QRadioButton *>(path);
         pick->click();
         w->next();
         return w;
@@ -957,7 +964,7 @@ private slots:
         auto w = gathered();
         QVERIFY(w);
         w->next(); // the save page
-        QVERIFY(w->currentPage()->isComplete());
+        QTRY_VERIFY(w->currentPage()->isComplete()); // once the folder's room is known
         w->next(); // Save
         QCOMPARE(w->currentPage(), w->carryRunPage());
         QVERIFY(w->carryArguments().contains(QStringLiteral("--save-setup")));
@@ -1022,6 +1029,7 @@ private slots:
         m_free = gw::kSystemPartAllowance / 2;
         w->back();
         w->next();
+        QTRY_VERIFY(!w->currentPage()->findChild<QLabel *>(QStringLiteral("saveProblem"))->text().isEmpty());
         QVERIFY(!w->currentPage()->isComplete()); // the allowance does not fit
         m_free = 100 * kGiB;
         w->back();
@@ -1277,7 +1285,7 @@ private slots:
         w->githubChoice().folder = m_dir.filePath(QStringLiteral("Projects"));
         w->next();
         QVERIFY(w->currentPage()->isComplete());
-        QVERIFY(shownLabel(w->currentPage(), QStringLiteral("githubRoom")));
+        QTRY_VERIFY(shownLabel(w->currentPage(), QStringLiteral("githubRoom")));
         w->back();
         w->githubChoice().folder = QStringLiteral("/usr/projects");
         w->next();
@@ -1334,6 +1342,7 @@ private slots:
         auto w = gathered();
         QVERIFY(w);
         w->next();
+        QTRY_VERIFY(!w->currentPage()->findChild<QLabel *>(QStringLiteral("saveProblem"))->text().isEmpty());
         QVERIFY(!w->currentPage()->isComplete());
         QLabel *problem = shownLabel(w->currentPage(), QStringLiteral("saveProblem"));
         QVERIFY(problem);
@@ -1346,8 +1355,8 @@ private slots:
         auto w = make(QStringLiteral("en"), &catalogue, {gw::Job::SetUp, gw::Job::PrepareDrive});
         w->chooseJob(gw::Job::PrepareDrive);
         w->next();
+        QTRY_VERIFY(w->currentPage()->findChild<QRadioButton *>(QStringLiteral("/dev/nvme0n1")));
         auto *system = w->currentPage()->findChild<QRadioButton *>(QStringLiteral("/dev/nvme0n1"));
-        QVERIFY(system);
         QVERIFY(!system->isEnabled());
         bool said = false;
         for (auto *label : w->currentPage()->findChildren<QLabel *>())
@@ -1424,6 +1433,11 @@ private slots:
         auto w = make(QStringLiteral("en"), &catalogue, {gw::Job::SetUp, gw::Job::PrepareDrive});
         w->chooseJob(gw::Job::PrepareDrive);
         w->next();
+        const auto labelSays = [&](const QString &text) {
+            const QList<QLabel *> labels = w->currentPage()->findChildren<QLabel *>();
+            return std::any_of(labels.cbegin(), labels.cend(), [&](QLabel *label) { return label->text().contains(text); });
+        };
+        QTRY_VERIFY(labelSays(m_surveyProblem)); // the drives are listed off the window's thread
         bool said = false, plugIn = false;
         for (auto *label : w->currentPage()->findChildren<QLabel *>()) {
             said = said || label->text().contains(m_surveyProblem);
@@ -1472,6 +1486,7 @@ private slots:
         w->setFont(large);
         w->show();
         w->next();
+        QTRY_VERIFY(w->currentPage()->findChild<QRadioButton *>(QStringLiteral("/dev/sdc"))); // listed off the window's thread
         w->currentPage()->findChild<QRadioButton *>(QStringLiteral("/dev/sdc"))->click();
         w->next();
         for (int page = 0; page < 3; ++page) { // Windows' checklist, the layout, confirm
@@ -1886,6 +1901,46 @@ private slots:
         QVERIFY(w);
         QVERIFY(m_readOn.load() && m_readOn.load() != QThread::currentThread());
         QVERIFY(m_checkedOn.load() && m_checkedOn.load() != QThread::currentThread());
+    }
+
+    // GRND-0206: lsblk can wait on a slow drive, so the drives are listed
+    // off the window's thread.
+    void drivesAreListedOffTheWindowsThread()
+    {
+        m_surveyedOn = nullptr;
+        auto w = make(QStringLiteral("en"), &catalogue, {gw::Job::SetUp, gw::Job::PrepareDrive});
+        w->chooseJob(gw::Job::PrepareDrive);
+        w->next();
+        QTRY_VERIFY(w->currentPage()->findChild<QRadioButton *>(QStringLiteral("/dev/sdb")));
+        QVERIFY(m_surveyedOn.load() && m_surveyedOn.load() != QThread::currentThread());
+    }
+
+    // GRND-0205: df and findmnt can wait on a slow drive, so the save page
+    // asks for free space off the window's thread.
+    void theSavePageAsksForRoomOffTheWindowsThread()
+    {
+        auto w = gathered();
+        QVERIFY(w);
+        m_spaceOn = nullptr;
+        w->next();
+        QTRY_VERIFY(m_spaceOn.load());
+        QVERIFY(m_spaceOn.load() != QThread::currentThread());
+        QTRY_VERIFY(w->currentPage()->isComplete());
+    }
+
+    // GRND-0207: the same on the GitHub job's folder page.
+    void theProjectsFolderPageAsksForRoomOffTheWindowsThread()
+    {
+        m_github = signedInSurvey();
+        auto w = githubJob();
+        QVERIFY(w);
+        w->next();
+        w->githubChoice().folder = m_dir.filePath(QStringLiteral("Projects"));
+        m_spaceOn = nullptr;
+        w->next();
+        QTRY_VERIFY(m_spaceOn.load());
+        QVERIFY(m_spaceOn.load() != QThread::currentThread());
+        QTRY_VERIFY(w->currentPage()->isComplete());
     }
 
     // While the file is read, the page stays and its Next waits.

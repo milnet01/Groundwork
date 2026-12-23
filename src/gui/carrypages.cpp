@@ -1,5 +1,6 @@
 #include "carrypages.h"
 
+#include "offthread.h"
 #include "switch.h"
 
 #include "core/statepaths.h"
@@ -308,7 +309,22 @@ void SavePage::refresh()
 {
     m_file->setText(tr("File: %1").arg(isolated(QFileInfo(m_choice->output()).fileName())));
     m_folder->setText(tr("Folder: %1").arg(isolated(m_choice->folder)));
-    const FolderSpace space = m_choice->space ? m_choice->space(m_choice->folder) : FolderSpace{};
+    // df and findmnt can wait on a slow drive, so they run off the window's
+    // thread, and Save waits for their answer about the folder shown.
+    m_spaceKnown = false;
+    emit completeChanged();
+    const quint64 asked = ++m_spaceAsked;
+    runOffThread<FolderSpace>(
+        this, [space = m_choice->space, folder = m_choice->folder] { return space ? space(folder) : FolderSpace{}; },
+        [this, asked](const FolderSpace &space) {
+            if (asked == m_spaceAsked)
+                showRoom(space);
+        });
+}
+
+void SavePage::showRoom(const FolderSpace &space)
+{
+    m_spaceKnown = true;
     // A part read as root cannot be sized before the password (GRND-0073 spec 4.2).
     qint64 total = settingsBytes(m_choice->kept);
     if (total >= 0)
@@ -337,7 +353,7 @@ void SavePage::refresh()
     emit completeChanged();
 }
 
-bool SavePage::isComplete() const { return m_problemText.isEmpty(); }
+bool SavePage::isComplete() const { return m_spaceKnown && m_problemText.isEmpty(); }
 
 bool SavePage::validatePage()
 {

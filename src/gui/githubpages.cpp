@@ -1,5 +1,6 @@
 #include "githubpages.h"
 
+#include "offthread.h"
 #include "switch.h"
 
 #include "core/statepaths.h"
@@ -397,8 +398,28 @@ void GithubFolderPage::initializePage()
 void GithubFolderPage::refresh()
 {
     m_folder->setText(tr("Folder: %1").arg(isolated(m_choice->folder)));
+    showRoom(FolderSpace{});
+    // df and findmnt can wait on a slow drive, so they run off the window's
+    // thread; the room they find only warns, so Next does not wait for it.
+    const quint64 asked = ++m_spaceAsked;
+    runOffThread<FolderSpace>(
+        this,
+        [space = m_choice->space, folder = nearestExistingFolder(m_choice->folder)] {
+            return space ? space(folder) : FolderSpace{};
+        },
+        [this, asked](const FolderSpace &space) {
+            if (asked == m_spaceAsked)
+                showRoom(space);
+        });
+    m_problemText = githubFolderProblem(m_choice->folder);
+    m_problem->setText(m_problemText);
+    m_problem->setVisible(!m_problemText.isEmpty());
+    emit completeChanged();
+}
+
+void GithubFolderPage::showRoom(const FolderSpace &space)
+{
     const qint64 total = keptBytes(m_choice->kept);
-    const FolderSpace space = m_choice->space ? m_choice->space(nearestExistingFolder(m_choice->folder)) : FolderSpace{};
     QString sizes = tr("The projects switched on take about %1.").arg(sizeText(total));
     if (space.freeBytes >= 0)
         sizes += QLatin1Char(' ') + tr("This drive has %1 free.").arg(sizeText(space.freeBytes));
@@ -406,10 +427,6 @@ void GithubFolderPage::refresh()
     // GitHub's figure is only an estimate, so this warns and does not stop Next.
     m_room->setText(tr("That may not be enough room. The copy can still be tried."));
     m_room->setVisible(space.freeBytes >= 0 && space.freeBytes < total);
-    m_problemText = githubFolderProblem(m_choice->folder);
-    m_problem->setText(m_problemText);
-    m_problem->setVisible(!m_problemText.isEmpty());
-    emit completeChanged();
 }
 
 bool GithubFolderPage::validatePage()
