@@ -39,6 +39,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <ctime>
 #include <thread>
 
 namespace {
@@ -198,6 +199,7 @@ class TstWizard : public QObject
     std::atomic_bool m_holdChecks = false, m_checksEnded = false; // the checks wait while set
     QString m_surveyProblem; // why the drives could not be listed, when set
     gw::CheckResults m_moreResults; // further check results the startup checks give
+    QByteArray m_path; // PATH as the tests found it
 
     std::unique_ptr<gw::Wizard> make(const QString &language = QStringLiteral("en"),
                                      const gw::Catalogue *items = &catalogue,
@@ -329,7 +331,11 @@ class TstWizard : public QObject
 
 private slots:
     // A theme chosen here is saved; keep it out of the real config folder.
-    void initTestCase() { qputenv("XDG_CONFIG_HOME", m_dir.filePath(QStringLiteral("config")).toUtf8()); }
+    void initTestCase()
+    {
+        qputenv("XDG_CONFIG_HOME", m_dir.filePath(QStringLiteral("config")).toUtf8());
+        m_path = qgetenv("PATH");
+    }
 
     void cleanup()
     {
@@ -344,6 +350,13 @@ private slots:
         qunsetenv("FAKE_STOP"); // a stop test that failed early leaves it set
         qunsetenv("FAKE_ASK");
         m_holdChecks = false;
+        m_moreResults.clear();
+        // A test that failed early leaves its PATH or theme behind.
+        qputenv("PATH", m_path);
+        if (gw::currentTheme() != QLatin1String(gw::kFollowDesktop) || qEnvironmentVariableIsSet("GROUNDWORK_THEME")) {
+            gw::chooseTheme(QString::fromLatin1(gw::kFollowDesktop));
+            qunsetenv("GROUNDWORK_THEME");
+        }
     }
 
     // Qt has no words of its own for Afrikaans, so the Wizard labels its
@@ -598,7 +611,6 @@ private slots:
         f.write("#!/bin/sh\ntouch '" + mark.toUtf8() + "'\n");
         f.close();
         QVERIFY(f.setPermissions(f.permissions() | QFile::ExeOwner));
-        const QByteArray oldPath = qgetenv("PATH");
 
         // No oneup: not /usr/bin, where OneUp installs it (GRND-0080).
         const QString empty = m_dir.filePath(QStringLiteral("empty-bin"));
@@ -621,7 +633,6 @@ private slots:
             w->runPage()->oneUpButton()->click();
             QTRY_VERIFY(QFile::exists(mark));
         }
-        qputenv("PATH", oldPath);
     }
 
     void aValueItemNeedsAValidValueAndPassesIt()
@@ -642,6 +653,26 @@ private slots:
         const QStringList args = w->workerArguments();
         QVERIFY(args.join(QLatin1Char(' ')).contains(QLatin1String("--set hostname=lounge-pc")));
         QVERIFY(w->row(QStringLiteral("codecs"))->valueField() == nullptr);
+    }
+
+    // GRND-0178: a folder-list row in the window hands its folders to the
+    // Worker whole, as one --set value.
+    void aFolderListRowPassesItsFoldersToTheWorker()
+    {
+        m_moreResults.insert(QStringLiteral("network-shares"), {gw::CheckState::NotDone, {}});
+        auto w = make(QStringLiteral("en"), &withShares);
+        QTRY_VERIFY(w->checksDone());
+        gw::ItemRow *row = w->row(QStringLiteral("network-shares"));
+        QVERIFY(row && row->folderList());
+        if (!row->toggle()->isChecked())
+            row->toggle()->click();
+        row->folderList()->addFolder(QStringLiteral("/mnt/a b"));
+        QVERIFY(w->valuesValid());
+        const QStringList args = w->workerArguments();
+        const qsizetype set = args.indexOf(QStringLiteral("--set"));
+        QVERIFY2(set >= 0, qPrintable(args.join(QLatin1Char(' '))));
+        QCOMPARE(args.value(set + 1), QStringLiteral(R"(network-shares=[{"path":"/mnt/a b","write":false}])"));
+        QVERIFY(args.contains(QStringLiteral("network-shares")));
     }
 
     // A row taking a list of folders (GRND-0066, INV-12): nothing to apply
@@ -857,9 +888,6 @@ private slots:
         qunsetenv("GROUNDWORK_THEME");
         gw::restoreTheme();
         QCOMPARE(gw::currentTheme(), QStringLiteral("high-contrast-dark"));
-
-        gw::chooseTheme(QString::fromLatin1(gw::kFollowDesktop));
-        qunsetenv("GROUNDWORK_THEME");
     }
 
     // The first page says Groundwork is not an openSUSE or SUSE product
@@ -1181,6 +1209,22 @@ private slots:
         w->githubChoice().prefix = {QStringLiteral("--no-such-prefix")};
         w->githubChoice().program = QStringLiteral("/nonexistent/groundwork-worker");
         w->next();
+        QTRY_VERIFY(!w->githubInstallPage()->isRunning());
+        QTest::qWait(100);
+        QVERIFY(!w->currentPage()->isComplete());
+    }
+
+    // GRND-0177: nor from one that ran and exited with an error.
+    void anInstallExitingWithAnErrorLeadsNowhere()
+    {
+        m_github.missing = {QStringLiteral("gh")};
+        auto w = githubJob();
+        QVERIFY(w);
+        w->githubChoice().program = QStringLiteral("/bin/sh");
+        w->githubChoice().prefix = {QStringLiteral("-c"), QStringLiteral("exit 3")};
+        m_github = signedInSurvey(); // a survey read after it would lead on
+        w->next();
+        QCOMPARE(w->currentPage(), w->githubInstallPage());
         QTRY_VERIFY(!w->githubInstallPage()->isRunning());
         QTest::qWait(100);
         QVERIFY(!w->currentPage()->isComplete());
@@ -1985,6 +2029,14 @@ private slots:
     void aSavedTimeWithNoOffsetIsUtc()
     {
         m_saved.created = QStringLiteral("2026-10-26T05:46:39");
+        // Away from UTC, so reading the time as local would show another hour.
+        const QByteArray oldTz = qgetenv("TZ");
+        const auto restoreTz = qScopeGuard([&] {
+            oldTz.isNull() ? qunsetenv("TZ") : qputenv("TZ", oldTz);
+            tzset();
+        });
+        qputenv("TZ", "Asia/Tokyo");
+        tzset();
         auto w = fromSaved();
         QVERIFY(w);
         const QString date = QLocale().toString(
@@ -2162,6 +2214,8 @@ private slots:
         w->runPage()->findChild<QPushButton *>(QStringLiteral("deleteSetupFile"))->click();
         auto *confirm = w->runPage()->findChild<QPushButton *>(QStringLiteral("confirmDelete"));
         QVERIFY(confirm && !confirm->isHidden());
+        QTest::qWait(300); // a Worker started by the press would have run by now
+        QVERIFY(!w->runPage()->isRunning());
         QCOMPARE(calls().size(), 1); // asked once more first
         w->runPage()->findChild<QPushButton *>(QStringLiteral("removeSecrets"))->click();
         QVERIFY(QTest::qWaitFor([&] { return calls().size() == 2 && w->runPage()->isComplete(); }));
