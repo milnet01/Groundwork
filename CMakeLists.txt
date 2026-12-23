@@ -100,7 +100,6 @@ target_link_libraries(groundwork_items PUBLIC groundwork_core)
 qt_add_resources(groundwork_items groundwork_scripts
     PREFIX /items BASE src/items FILES src/items/freeze-recorder.sh src/items/claude-code.asc)
 
-# The Worker depends on Core and Items, never on the Wizard.
 add_library(groundwork_drives STATIC
     src/drives/drives.cpp)
 target_link_libraries(groundwork_drives PUBLIC groundwork_core)
@@ -118,6 +117,7 @@ add_library(groundwork_github STATIC
     src/github/github.cpp)
 target_link_libraries(groundwork_github PUBLIC groundwork_core)
 
+# The Worker uses every library except the Wizard's, and never depends on it.
 add_library(groundwork_worker STATIC
     src/worker/privilege.cpp
     src/worker/worker.cpp)

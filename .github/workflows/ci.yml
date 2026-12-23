@@ -33,15 +33,15 @@ jobs:
     # Pinned, so Qt's version changes only with this line: ubuntu-latest
     # moves to a new image, and its Qt with it, when GitHub decides.
     runs-on: ubuntu-24.04
-    # Sized for a cold run, not a warm one. A run takes seconds today; the
-    # build and test legs will add to it once the stack exists.
+    # Sized for a cold run, not a warm one: a full build and test with an
+    # empty compiler cache.
     timeout-minutes: 15
     steps:
       # Pinned by digest: a tag is mutable and runs a different program on the
       # day it changes (security.md § 8).
       # persist-credentials: nothing here pushes, so the job token has no
       # reason to stay in .git/config for the rest of the run.
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
