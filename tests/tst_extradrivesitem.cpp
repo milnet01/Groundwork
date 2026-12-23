@@ -1,5 +1,6 @@
 // Extra drives connect at start-up (GRND-0067), against a fixture root
 // holding /etc/fstab and a fake lsblk first on PATH printing a drive list.
+#include "items/catalogue.h"
 #include "items/extradrivesitem.h"
 
 #include <QDir>
@@ -30,7 +31,11 @@ const QByteArray kSystem = row("sda", nullptr, "disk", nullptr, nullptr) + ','
           "c12a7328-f81f-11d2-ba4b-00a0c93ec93b") + ','
     + row("sda2", "sda", "part", "btrfs", "257f1bea-2290-4d24-96a5-f0e7c377416d", nullptr, "/") + ','
     + row("sda3", "sda", "part", "swap", "3aa9b916-73ce-46c0-8891-59fda4076fe1", nullptr, "[SWAP]");
-const QByteArray kGames = row("sdb", nullptr, "disk", "ext4", "86b91583-0c00-418a-8257-fdd28be2daae", "Games");
+// A row with one field's text changed, as {"rm":false} to {"rm":true}.
+QByteArray with(QByteArray row, const char *from, const char *to) { return row.replace(from, to); }
+
+const QByteArray kGames = with(row("sdb", nullptr, "disk", "ext4", "86b91583-0c00-418a-8257-fdd28be2daae", "Games"),
+                               "\"partuuid\":null", "\"partuuid\":\"5d1f0a7e-01\"");
 const QByteArray kSystemFstab = "UUID=257f1bea-2290-4d24-96a5-f0e7c377416d / btrfs defaults 0 0\n";
 } // namespace
 
@@ -99,6 +104,9 @@ private slots:
             << QByteArray("/dev/disk/by-uuid/86b91583-0c00-418a-8257-fdd28be2daae /mnt/Games auto nofail 0 0\n");
         QTest::newRow("UUID=") << QByteArray("UUID=86B91583-0C00-418A-8257-FDD28BE2DAAE /data ext4 defaults 0 2\n");
         QTest::newRow("LABEL=") << QByteArray("LABEL=Games /mnt/Games ext4 defaults 0 2\n");
+        QTest::newRow("by-label path") << QByteArray("/dev/disk/by-label/Games /mnt/Games ext4 defaults 0 2\n");
+        QTest::newRow("PARTUUID=") << QByteArray("PARTUUID=5d1f0a7e-01 /mnt/Games ext4 defaults 0 2\n");
+        QTest::newRow("by-partuuid path") << QByteArray("/dev/disk/by-partuuid/5d1f0a7e-01 /mnt/Games ext4 defaults 0 2\n");
         QTest::newRow("device path") << QByteArray("/dev/sdb /mnt/Games ext4 defaults 0 2\n");
         // A drive the owner switched off by commenting out its line stays off.
         QTest::newRow("commented out")
@@ -139,6 +147,11 @@ private slots:
                                      + row("sdb1", "sdb", "part", "ntfs", "0A1B2C3D4E5F6071", "Windows"));
         QTest::newRow("USB stick") << row("sdb", nullptr, "disk", "ext4", "1111aaaa-0000-0000-0000-000000000000",
                                           "Stick", nullptr, false, "usb");
+        QTest::newRow("removable disk")
+            << (with(row("sdb", nullptr, "disk", nullptr, nullptr), "\"rm\":false", "\"rm\":true") + ','
+                + row("sdb1", "sdb", "part", "ext4", "8888aaaa-0000-0000-0000-000000000000"));
+        QTest::newRow("removable partition")
+            << with(row("sdb", nullptr, "disk", "ext4", "9999bbbb-0000-0000-0000-000000000000"), "\"rm\":false", "\"rm\":\"1\"");
         QTest::newRow("hot-plugged") << (row("sdb", nullptr, "disk", nullptr, nullptr, nullptr, nullptr, true) + ','
                                          + row("sdb1", "sdb", "part", "ext4", "2222bbbb-0000-0000-0000-000000000000"));
         QTest::newRow("encrypted") << (row("sdb", nullptr, "disk", nullptr, nullptr) + ','
@@ -169,8 +182,12 @@ private slots:
         QCOMPARE(found.size(), 1);
         QCOMPARE(found[0].openAt, QStringLiteral("/run/media/ants/Games"));
         const QList<gw::Step> steps = gw::ExtraDrivesItem().applySteps(gw::SystemIdentity(), context());
-        for (const gw::Step &s : steps)
+        bool added = false;
+        for (const gw::Step &s : steps) {
             QVERIFY2(s.argv[0] != QLatin1String("mount"), qPrintable(s.argv.join(' ')));
+            added = added || s.input.contains("UUID=86b91583-0c00-418a-8257-fdd28be2daae /mnt/Games ext4 ");
+        }
+        QVERIFY(added);
     }
 
     void mountPointsComeFromLabels_data()
@@ -288,6 +305,12 @@ private slots:
     // The owner step's shell, run for real against a folder: an empty one
     // (lost+found aside) changes hands, one holding files does not. A
     // chown to the test's own ids proves the branch through a fake chown.
+    void listedInTheCatalogueInOrder()
+    {
+        QVERIFY(gw::catalogue().find(QStringLiteral("extra-drives")));
+        QVERIFY(gw::catalogue().orderProblems().isEmpty());
+    }
+
     void theOwnerStepOnlyTouchesAnEmptyDrive()
     {
         drives(kSystem + ',' + kGames);
