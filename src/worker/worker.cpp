@@ -348,7 +348,16 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
 
         QString detail;
         bool success = true;
-        for (Step &step : item->applyStepsFor(*system, context, value)) {
+        QList<Step> steps = item->applyStepsFor(*system, context, value);
+        // No steps for an item that was not done: something it reads
+        // changed since its check, a saved file gone bad or a drive list
+        // that failed. Nothing was done, so it is done only if it says so now.
+        if (steps.isEmpty()) {
+            const CheckResult now = item->check(context);
+            success = now.state == CheckState::Done || now.state == CheckState::NotNeeded;
+            detail = now.detail;
+        }
+        for (Step &step : steps) {
             step.argv.replaceInStrings(kValuePlaceholder, value);
             if (step.needsRoot && !ensureRoot())
                 break;
@@ -628,7 +637,12 @@ int Worker::saveSetup(const QString &choicesPath)
     for (const SettingsRow &row : std::as_const(manifest->settings)) {
         for (const QString &path : row.paths) {
             if (!changed.contains(row.name) && !unreadable.contains(row.name)
-                && std::any_of(warnings.cbegin(), warnings.cend(), [&](const QString &w) { return w.contains(path); }))
+                && std::any_of(warnings.cbegin(), warnings.cend(), [&](const QString &w) {
+                       // The whole path, as tar names it ("tar: <path>: ..."), or a
+                       // file in it; ".config/foo" is not ".config/foobar".
+                       return w.contains(QStringLiteral(": ") + path + QLatin1Char(':'))
+                           || w.contains(QStringLiteral(": ") + path + QLatin1Char('/'));
+                   }))
                 changed << row.name;
         }
     }

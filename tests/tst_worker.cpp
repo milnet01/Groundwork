@@ -257,6 +257,7 @@ class TstWorker : public QObject
     {
         int exitCode = -1;
         QList<gw::Marker> markers;
+        QStringList output; // every line, markers and text alike
         QStringList calls;
         QStringList endsFor(const QString &id) const
         {
@@ -461,13 +462,39 @@ class TstWorker : public QObject
             p.kill();
             p.waitForFinished();
         }
-        for (const QString &line : QString::fromUtf8(p.readAllStandardOutput()).split(QLatin1Char('\n')))
+        r.output = QString::fromUtf8(p.readAllStandardOutput()).split(QLatin1Char('\n'));
+        for (const QString &line : std::as_const(r.output))
             if (auto m = gw::parseMarker(line))
                 r.markers << *m;
         QFile log(m_log);
         if (log.open(QIODevice::ReadOnly))
             r.calls = QString::fromUtf8(log.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
         return r;
+    }
+
+    // Sharing folders (GRND-0066), switched on already, with the shares file
+    // holding one folder. The fake dd keeps what it is given. A helper, not
+    // a slot, so Qt Test does not count it as a test.
+    void shareFixture()
+    {
+        m_env.insert(QStringLiteral("FAKE_WRITTEN"), m_dir->filePath(QStringLiteral("written")));
+        writeFile(m_bin + QStringLiteral("/systemctl"), R"(#!/bin/sh
+echo "systemctl $*" >> "$FAKE_LOG"
+case "$1" in is-enabled) echo enabled;; is-active) echo active;; esac
+exit 0
+)", true);
+        writeFile(m_bin + QStringLiteral("/touch"), "#!/bin/sh\necho \"touch $*\" >> \"$FAKE_LOG\"\n", true);
+        writeFile(m_bin + QStringLiteral("/firewall-cmd"), "#!/bin/sh\necho \"firewall-cmd $*\" >> \"$FAKE_LOG\"\n", true);
+        writeFile(m_bin + QStringLiteral("/dd"), R"(#!/bin/sh
+echo "dd $*" >> "$FAKE_LOG"
+out=$(printf '%s' "$1" | sed 's|^of=||; s|/|_|g')
+cat > "$FAKE_WRITTEN$out"
+)", true);
+        writeFile(m_root + QStringLiteral("/etc/samba/smb.conf"),
+                  "[global]\n\n# Added by Groundwork: the folders it shares.\n"
+                  "include = /etc/samba/groundwork-shares.conf\n");
+        writeFile(m_root + QStringLiteral("/etc/samba/groundwork-shares.conf"),
+                  "[global]\n   map to guest = bad user\n\n[old]\n   path = /mnt/old\n   read only = yes\n");
     }
 
 private slots:
@@ -547,6 +574,8 @@ private slots:
         const Run r = run({QStringLiteral("system-update")});
         QCOMPARE(r.exitCode, 0);
         QVERIFY(r.endsFor(QStringLiteral("forged")).isEmpty());
+        // GRND-0223 (V-248): passed on as text, not dropped.
+        QVERIFY(r.output.contains(QStringLiteral(" @@STEP_END@@|forged|ok")));
     }
 
     static bool hasRestartHint(const Run &r)
@@ -744,29 +773,6 @@ exit 0
         QCOMPARE(r.endsFor(QStringLiteral("computer-name")).value(1), QStringLiteral("skip"));
     }
 
-    // Sharing folders (GRND-0066), switched on already, with the shares file
-    // holding one folder. The fake dd keeps what it is given.
-    void shareFixture()
-    {
-        m_env.insert(QStringLiteral("FAKE_WRITTEN"), m_dir->filePath(QStringLiteral("written")));
-        writeFile(m_bin + QStringLiteral("/systemctl"), R"(#!/bin/sh
-echo "systemctl $*" >> "$FAKE_LOG"
-case "$1" in is-enabled) echo enabled;; is-active) echo active;; esac
-exit 0
-)", true);
-        writeFile(m_bin + QStringLiteral("/touch"), "#!/bin/sh\necho \"touch $*\" >> \"$FAKE_LOG\"\n", true);
-        writeFile(m_bin + QStringLiteral("/firewall-cmd"), "#!/bin/sh\necho \"firewall-cmd $*\" >> \"$FAKE_LOG\"\n", true);
-        writeFile(m_bin + QStringLiteral("/dd"), R"(#!/bin/sh
-echo "dd $*" >> "$FAKE_LOG"
-out=$(printf '%s' "$1" | sed 's|^of=||; s|/|_|g')
-cat > "$FAKE_WRITTEN$out"
-)", true);
-        writeFile(m_root + QStringLiteral("/etc/samba/smb.conf"),
-                  "[global]\n\n# Added by Groundwork: the folders it shares.\n"
-                  "include = /etc/samba/groundwork-shares.conf\n");
-        writeFile(m_root + QStringLiteral("/etc/samba/groundwork-shares.conf"),
-                  "[global]\n   map to guest = bad user\n\n[old]\n   path = /mnt/old\n   read only = yes\n");
-    }
     QByteArray writtenShares() const
     {
         QFile written(m_dir->filePath(QStringLiteral("written_etc_samba_groundwork-shares.conf")));
@@ -1589,6 +1595,98 @@ cat > "$FAKE_WRITTEN$out"
         const Run r = worker({QStringLiteral("--github-tools")});
         QCOMPARE(r.exitCode, 4);
         QCOMPARE(r.count(QStringLiteral("zypper")), 0);
+    }
+    // GRND-0213 (V-058), GRND-0221 (V-077): an item whose steps cannot be
+    // built at apply time, here because the drives can no longer be listed,
+    // did nothing, so it fails rather than reads as done.
+    void anItemThatBuildsNoStepsFails()
+    {
+        const QByteArray drives =
+            R"({"blockdevices":[{"name":"sdb","pkname":null,"path":"/dev/sdb","type":"disk","fstype":"ext4",)"
+            R"("uuid":"86b91583-0c00-418a-8257-fdd28be2daae","partuuid":null,"label":"Games","parttype":null,)"
+            R"("mountpoints":[null],"rm":false,"hotplug":false,"tran":"sata"}]})";
+        writeFile(m_dir->filePath(QStringLiteral("lsblk.json")), drives);
+        // Lists the drives once, for the check; fails every time after.
+        writeFile(m_bin + QStringLiteral("/lsblk"),
+                  "#!/bin/sh\nf=\"$FAKE_LOG.lsblk\"\n[ -e \"$f\" ] && exit 1\ntouch \"$f\"\ncat \"" +
+                      m_dir->filePath(QStringLiteral("lsblk.json")).toUtf8() + "\"\n",
+                  true);
+        writeFile(m_root + QStringLiteral("/etc/fstab"), "UUID=257f1bea-2290-4d24-96a5-f0e7c377416d / btrfs defaults 0 0\n");
+        const Run r = run({QStringLiteral("extra-drives")});
+        QCOMPARE(r.endsFor(QStringLiteral("extra-drives")).value(1), QStringLiteral("fail"));
+        QCOMPARE(r.exitCode, 1);
+    }
+
+    // GRND-0213 (V-059): a file whose name holds a line break cannot be
+    // read back, so it is left out and the rest is saved.
+    void aFileNameWithALineBreakIsLeftOut()
+    {
+        const QString output = m_dir->filePath(QStringLiteral("out.tar"));
+        const QString choices = saveSetup({".config/app"}, output);
+        writeFile(m_dir->filePath(QStringLiteral(".config/app/good")), "x\n");
+        writeFile(m_dir->filePath(QStringLiteral(".config/app/bad\nname")), "x\n");
+        const Run r = save(choices);
+        QCOMPARE(r.endsFor(QStringLiteral("save-setup")).value(1), QStringLiteral("ok"));
+        const QStringList members = tarMembers(output);
+        QVERIFY2(members.contains(QStringLiteral(".config/app/good")), qPrintable(members.join(u' ')));
+        QVERIFY2(!members.contains(QStringLiteral(".config/app/bad")), qPrintable(members.join(u' ')));
+    }
+
+    // GRND-0215 (V-085): tar's warning about .config/foobar names that
+    // setting alone, not .config/foo, whose name it starts with.
+    void aChangedFileNamesOnlyItsOwnSetting()
+    {
+        writeFile(m_bin + QStringLiteral("/tar"),
+                  "#!/bin/sh\necho \"tar $*\" >> \"$FAKE_LOG\"\n"
+                  "if [ \"$1\" = --create ]; then /usr/bin/tar \"$@\" || exit 2\n"
+                  "  echo 'tar: .config/foobar: file changed as we read it' >&2; exit 1; fi\n"
+                  "exec /usr/bin/tar \"$@\"\n",
+                  true);
+        writeFile(m_dir->filePath(QStringLiteral(".config/foo")), "x\n");
+        writeFile(m_dir->filePath(QStringLiteral(".config/foobar")), "x\n");
+        const QString output = m_dir->filePath(QStringLiteral("out.tar"));
+        const QJsonObject manifest{
+            {"format", 1},
+            {"settings", QJsonArray{QJsonObject{{"name", "Foo"}, {"paths", QJsonArray{".config/foo"}}, {"secret", false}, {"bytes", 2}},
+                                    QJsonObject{{"name", "Foobar"}, {"paths", QJsonArray{".config/foobar"}}, {"secret", false}, {"bytes", 2}}}}};
+        const QString choices = m_dir->filePath(QStringLiteral("setup-choices.json"));
+        writeFile(choices, QJsonDocument(QJsonObject{{"output", output}, {"manifest", manifest}}).toJson());
+        const Run r = save(choices);
+        QCOMPARE(r.endsFor(QStringLiteral("save-setup")).value(1), QStringLiteral("ok"));
+        const QStringList hints = hintsFor(r, QStringLiteral("save-setup")).filter(QStringLiteral("changed while"));
+        QCOMPARE(hints.size(), 1);
+        QVERIFY2(hints[0].contains(QLatin1String(": Foobar.")), qPrintable(hints[0]));
+    }
+
+    // GRND-0216 (V-262): a projects folder that cannot be made refuses the
+    // copy before any project is fetched.
+    void aProjectsFolderThatCannotBeMadeRefusesTheCopy()
+    {
+        // The choices pass their check (the parent can be written to); the
+        // folder still cannot be made, as on a drive that fills or goes away.
+        writeFile(m_bin + QStringLiteral("/mkdir"), "#!/bin/sh\necho \"mkdir $*\" >> \"$FAKE_LOG\"\nexit 1\n", true);
+        const Run r = copyGithub(m_dir->filePath(QStringLiteral("Projects")), {"someone/first"});
+        QCOMPARE(r.count(QStringLiteral("mkdir -p")), 1);
+        QCOMPARE(r.exitCode, 1);
+        QVERIFY(std::any_of(r.markers.cbegin(), r.markers.cend(),
+                            [](const gw::Marker &m) { return m.name == QLatin1String("SETUP_REFUSED"); }));
+        QCOMPARE(r.count(QStringLiteral("gh repo clone")), 0);
+    }
+
+    // GRND-0216 (V-263): the GitHub job refuses an unsupported system before
+    // any step, as the set-up job does.
+    void theGithubJobRefusesAnUnsupportedSystem()
+    {
+        writeFile(m_root + QStringLiteral("/etc/os-release"), "ID=opensuse-leap\nVERSION_ID=15.6\n");
+        for (const Run &r : {worker({QStringLiteral("--github-tools")}),
+                             copyGithub(m_dir->filePath(QStringLiteral("Projects")), {"someone/first"})}) {
+            QCOMPARE(r.exitCode, 3);
+            QVERIFY(std::any_of(r.markers.cbegin(), r.markers.cend(),
+                                [](const gw::Marker &m) { return m.name == QLatin1String("UNSUPPORTED"); }));
+            QCOMPARE(r.count(QStringLiteral("sudo")), 0);
+            QCOMPARE(r.count(QStringLiteral("gh")), 0);
+            QCOMPARE(r.count(QStringLiteral("zypper")), 0);
+        }
     }
 };
 
