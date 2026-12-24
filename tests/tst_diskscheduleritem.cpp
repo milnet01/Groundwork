@@ -60,6 +60,9 @@ private slots:
         QCOMPARE(state(), gw::CheckState::CouldNotTell);
     }
 
+    // Held off until the cause of the desktop freezes is known (GRND-0119).
+    void startsSwitchedOff() { QVERIFY(gw::DiskSchedulerItem().startsSwitchedOff()); }
+
     // The rule names no drive, so it holds for a drive added later; udev
     // then applies it to the spinning drives already present.
     void applyingWritesTheRuleAndAppliesIt()
@@ -76,8 +79,7 @@ private slots:
                  (QStringList{QStringLiteral("udevadm"), QStringLiteral("control"), QStringLiteral("--reload")}));
         QCOMPARE(steps[3].argv,
                  (QStringList{QStringLiteral("udevadm"), QStringLiteral("trigger"), QStringLiteral("--action=change"),
-                              QStringLiteral("--subsystem-match=block"),
-                              QStringLiteral("--attr-match=queue/rotational=1")}));
+                              QStringLiteral("--subsystem-match=block"), QStringLiteral("--sysname-match=sd*")}));
         for (const gw::Step &s : steps)
             QVERIFY(s.needsRoot);
     }

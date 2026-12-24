@@ -25,6 +25,10 @@ The `[Unreleased]` block stays at the top, always, even when empty.
 
 ### Fixed
 
+- "Smoother spinning hard drives" no longer fails when it is applied
+  on a recent system. It also now stays switched off until you switch
+  it on, even when your saved file says you had it before, while the
+  cause of some desktop freezes is still unknown. (GRND-0119)
 - A shortcut (link) among your saved settings that came back as an
   empty file, because the restore was cut off part-way, is now seen as
   not restored. Running Groundwork again puts the link back.

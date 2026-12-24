@@ -1101,8 +1101,10 @@ void Wizard::switchOnKept()
         for (const QString &id : std::as_const(m_saved->carried.keptItems)) {
             if (m_results.value(id).state != CheckState::NotDone)
                 continue;
-            // One that accepts a licence waits for the user's own say (GRND-0079 INV-1).
-            if (catalogue().find(id)->acceptsLicence()) {
+            // One that accepts a licence, or is held off, waits for the
+            // user's own say (GRND-0079 INV-1).
+            const Item *item = catalogue().find(id);
+            if (item->acceptsLicence() || item->startsSwitchedOff()) {
                 if (ItemRow *row = m_rows.value(id))
                     row->setReason(hadBeforeReason());
                 continue;

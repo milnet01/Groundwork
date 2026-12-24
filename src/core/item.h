@@ -137,6 +137,9 @@ public:
     // starts switched on, and no item may depend on one (docs/design.md, The
     // levels).
     virtual bool acceptsLicence() const { return false; }
+    // True for an item held off for now: offered, but it starts switched on
+    // neither by itself nor from a saved file (docs/design.md, The levels).
+    virtual bool startsSwitchedOff() const { return false; }
     // Items this one includes, so switching it on switches them off; the
     // user may switch them back on (docs/design.md, The levels).
     virtual QStringList includes() const { return {}; }

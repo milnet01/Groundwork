@@ -31,7 +31,8 @@ Selection Catalogue::defaultSelection(const CheckResults &results) const
     Selection selection;
     for (const Item *item : m_items) {
         if (item->level() == Level::Essentials && !item->isPreparation()
-            && !item->acceptsLicence() && results.value(item->id()).state == CheckState::NotDone)
+            && !item->acceptsLicence() && !item->startsSwitchedOff()
+            && results.value(item->id()).state == CheckState::NotDone)
             switchOn(selection, item->id(), results);
     }
     return selection;

@@ -163,6 +163,18 @@ private slots:
         QCOMPARE(gw::Catalogue({&orphan}).orderProblems(), QStringList{"orphan depends on unknown missing"});
     }
 
+    void aHeldOffItemNeverStartsSwitchedOn() // docs/design.md, The levels
+    {
+        class HeldOff : public FakeItem
+        {
+        public:
+            using FakeItem::FakeItem;
+            bool startsSwitchedOff() const override { return true; }
+        };
+        const HeldOff held(QStringLiteral("held"), gw::Level::Essentials);
+        QVERIFY(gw::Catalogue({&held}).defaultSelection(results({{"held", S::NotDone}})).isEmpty());
+    }
+
     void aLicenceItemNeverStartsSwitchedOn() // docs/design.md, The levels
     {
         const auto r = results({{"update", S::NotDone}, {"codecs", S::Done}, {"flathub", S::Done},

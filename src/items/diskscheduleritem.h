@@ -14,6 +14,8 @@ class DiskSchedulerItem : public Item
 public:
     QString id() const override { return QStringLiteral("disk-scheduler"); }
     Level level() const override { return Level::SystemSetup; }
+    // Held off until the cause of the desktop freezes is known (GRND-0119).
+    bool startsSwitchedOff() const override { return true; }
     QString title() const override;
     QString applySentence() const override;
     CheckResult check(const CheckContext &context) const override;

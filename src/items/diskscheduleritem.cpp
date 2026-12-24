@@ -63,8 +63,10 @@ QList<Step> DiskSchedulerItem::applySteps(const SystemIdentity &, const CheckCon
             writeFileStep(kFile, kRule, label),
             {{QStringLiteral("udevadm"), QStringLiteral("control"), QStringLiteral("--reload")},
              true, Step::Tool::Generic, label},
+            // Narrowed by name only: the rule itself picks the spinning drives,
+            // and systemd 261 refuses --attr-match on a path such as queue/rotational.
             {{QStringLiteral("udevadm"), QStringLiteral("trigger"), QStringLiteral("--action=change"),
-              QStringLiteral("--subsystem-match=block"), QStringLiteral("--attr-match=queue/rotational=1")},
+              QStringLiteral("--subsystem-match=block"), QStringLiteral("--sysname-match=sd*")},
              true, Step::Tool::Generic, label}};
 }
 

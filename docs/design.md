@@ -41,7 +41,9 @@ starts switched on only in Essentials, and only if its check says it is
 not done (S1, S4). An item whose apply accepts a licence for the user
 never starts switched on, at any level; the user switches it on, and
 its row names the licence. No item depends on one, so switching on
-another item never switches it on. This replaces the kickoff rule that near-universal
+another item never switches it on. An item held off for now starts
+switched off too: the spinning-drive scheduler, until the cause of the
+desktop freezes is known (user, 2026-12-23). This replaces the kickoff rule that near-universal
 extras start on (`docs/brief.md`): what is near-universal is placed in
 Essentials. Every item's check runs before any page is shown, so
 each row already says "already done", "not done", "not needed here" or
@@ -204,7 +206,8 @@ settings and choices, never documents or photos.
 
 On the new install, the setup job's first page offers to start from a
 saved file. Each kept Groundwork item starts switched on, except one
-that accepts a licence, which starts off. Each software source becomes an
+that accepts a licence or is held off (§ The levels), which starts off.
+Each software source becomes an
 item of its own. Programs, Flatpak apps and settings are one item each,
 with a switch per entry; everything starts switched on. Sources come
 before programs. A program the new system cannot find, or cannot

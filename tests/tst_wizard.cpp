@@ -124,6 +124,15 @@ const FakeItem firewall(QStringLiteral("firewall"), gw::Level::SystemSetup, fals
 const gw::Catalogue withShares({&update, &firewall, &shares});
 const FakeLicenceItem nvidia(QStringLiteral("nvidia"), gw::Level::Essentials, true);
 const gw::Catalogue restoring({&update, &nvidia, &firewall});
+// A kept item held off for now (GRND-0119).
+class FakeHeldOffItem : public FakeItem
+{
+public:
+    using FakeItem::FakeItem;
+    bool startsSwitchedOff() const override { return true; }
+};
+const FakeHeldOffItem heldOff(QStringLiteral("disk-scheduler"), gw::Level::SystemSetup, false);
+const gw::Catalogue restoringHeldOff({&update, &heldOff});
 // A kept item that switches another off by including it (GRND-0098).
 const gw::Catalogue restoringIncluding({&update, &parser, &terminal});
 
@@ -1802,6 +1811,19 @@ private slots:
         QVERIFY(done.open(QIODevice::WriteOnly));
         QTRY_VERIFY(!w->runPage()->isRunning());
         qunsetenv("FAKE_STOP");
+    }
+
+    // GRND-0079, INV-1: a held-off item kept in the file waits too (GRND-0119).
+    void aKeptHeldOffItemWaits()
+    {
+        m_saved.systemId = QStringLiteral("opensuse-tumbleweed");
+        m_saved.items = {QStringLiteral("disk-scheduler")};
+        m_moreResults = {{QStringLiteral("disk-scheduler"), {gw::CheckState::NotDone, {}}}};
+        auto w = fromSaved(&restoringHeldOff);
+        QVERIFY(w);
+        w->next();
+        QVERIFY(!w->selection().contains(QStringLiteral("disk-scheduler")));
+        QCOMPARE(w->row(QStringLiteral("disk-scheduler"))->reason(), QStringLiteral("You had this before."));
     }
 
     // GRND-0079, INV-1: a kept item not done starts switched on on leaving

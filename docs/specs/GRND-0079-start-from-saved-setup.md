@@ -313,7 +313,8 @@ the carried items from the choices' manifest, and runs the ids as
 
 On leaving the page, each kept Groundwork item whose check says not done
 is switched on with `Catalogue::switchOn`, except one that accepts a
-licence, which gets "You had this before." A kept item that reads not
+licence or is held off (`Item::startsSwitchedOff`, GRND-0119), which
+gets "You had this before." A kept item that reads not
 needed here is shown as such.
 
 ### 4.8 Secrets at the end
@@ -340,12 +341,13 @@ Neither runs unless pressed. Leaving the page keeps the file as it is.
 ## 5. Invariants
 
 - **INV-1** — A kept Groundwork item whose check says not done starts
-  switched on, unless it accepts a licence; one that accepts a licence
-  starts off, noted.
+  switched on, unless it accepts a licence or is held off
+  (`Item::startsSwitchedOff`); either of those starts off, noted.
   *Test:* `tests/tst_wizard.cpp`, a file keeping `firewall` and a
   licence item; the rule isolated is `acceptsLicence`, since both check
-  not done.
-  *Breaks when:* the licence item starts on, or a kept item starts off.
+  not done; and a file keeping a held-off item.
+  *Breaks when:* the licence or held-off item starts on, or another kept
+  item starts off.
 
 - **INV-2** — No entry reaches a command unless the Worker read it from
   the file itself: an entry in the choices that the file lacks refuses
