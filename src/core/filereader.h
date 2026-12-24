@@ -22,6 +22,9 @@ public:
     // Names of the entries directly inside a directory, sorted; empty if
     // the directory is absent. Hidden entries only when asked.
     QStringList entries(const QString &absoluteDir, bool hidden = false) const;
+    // False only for a directory that is there and may not be listed, whose
+    // empty entries() therefore says nothing about what it holds.
+    bool canList(const QString &absoluteDir) const;
     // The file name a symbolic link points at, such as a sysfs device's
     // driver; empty if the path is not a link.
     QString linkTargetName(const QString &absolutePath) const;

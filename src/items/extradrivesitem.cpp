@@ -113,7 +113,8 @@ bool listed(const CheckContext &context, const Fstab &fstab, const QJsonObject &
 }
 
 // /mnt/<label>, keeping only characters fstab and a shell take as they are.
-// A name already used, or a folder that holds files, gets the UUID's start.
+// A name already used, or a folder that holds files or cannot be listed, gets
+// the UUID's start.
 QString mountPoint(const CheckContext &context, const QJsonObject &device, const QSet<QString> &taken)
 {
     static const QRegularExpression unsafe(QStringLiteral("[^A-Za-z0-9._-]"));
@@ -122,7 +123,7 @@ QString mountPoint(const CheckContext &context, const QJsonObject &device, const
     if (name.isEmpty() || name.startsWith(QLatin1Char('.')))
         name = QStringLiteral("drive-") + shortId;
     const QString path = QStringLiteral("/mnt/") + name;
-    if (!taken.contains(path) && context.entries(path, true).isEmpty())
+    if (!taken.contains(path) && context.canList(path) && context.entries(path, true).isEmpty())
         return path;
     return path + QLatin1Char('-') + shortId;
 }

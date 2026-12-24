@@ -97,6 +97,7 @@ public:
     bool fileExists(const QString &path) const { return m_files.exists(path); }
     // Hidden entries, such as a home folder's dot-files, only when asked.
     QStringList entries(const QString &dir, bool hidden = false) const { return m_files.entries(dir, hidden); }
+    bool canList(const QString &dir) const { return m_files.canList(dir); }
     QString linkTargetName(const QString &path) const { return m_files.linkTargetName(path); }
     CommandResult run(const QStringList &argv, int timeoutMs = CommandRunner::DefaultTimeoutMs,
                       qint64 maxOutBytes = -1) const

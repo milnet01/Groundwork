@@ -229,6 +229,22 @@ private slots:
         QCOMPARE(found[3].mountPoint, QStringLiteral("/mnt/Full-dddd4444"));
     }
 
+    // A folder that cannot be listed may hold files, so it counts as taken.
+    void anUnreadableFolderGetsTheUuid()
+    {
+        if (::geteuid() == 0)
+            QSKIP("root lists a folder with no read permission");
+        drives(kSystem + ',' + kGames);
+        const QString dir = m_root->filePath(QStringLiteral("mnt/Games"));
+        write(dir + QStringLiteral("/keep.txt"), "x");
+        QVERIFY(QFile::setPermissions(dir, QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        const QList<gw::ExtraDrive> found = missing();
+        // So the temporary tree can be removed again.
+        QVERIFY(QFile::setPermissions(dir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        QCOMPARE(found.size(), 1);
+        QCOMPARE(found[0].mountPoint, QStringLiteral("/mnt/Games-86b91583"));
+    }
+
     void applyAppendsToFstabMountsAndHandsOverAnEmptyDrive()
     {
         drives(kSystem + ',' + kGames);

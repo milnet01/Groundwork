@@ -36,6 +36,13 @@ QStringList FileReader::entries(const QString &absoluteDir, bool hidden) const
     return QDir(resolve(absoluteDir)).entryList(hidden ? filters | QDir::Hidden : filters, QDir::Name);
 }
 
+bool FileReader::canList(const QString &absoluteDir) const
+{
+    const QFileInfo info(resolve(absoluteDir));
+    // Listing needs read, and looking at what is listed needs execute.
+    return !info.isDir() || (info.isReadable() && info.isExecutable());
+}
+
 QString FileReader::linkTargetName(const QString &absolutePath) const
 {
     const QFileInfo info(resolve(absolutePath));

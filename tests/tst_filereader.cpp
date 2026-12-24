@@ -7,6 +7,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <unistd.h>
+
 class TstFileReader : public QObject
 {
     Q_OBJECT
@@ -53,6 +55,23 @@ private slots:
         QCOMPARE(reader.entries(QStringLiteral("/sys/devices")),
                  QStringList({QStringLiteral("a"), QStringLiteral("b")}));
         QVERIFY(reader.entries(QStringLiteral("/nowhere")).isEmpty());
+    }
+
+    void saysWhichFolderCannotBeListed()
+    {
+        if (::geteuid() == 0)
+            QSKIP("root lists a folder with no read permission");
+        QTemporaryDir root;
+        QVERIFY(QDir(root.path()).mkpath(QStringLiteral("locked")));
+        const gw::FileReader reader(root.path());
+        QVERIFY(reader.canList(QStringLiteral("/locked")));
+        QVERIFY(reader.canList(QStringLiteral("/nowhere")));
+        const QString dir = root.filePath(QStringLiteral("locked"));
+        QVERIFY(QFile::setPermissions(dir, QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        const bool locked = reader.canList(QStringLiteral("/locked"));
+        // So the temporary tree can be removed again.
+        QVERIFY(QFile::setPermissions(dir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        QVERIFY(!locked);
     }
 };
 

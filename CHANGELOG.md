@@ -29,6 +29,9 @@ The `[Unreleased]` block stays at the top, always, even when empty.
 
 ### Fixed
 
+- Setting up extra drives no longer treats a folder under /mnt that it
+  cannot look into as empty. The drive gets a folder of its own name, so
+  nothing already there is hidden. (GRND-0221)
 - "Smoother spinning hard drives" no longer fails when it is applied
   on a recent system. It also now stays switched off until you switch
   it on, even when your saved file says you had it before, while the
