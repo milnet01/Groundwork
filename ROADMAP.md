@@ -3948,7 +3948,7 @@ scheduled.
   Source: reinstall-2026-11-07.
   Lanes: items.
 
-- 📋 [GRND-0119] **Disk scheduler: the udev trigger fails under systemd 261, and the item is a suspected freeze cause.**
+- ✅ [GRND-0119] **Disk scheduler: the udev trigger fails under systemd 261, and the item is a suspected freeze cause.**
   Found 2026-11-07 on the user's reinstall. `udevadm trigger
   --attr-match=queue/rotational=1` fails under systemd 261 with "not
   a valid key name".
@@ -3967,6 +3967,10 @@ scheduled.
   BFQ suspicion; the udev trigger's failure under systemd 261 stands.
   User decision 2026-12-23: the disk-scheduler item stays offered but
   starts switched off until the freeze cause is known.
+  2026-12-24: the trigger now narrows by drive name
+  (--sysname-match=sd*), which systemd 261 accepts, and the item starts
+  switched off, even from a saved file, until the freeze cause is known
+  (2b1a293). The new command was dry-run only; a real apply needs root.
   **Layman:** The setting for spinning hard drives applies cleanly, and is checked as a possible cause of desktop freezes.
   Kind: fix.
   Source: reinstall-2026-11-07.
