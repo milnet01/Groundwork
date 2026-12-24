@@ -2858,32 +2858,6 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 🚧 [GRND-0215] **Small fixes in the core and background helper code.**
-  Review type: Codebase. Severity: LOW. From: V-060, V-084, V-085,
-  V-168, V-261.
-  - V-060 src/core/filereader.cpp:35; src/carry/carry.cpp:690-694: A
-  leftover connection file in the home folder makes the whole save fail
-  - V-084 src/worker/worker.cpp:219-225: After installing, the "a
-  software source was skipped" note does not say which one
-  - V-085 src/worker/worker.cpp:615-621: The "changed while saving" note
-  can name the wrong setting
-  - V-168 src/main.cpp:113-156; src/gui/wizard.cpp:682-697: Changing
-  language leaves the old round of checks running beside a new one
-  - V-261 src/worker/worker.cpp:289, :367-370;
-  src/carry/carrieditems.cpp:295-312: After restoring settings the whole
-  saved file is compared again only to look for an error message
-  2026-12-23: fixed in part (batch 8). Left: V-084 (naming the skipped
-  software source: new wording), V-168 (needs a way to cancel the checks
-  thread), V-261 (speed, not measured).
-  User decision 2026-12-23: new wording goes in now in English, with
-  machine-drafted translations marked as drafts (V-084).
-  2026-12-24: V-084 built: a skipped software source is named (f1e87c3).
-  Left: V-168, V-261.
-  **Layman:** A few minor faults behind the scenes.
-  Kind: review-fix.
-  Source: review-2026-12-22.
-  Lanes: core, worker.
-
 - ✅ [GRND-0216] **Small test gaps in the core and background helper tests.**
   Review type: Test. Severity: LOW. From: V-169, V-170, V-262, V-263.
   - V-169 src/core/selection.cpp:61,87-89: Two-step dependency chain
@@ -2916,6 +2890,95 @@ built as 0.4.0 instead.
   Kind: review-fix.
   Source: review-2026-12-22.
   Lanes: github.
+
+- ✅ [GRND-0222] **Small test gaps in the setup item tests.**
+  Review type: Test. Severity: LOW. From: V-231, V-232, V-233, V-234,
+  V-235.
+  - V-231 src/items/wakeitem.cpp:26-28,40-44: A changed timer file or
+  same-named override is untested
+  - V-232 src/items/hibernateitem.cpp:131-133: Unreadable memory size
+  untested
+  - V-233 src/items/extradrivesitem.cpp:149: Drive mounted under /media
+  untested
+  - V-234 src/items/appitems.cpp:25-28: "Flatpak not installed / did not
+  answer" not asserted
+  - V-235 src/items/appitems.cpp:54-55: Package check when rpm is
+  missing untested
+  **Layman:** Adds missing automatic checks for the set-up choices.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: items.
+
+- ✅ [GRND-0229] **Small corrections to build and packaging comments.**
+  Review type: Debt. Severity: LOW. From: V-153, V-154.
+  - V-153 CMakeLists.txt:101 (Worker target at 122-124): A build-file
+  comment sits over the wrong part
+  - V-154 .github/workflows/ci.yml:36-37: An out-of-date note about how
+  long the build check takes
+  **Layman:** Notes inside the build files are brought up to date.
+  Kind: doc-fix.
+  Source: review-2026-12-22.
+  Lanes: build.
+
+- ✅ [GRND-0119] **Disk scheduler: the udev trigger fails under systemd 261, and the item is a suspected freeze cause.**
+  Found 2026-11-07 on the user's reinstall. `udevadm trigger
+  --attr-match=queue/rotational=1` fails under systemd 261 with "not
+  a valid key name".
+  Suspected, not confirmed: the desktop froze repeatedly after the
+  restore. disk-scheduler was the only item not done on the old,
+  freeze-free install. Under bfq, the memory-protection IOWeight
+  drop-ins become live (app.slice 80 against session.slice 500). The
+  rule was removed from the machine as a test; freezes became fewer,
+  but the user has not ruled BFQ the cause (2026-11-07).
+  Against it: the rule reached only the rotational disks, never the
+  system SSD, which measured slow writes and was busy for much of the
+  boot. The kwin hangs line up with I/O pressure that may be the
+  SSD's. Decide the item's design once the cause is known.
+  2026-11-20, the user: many of the reinstall's problems were likely
+  the very cheap 4 TB drive used then, since returned. That weakens the
+  BFQ suspicion; the udev trigger's failure under systemd 261 stands.
+  User decision 2026-12-23: the disk-scheduler item stays offered but
+  starts switched off until the freeze cause is known.
+  2026-12-24: the trigger now narrows by drive name
+  (--sysname-match=sd*), which systemd 261 accepts, and the item starts
+  switched off, even from a saved file, until the freeze cause is known
+  (2b1a293). The new command was dry-run only; a real apply needs root.
+  **Layman:** The setting for spinning hard drives applies cleanly, and is checked as a possible cause of desktop freezes.
+  Kind: fix.
+  Source: reinstall-2026-11-07.
+  Lanes: items.
+
+## 0.6.3 — Review leftovers
+
+Parts of the 2026-12-22 review left after 0.6.2: behaviour and design choices
+for the user, larger refactors, and checks that need a real window. Moved here
+by the user's decision of 2026-12-24.
+
+- 🚧 [GRND-0215] **Small fixes in the core and background helper code.**
+  Review type: Codebase. Severity: LOW. From: V-060, V-084, V-085,
+  V-168, V-261.
+  - V-060 src/core/filereader.cpp:35; src/carry/carry.cpp:690-694: A
+  leftover connection file in the home folder makes the whole save fail
+  - V-084 src/worker/worker.cpp:219-225: After installing, the "a
+  software source was skipped" note does not say which one
+  - V-085 src/worker/worker.cpp:615-621: The "changed while saving" note
+  can name the wrong setting
+  - V-168 src/main.cpp:113-156; src/gui/wizard.cpp:682-697: Changing
+  language leaves the old round of checks running beside a new one
+  - V-261 src/worker/worker.cpp:289, :367-370;
+  src/carry/carrieditems.cpp:295-312: After restoring settings the whole
+  saved file is compared again only to look for an error message
+  2026-12-23: fixed in part (batch 8). Left: V-084 (naming the skipped
+  software source: new wording), V-168 (needs a way to cancel the checks
+  thread), V-261 (speed, not measured).
+  User decision 2026-12-23: new wording goes in now in English, with
+  machine-drafted translations marked as drafts (V-084).
+  2026-12-24: V-084 built: a skipped software source is named (f1e87c3).
+  Left: V-168, V-261.
+  **Layman:** A few minor faults behind the scenes.
+  Kind: review-fix.
+  Source: review-2026-12-22.
+  Lanes: core, worker.
 
 - 🚧 [GRND-0219] **Small fixes in the wizard code.**
   Review type: Codebase. Severity: LOW. From: V-062, V-063, V-064,
@@ -3029,25 +3092,9 @@ built as 0.4.0 instead.
   the no-shell rule (a fixed script, no user input); record it in
   docs/design.md.
   2026-12-24: V-230 exception recorded in docs/design.md (ce996e4).
+  2026-12-24: V-079 second half built: an unreadable folder under /mnt
+  counts as taken (canList). Left: V-081.
   **Layman:** A handful of minor faults in the individual set-up choices.
-  Kind: review-fix.
-  Source: review-2026-12-22.
-  Lanes: items.
-
-- ✅ [GRND-0222] **Small test gaps in the setup item tests.**
-  Review type: Test. Severity: LOW. From: V-231, V-232, V-233, V-234,
-  V-235.
-  - V-231 src/items/wakeitem.cpp:26-28,40-44: A changed timer file or
-  same-named override is untested
-  - V-232 src/items/hibernateitem.cpp:131-133: Unreadable memory size
-  untested
-  - V-233 src/items/extradrivesitem.cpp:149: Drive mounted under /media
-  untested
-  - V-234 src/items/appitems.cpp:25-28: "Flatpak not installed / did not
-  answer" not asserted
-  - V-235 src/items/appitems.cpp:54-55: Package check when rpm is
-  missing untested
-  **Layman:** Adds missing automatic checks for the set-up choices.
   Kind: review-fix.
   Source: review-2026-12-22.
   Lanes: items.
@@ -3098,6 +3145,8 @@ built as 0.4.0 instead.
   real home folder), V-258, V-259 (readability opinions; recommend
   closing without change).
   User decision 2026-12-23: V-258 and V-259 closed with no change.
+  2026-12-24: V-257 built: the sharing tests use a temporary home
+  folder. Left: V-244, V-245.
   **Layman:** Makes the automatic checks more trustworthy.
   Kind: review-fix.
   Source: review-2026-12-22.
@@ -3134,6 +3183,10 @@ built as 0.4.0 instead.
   refactors V-100, V-131, V-150, V-123; V-237 (readers differ).
   User decision 2026-12-23: new wording (V-119, V-173, V-243) goes in
   now in English, with machine-drafted translations marked as drafts.
+  2026-12-24: V-119, V-243 and V-173 (filed under GRND-0225) built; new
+  wording drafted in every language. Left: V-083, V-129, V-121, V-172
+  (behaviour decisions); V-100, V-131, V-150, V-123 (large refactors);
+  V-237.
   **Layman:** Housekeeping so the save and restore code is easier to look after.
   Kind: refactor.
   Source: review-2026-12-22.
@@ -3176,6 +3229,7 @@ built as 0.4.0 instead.
   0230. Left: behaviour decisions V-083, V-129, V-121, V-172;
   user-visible text V-119, V-173, V-243 (translation pass); large
   refactors V-100, V-131, V-150, V-123; V-237 (readers differ).
+  2026-12-24: V-173 built (committed under GRND-0224).
   **Layman:** Housekeeping behind the scenes so the code is easier to look after.
   Kind: refactor.
   Source: review-2026-12-22.
@@ -3363,17 +3417,6 @@ built as 0.4.0 instead.
   Kind: refactor.
   Source: review-2026-12-22.
   Lanes: items.
-
-- ✅ [GRND-0229] **Small corrections to build and packaging comments.**
-  Review type: Debt. Severity: LOW. From: V-153, V-154.
-  - V-153 CMakeLists.txt:101 (Worker target at 122-124): A build-file
-  comment sits over the wrong part
-  - V-154 .github/workflows/ci.yml:36-37: An out-of-date note about how
-  long the build check takes
-  **Layman:** Notes inside the build files are brought up to date.
-  Kind: doc-fix.
-  Source: review-2026-12-22.
-  Lanes: build.
 
 - 🚧 [GRND-0230] **Tidy-ups in the GitHub code.**
   Review type: Debt. Severity: LOW. From: V-198, V-199, V-200.
@@ -3952,34 +3995,6 @@ scheduled.
   row names a shared folder it cannot find. aMissingFolderIsNamedNotLabelled
   failed on the old code (it labelled /mnt/gone) and passes now.
   **Layman:** Sharing a folder still works when part of its path is missing, and Groundwork names the missing folder.
-  Kind: fix.
-  Source: reinstall-2026-11-07.
-  Lanes: items.
-
-- ✅ [GRND-0119] **Disk scheduler: the udev trigger fails under systemd 261, and the item is a suspected freeze cause.**
-  Found 2026-11-07 on the user's reinstall. `udevadm trigger
-  --attr-match=queue/rotational=1` fails under systemd 261 with "not
-  a valid key name".
-  Suspected, not confirmed: the desktop froze repeatedly after the
-  restore. disk-scheduler was the only item not done on the old,
-  freeze-free install. Under bfq, the memory-protection IOWeight
-  drop-ins become live (app.slice 80 against session.slice 500). The
-  rule was removed from the machine as a test; freezes became fewer,
-  but the user has not ruled BFQ the cause (2026-11-07).
-  Against it: the rule reached only the rotational disks, never the
-  system SSD, which measured slow writes and was busy for much of the
-  boot. The kwin hangs line up with I/O pressure that may be the
-  SSD's. Decide the item's design once the cause is known.
-  2026-11-20, the user: many of the reinstall's problems were likely
-  the very cheap 4 TB drive used then, since returned. That weakens the
-  BFQ suspicion; the udev trigger's failure under systemd 261 stands.
-  User decision 2026-12-23: the disk-scheduler item stays offered but
-  starts switched off until the freeze cause is known.
-  2026-12-24: the trigger now narrows by drive name
-  (--sysname-match=sd*), which systemd 261 accepts, and the item starts
-  switched off, even from a saved file, until the freeze cause is known
-  (2b1a293). The new command was dry-run only; a real apply needs root.
-  **Layman:** The setting for spinning hard drives applies cleanly, and is checked as a possible cause of desktop freezes.
   Kind: fix.
   Source: reinstall-2026-11-07.
   Lanes: items.
