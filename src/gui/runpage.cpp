@@ -152,6 +152,7 @@ void RunPage::start(const QString &program, const QStringList &arguments,
     m_summary->clear();
     m_started = true;
     m_refusingPasswords = false;
+    m_passwordRefused = false;
     // The Worker's sudo passes this on to askpass mode, which then asks
     // this page for the password (GRND-0102, GRND-0108).
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
@@ -192,6 +193,15 @@ QString RunPage::statusOf(const QString &id) const
 }
 
 QString RunPage::summary() const { return m_summary->text(); }
+
+QString RunPage::passwordRefusedSummary(int failed) const
+{
+    QString text = tr("Finished, but the password was not accepted, so the items that need it were skipped. Run "
+                      "Groundwork again to do them.");
+    if (failed > 0)
+        text += QLatin1Char(' ') + tr("%n other item(s) could not be completed.", nullptr, failed);
+    return text;
+}
 
 void RunPage::readOutput()
 {
@@ -240,6 +250,9 @@ void RunPage::handleLine(const QString &line)
         m_hints << f.value(1);
         m_hintLabel->setText(m_hints.join(QLatin1Char('\n')));
     } else if (marker->name == QLatin1String("AUTH") && f.value(0) == QLatin1String("failed")) {
+        // A one-item job sends this after DONE, having changed nothing; a
+        // run of items sends it before DONE and goes on (GRND-0157).
+        m_passwordRefused = true;
         m_summary->setText(tr("The password was not accepted, so nothing was changed."));
     } else if (marker->name == QLatin1String("UNSUPPORTED") || marker->name == QLatin1String("SETUP_REFUSED")) {
         m_summary->setText(f.value(0));
@@ -247,6 +260,8 @@ void RunPage::handleLine(const QString &line)
         const int failed = f.value(1).toInt();
         if (f.value(2) == QLatin1String("1"))
             m_summary->setText(tr("Stopped. Nothing after the last finished step was changed."));
+        else if (m_passwordRefused)
+            m_summary->setText(passwordRefusedSummary(failed));
         else if (failed > 0)
             m_summary->setText(tr("Finished, but %n item(s) could not be completed.", nullptr, failed));
         else

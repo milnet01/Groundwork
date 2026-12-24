@@ -57,6 +57,8 @@ private:
     void handleLine(const QString &line);
     void finish();
     void askPassword(const QString &sudoPrompt);
+    // The end of a run of items the password was refused for (GRND-0157).
+    QString passwordRefusedSummary(int failed) const;
 
     QProcess m_process;
     PasswordChannel *m_passwords;
@@ -64,6 +66,7 @@ private:
     QString m_pending;
     bool m_started = false;
     bool m_refusingPasswords = false;
+    bool m_passwordRefused = false; // the Worker sent AUTH failed in this run
     QHash<QString, QLabel *> m_status;
     QStringList m_hints;
     QVBoxLayout *m_content = nullptr;

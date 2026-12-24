@@ -2025,6 +2025,21 @@
         <translation>‏%1: في الانتظار</translation>
     </message>
     <message>
+        <source>Finished, but the password was not accepted, so the items that need it were skipped. Run Groundwork again to do them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n other item(s) could not be completed.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>%1: %2</source>
         <translation>‏%1: %2</translation>
     </message>
@@ -2784,12 +2799,20 @@
         <translation>تم التخطي: لم تُعطَ قيمة صالحة.</translation>
     </message>
     <message>
+        <source>Skipped: the password was not accepted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Log out and back in, so apps that are open read the restored settings.</source>
         <translation>سجّل الخروج ثم سجّل الدخول مجددًا، لكي تقرأ التطبيقات المفتوحة الإعدادات المستعادة.</translation>
     </message>
     <message>
         <source>Core parts of the system were updated. Restart the computer when you can, so they take effect.</source>
         <translation>تم تحديث أجزاء أساسية من النظام. أعد تشغيل الحاسوب عندما تستطيع، لكي تصبح فعّالة.</translation>
+    </message>
+    <message>
+        <source>The password was not accepted, so these were skipped. Run Groundwork again to do them:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Preparing a drive</source>

@@ -2015,6 +2015,16 @@
         <translation>%1: 대기 중</translation>
     </message>
     <message>
+        <source>Finished, but the password was not accepted, so the items that need it were skipped. Run Groundwork again to do them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n other item(s) could not be completed.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
@@ -2764,12 +2774,20 @@
         <translation>건너뜀: 올바른 값이 주어지지 않았습니다.</translation>
     </message>
     <message>
+        <source>Skipped: the password was not accepted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Log out and back in, so apps that are open read the restored settings.</source>
         <translation>열려 있는 앱이 복원된 설정을 읽도록 로그아웃했다가 다시 로그인하세요.</translation>
     </message>
     <message>
         <source>Core parts of the system were updated. Restart the computer when you can, so they take effect.</source>
         <translation>시스템의 핵심 부분이 업데이트되었습니다. 적용되도록 가능할 때 컴퓨터를 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>The password was not accepted, so these were skipped. Run Groundwork again to do them:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Preparing a drive</source>

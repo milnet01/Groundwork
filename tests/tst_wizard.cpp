@@ -1591,6 +1591,26 @@ private slots:
         QCOMPARE(page.summary(), gw::RunPage::tr("Groundwork stopped unexpectedly. The details below say why."));
     }
 
+    // GRND-0157: a refused password no longer ends the run, so the end
+    // says items were skipped for it rather than "All done."
+    void aRefusedPasswordSaysItemsWereSkipped()
+    {
+        gw::RunPage page;
+        QSignalSpy finished(&page, &gw::RunPage::runFinished);
+        page.start(QStringLiteral("sh"),
+                   {QStringLiteral("-c"), QStringLiteral("echo '@@AUTH@@|failed'; echo '@@DONE@@|1|0|0'")}, {});
+        QTRY_COMPARE(finished.size(), 1);
+        QCOMPARE(page.summary(), gw::RunPage::tr("Finished, but the password was not accepted, so the items that "
+                                                 "need it were skipped. Run Groundwork again to do them."));
+        page.start(QStringLiteral("sh"),
+                   {QStringLiteral("-c"), QStringLiteral("echo '@@AUTH@@|failed'; echo '@@DONE@@|0|2|0'")}, {});
+        QTRY_COMPARE(finished.size(), 2);
+        QVERIFY(page.summary().contains(gw::RunPage::tr("%n other item(s) could not be completed.", nullptr, 2)));
+        page.start(QStringLiteral("sh"), {QStringLiteral("-c"), QStringLiteral("echo '@@DONE@@|1|0|0'")}, {});
+        QTRY_COMPARE(finished.size(), 3);
+        QCOMPARE(page.summary(), gw::RunPage::tr("All done.")); // a later run starts afresh
+    }
+
     // GRND-0122: a progress bar counts finished rows, and a large line
     // names the row now running; once the run ends, the line goes.
     void theRunPageShowsProgressAndWhatItIsDoing()

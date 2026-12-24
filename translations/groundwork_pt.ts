@@ -2017,6 +2017,17 @@
         <translation>%1: aguardando</translation>
     </message>
     <message>
+        <source>Finished, but the password was not accepted, so the items that need it were skipped. Run Groundwork again to do them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n other item(s) could not be completed.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
@@ -2768,12 +2779,20 @@
         <translation>Ignorado: nenhum valor válido foi informado.</translation>
     </message>
     <message>
+        <source>Skipped: the password was not accepted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Log out and back in, so apps that are open read the restored settings.</source>
         <translation>Saia da sessão e entre de novo, para que os aplicativos abertos leiam as configurações restauradas.</translation>
     </message>
     <message>
         <source>Core parts of the system were updated. Restart the computer when you can, so they take effect.</source>
         <translation>Partes essenciais do sistema foram atualizadas. Reinicie o computador quando puder, para que elas entrem em vigor.</translation>
+    </message>
+    <message>
+        <source>The password was not accepted, so these were skipped. Run Groundwork again to do them:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Preparing a drive</source>

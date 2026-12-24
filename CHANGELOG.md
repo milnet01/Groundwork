@@ -16,6 +16,13 @@ The `[Unreleased]` block stays at the top, always, even when empty.
 - While Groundwork works, a progress bar shows how far along it is, and
   a large, bold line names the step it is on now. (GRND-0122)
 
+### Changed
+
+- When the password is not accepted, Groundwork no longer stops. It
+  skips only what needs the password, does everything else, and at the
+  end lists what it skipped. Running Groundwork again tries those
+  again. (GRND-0157)
+
 ### Fixed
 
 - A shortcut (link) among your saved settings that came back as an

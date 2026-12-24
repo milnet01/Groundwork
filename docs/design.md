@@ -317,7 +317,10 @@ items.
   "already done" or "not needed here", is skipped too, saying why; all others still run.
   A dependency left out of the run blocks the same way unless its
   check reads "already done" or "not needed here".
-  Each item states what it depends on.
+  Each item states what it depends on. A refused password skips each
+  item that needs root, and its dependants, and the rest still run;
+  the run's end names those skipped, and a later run retries them,
+  since their checks still read "not done".
 - **The Worker re-checks before it applies.** It runs an item's check
   immediately before the item's steps, and applies on "not done", or
   on "done" when the value chosen differs from the one in place, such

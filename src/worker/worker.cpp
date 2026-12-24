@@ -278,6 +278,10 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
     int ok = 0;
     int failed = 0;
     bool stopped = false;
+    // Items left undone because the password was refused, and their
+    // dependants: the run goes on without them and names them at its end
+    // (GRND-0157).
+    QStringList passwordSkipped;
     for (qsizetype i = 0; i < order.size(); ++i) {
         if (stopRequested()) {
             stopped = true;
@@ -315,6 +319,7 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
         // done" or "not needed here", or is neither done nor in the list,
         // skips this item (design, Step results).
         QString blockedBy;
+        bool blockedByPassword = false;
         for (const QStringList deps = m_catalogue->dependencies(*item, recheck); const QString &dep : deps) {
             const Item *needed = m_catalogue->find(dep);
             if (!needed) { // not in this catalogue, so it cannot have completed
@@ -323,8 +328,10 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
             }
             const auto o = outcomes.constFind(dep);
             if (o != outcomes.constEnd()) {
-                if (*o == Outcome::Failed || *o == Outcome::SkippedOther)
+                if (*o == Outcome::Failed || *o == Outcome::SkippedOther) {
                     blockedBy = needed->title();
+                    blockedByPassword = blockedByPassword || passwordSkipped.contains(dep);
+                }
             } else if (!selection.contains(dep)) {
                 const CheckState state = needed->check(context).state;
                 if (state != CheckState::Done && state != CheckState::NotNeeded)
@@ -333,6 +340,8 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
         }
         if (!blockedBy.isEmpty()) {
             outcomes.insert(id, Outcome::SkippedOther);
+            if (blockedByPassword)
+                passwordSkipped << id;
             say(formatMarker(QStringLiteral("STEP_END"),
                              {id, QStringLiteral("skip"), tr("Skipped: %1 did not complete.").arg(blockedBy)}));
             continue;
@@ -357,17 +366,29 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
             success = now.state == CheckState::Done || now.state == CheckState::NotNeeded;
             detail = now.detail;
         }
+        // The password is asked for before an item's first step, so an
+        // item it is refused for is left wholly undone, and its check
+        // still reads "not done" on the next run.
+        const bool needsRoot = std::any_of(steps.cbegin(), steps.cend(), [](const Step &s) { return s.needsRoot; });
+        if (needsRoot) {
+            const bool askedBefore = m_auth != Auth::NotAsked;
+            if (!ensureRoot()) {
+                if (!askedBefore)
+                    say(formatMarker(QStringLiteral("AUTH"), {QStringLiteral("failed")}));
+                outcomes.insert(id, Outcome::SkippedOther);
+                passwordSkipped << id;
+                say(formatMarker(QStringLiteral("STEP_END"),
+                                 {id, QStringLiteral("skip"), tr("Skipped: the password was not accepted.")}));
+                continue;
+            }
+        }
         for (Step &step : steps) {
             step.argv.replaceInStrings(kValuePlaceholder, value);
-            if (step.needsRoot && !ensureRoot())
-                break;
             if (!runStep(id, step, &detail)) {
                 success = false;
                 break;
             }
         }
-        if (m_auth == Auth::Failed)
-            return authFailed();
         outcomes.insert(id, success ? Outcome::Ok : Outcome::Failed);
         success ? ++ok : ++failed;
         say(formatMarker(QStringLiteral("STEP_END"),
@@ -392,7 +413,16 @@ int Worker::run(const QStringList &ids, const QHash<QString, QString> &values)
                           {QString(), tr("Core parts of the system were updated. Restart the computer when you "
                                          "can, so they take effect.")}));
 
-    return sayDone(ok, failed, stopped);
+    if (!passwordSkipped.isEmpty()) {
+        say(formatMarker(QStringLiteral("HINT"),
+                         {QString(), tr("The password was not accepted, so these were skipped. Run Groundwork again "
+                                        "to do them:")}));
+        for (const QString &skippedId : std::as_const(passwordSkipped))
+            say(formatMarker(QStringLiteral("HINT"), {skippedId, m_catalogue->find(skippedId)->title()}));
+    }
+
+    const int code = sayDone(ok, failed, stopped);
+    return m_auth == Auth::Failed && code != Stopped ? AuthFailed : code;
 }
 
 int Worker::prepareDrive(const QString &layoutPath)

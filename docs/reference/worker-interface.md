@@ -22,6 +22,11 @@ groundwork --worker [--lang LANG] [--set ITEM=VALUE]... [ITEM...]
 - **`--set ITEM=VALUE`** — the value for an item that takes one, such as
   `computer-name=lounge-pc`. The value replaces `{value}` in that item's
   commands. Without a valid value the item is skipped, saying why.
+- **A refused password**: each item with a step needing root, and each
+  item depending on one, ends `skip` without running any of its steps;
+  the rest still run. It is asked once. A `HINT` with an empty id heads the
+  list, then one `HINT` per item skipped, its id and title. The run ends
+  with `DONE`, which counts these as neither ok nor failed, and exit 4.
 
 A second form prepares a drive (GRND-0076):
 
@@ -129,7 +134,7 @@ groundwork --worker [--lang LANG] --copy-github CHOICES_FILE
 | 1 | At least one item failed |
 | 2 | Bad usage, an unknown item id, or a saved setup refused |
 | 3 | Unsupported system |
-| 4 | The password was not accepted |
+| 4 | The password was not accepted; in the forms above that run items, everything needing none still ran |
 | 5 | Stopped between items |
 
 ## Markers
@@ -146,7 +151,7 @@ marker.
 | `UNKNOWN_ITEM` | id | An id is not in the catalogue; the Worker exits 2 |
 | `SETUP_REFUSED` | reason | The choices name what the saved file lacks, either cannot be read, or the GitHub job's choices break its rules; the Worker exits 2. Also sent, with exit 1, when the GitHub job's folder cannot be made |
 | `STEP_BEGIN` | id, position, total, title | An item starts |
-| `AUTH` | `ok` or `failed` | Once, before the first step that needs root |
+| `AUTH` | `ok` or `failed` | Once, before the steps of the first item that needs root. In a run of items, `failed` comes before `DONE`; in the one-item forms, after any `DONE` |
 | `ACTION` | id, label | A step of the item starts |
 | `HINT` | id, text | Something the user should know, such as a skipped software source. The id is empty for a note about the whole run, such as a suggested restart |
 | `STEP_END` | id, `ok`, `skip` or `fail`, detail | An item ends |

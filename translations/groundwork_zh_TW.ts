@@ -2015,6 +2015,16 @@
         <translation>%1：等待中</translation>
     </message>
     <message>
+        <source>Finished, but the password was not accepted, so the items that need it were skipped. Run Groundwork again to do them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n other item(s) could not be completed.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
@@ -2764,12 +2774,20 @@
         <translation>已略過：未提供有效的值。</translation>
     </message>
     <message>
+        <source>Skipped: the password was not accepted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Log out and back in, so apps that are open read the restored settings.</source>
         <translation>請登出再重新登入，讓已開啟的應用程式讀取還原的設定。</translation>
     </message>
     <message>
         <source>Core parts of the system were updated. Restart the computer when you can, so they take effect.</source>
         <translation>系統的核心部分已更新。方便時請重新啟動電腦，讓更新生效。</translation>
+    </message>
+    <message>
+        <source>The password was not accepted, so these were skipped. Run Groundwork again to do them:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Preparing a drive</source>

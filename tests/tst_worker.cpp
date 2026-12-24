@@ -717,12 +717,33 @@ exit 0
         QCOMPARE(r.exitCode, 0);
     }
 
-    void refusedPasswordStopsTheRun()
+    // GRND-0157: a refused password skips each item that needs it, and
+    // its dependants; an item needing none still runs. The end names each
+    // item skipped for the password.
+    void refusedPasswordSkipsWhatNeedsItAndRunsTheRest()
     {
         m_env.insert(QStringLiteral("FAKE_SUDO_FAIL"), QStringLiteral("1"));
-        const Run r = run({QStringLiteral("system-update")});
+        const QString file = savedFile();
+        writeFile(m_dir->filePath(QStringLiteral(".config/dolphinrc")), "the new install's own\n");
+        QJsonObject chosen = savedManifest();
+        chosen.remove("packages");
+        const Run r = worker({QStringLiteral("--setup-choices"), restoreChoices(file, chosen),
+                              QStringLiteral("system-update"), QStringLiteral("flathub"),
+                              QStringLiteral("carried-settings")});
         QCOMPARE(r.exitCode, 4);
+        QCOMPARE(r.calls.count(QStringLiteral("sudo -v")), 1); // asked once
         QCOMPARE(r.count(QStringLiteral("sudo -n --")), 0);
+        QCOMPARE(r.endsFor(QStringLiteral("system-update")).value(1), QStringLiteral("skip"));
+        QCOMPARE(r.endsFor(QStringLiteral("flathub")).value(1), QStringLiteral("skip"));
+        QCOMPARE(r.endsFor(QStringLiteral("carried-settings")).value(1), QStringLiteral("ok"));
+        int refusals = 0;
+        for (const auto &m : r.markers)
+            refusals += m.name == QLatin1String("AUTH") && m.fields.value(0) == QLatin1String("failed") ? 1 : 0;
+        QCOMPARE(refusals, 1);
+        QCOMPARE(hintsFor(r, QStringLiteral("system-update")), QStringList{QStringLiteral("Bring the system up to date")});
+        QCOMPARE(hintsFor(r, QStringLiteral("flathub")).size(), 1);
+        QVERIFY(!hintsFor(r, QString()).isEmpty()); // the heading of the list
+        QCOMPARE(r.markers.last().name, QStringLiteral("DONE"));
     }
 
     void refusesAnUnsupportedSystem()
