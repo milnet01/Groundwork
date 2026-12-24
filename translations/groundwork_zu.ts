@@ -2526,7 +2526,7 @@
     </message>
     <message>
         <source>Optional, on a spinning disk like this one: defragment Windows first. It lets Windows shrink further; it protects nothing.</source>
-        <translation>Uma uthanda, kudiski ejikelezayo efana nale: qala u-defragment i-Windows. Lokho kuvumela i-Windows incipha kakhulu; akuvikeli lutho.</translation>
+        <translation>Uma uthanda, kudiski ejikelezayo efana nale: qala u-defragment i-Windows. Lokho kuvumela i-Windows ukuthi inciphe kakhulu; akuvikeli lutho.</translation>
     </message>
 </context>
 <context>
@@ -2561,7 +2561,7 @@
     </message>
     <message>
         <source>Extras. Each one is its own choice.</source>
-        <translation>Okwengeziwe. Ngamunye uyisinqumo sakhe.</translation>
+        <translation>Okwengeziwe. Ngakunye kuyisinqumo esihlukile.</translation>
     </message>
     <message>
         <source>Set up this computer</source>
@@ -2573,7 +2573,7 @@
     </message>
     <message>
         <source>Prepare a drive for installing openSUSE</source>
-        <translation>Lungisa idrayivu yokufaka i-openSUSE</translation>
+        <translation>Lungisa i-drive yokufaka i-openSUSE</translation>
     </message>
     <message>
         <source>Copy your GitHub projects to this computer</source>
@@ -2816,7 +2816,7 @@
     </message>
     <message>
         <source>Preparing a drive</source>
-        <translation>Ilungiselela i-drive</translation>
+        <translation>Kulungiswa i-drive</translation>
     </message>
     <message>
         <source>Nothing was written.</source>
@@ -2836,7 +2836,7 @@
     </message>
     <message>
         <source>Writing the partition table</source>
-        <translation>Ibhala ithebula lama-partition</translation>
+        <translation>Kubhalwa ithebula lama-partition</translation>
     </message>
     <message>
         <source>The drive may now be left without partitions; prepare it again.</source>
@@ -2848,7 +2848,7 @@
     </message>
     <message>
         <source>Formatting %1</source>
-        <translation>Ifometha i-%1</translation>
+        <translation>Kufomethwa i-%1</translation>
     </message>
     <message>
         <source>The drive is partitioned but not fully formatted.</source>

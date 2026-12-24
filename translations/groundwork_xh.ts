@@ -2553,7 +2553,7 @@
     </message>
     <message>
         <source>That the system can recover and is protected.</source>
-        <translation>Ukuba isistim iyakwazi ukubuyisela kwaye ikhuselekile.</translation>
+        <translation>Ukuba isistim iyakwazi ukubuyiselwa kwaye ikhuselekile.</translation>
     </message>
     <message>
         <source>Choices a new install asks of its owner.</source>
@@ -2645,7 +2645,7 @@
     </message>
     <message>
         <source>Saved setups (groundwork-setup-*.tar)</source>
-        <translation>Useto olugciniweyo (groundwork-setup-*.tar)</translation>
+        <translation>Iiseto ezigciniweyo (groundwork-setup-*.tar)</translation>
     </message>
     <message>
         <source>Ready to apply</source>
@@ -2816,7 +2816,7 @@
     </message>
     <message>
         <source>Preparing a drive</source>
-        <translation>Ilungiselela idrayivu</translation>
+        <translation>Kulungiselelwa idrayivu</translation>
     </message>
     <message>
         <source>Nothing was written.</source>
@@ -2836,7 +2836,7 @@
     </message>
     <message>
         <source>Writing the partition table</source>
-        <translation>Ibhala itheyibhile yeepartishini</translation>
+        <translation>Kubhalwa itheyibhile yeepartishini</translation>
     </message>
     <message>
         <source>The drive may now be left without partitions; prepare it again.</source>
@@ -2848,7 +2848,7 @@
     </message>
     <message>
         <source>Formatting %1</source>
-        <translation>Ifomatha i-%1</translation>
+        <translation>Kufomathwa i-%1</translation>
     </message>
     <message>
         <source>The drive is partitioned but not fully formatted.</source>
@@ -2948,7 +2948,7 @@
     </message>
     <message>
         <source>Removing them from the file</source>
-        <translation>Kususwa kwifayile</translation>
+        <translation>Kususwa ezo zinto kwifayile</translation>
     </message>
     <message>
         <source>Some saved passwords or keys are still in the file.</source>
