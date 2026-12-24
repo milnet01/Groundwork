@@ -2798,7 +2798,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: build.
 
-- 🚧 [GRND-0213] **Small fixes in the save and restore code.**
+- ✅ [GRND-0213] **Small fixes in the save and restore code.**
   Review type: Codebase. Severity: LOW. From: V-051, V-052, V-053,
   V-054, V-055, V-056, V-057, V-058, V-059, V-155.
   - V-051 src/carry/systemparts.cpp:183: A sub-volume line of automatic
@@ -2830,6 +2830,9 @@ built as 0.4.0 instead.
   a translation pass).
   User decision 2026-12-23: new wording goes in now in English, with
   machine-drafted translations marked as drafts (V-055).
+  2026-12-24: V-055 built: Firewall and Printers are named in the chosen
+  language; saved files keep the English names (ee0b17a). New wording is
+  a draft in every language.
   **Layman:** A handful of minor faults in saving and restoring your set-up.
   Kind: review-fix.
   Source: review-2026-12-22.
@@ -2874,6 +2877,8 @@ built as 0.4.0 instead.
   thread), V-261 (speed, not measured).
   User decision 2026-12-23: new wording goes in now in English, with
   machine-drafted translations marked as drafts (V-084).
+  2026-12-24: V-084 built: a skipped software source is named (f1e87c3).
+  Left: V-168, V-261.
   **Layman:** A few minor faults behind the scenes.
   Kind: review-fix.
   Source: review-2026-12-22.
@@ -2955,6 +2960,8 @@ built as 0.4.0 instead.
   V-202 (design: removing the re-check leaves stale rows).
   User decision 2026-12-23: new wording goes in now in English, with
   machine-drafted translations marked as drafts (V-071, V-074).
+  2026-12-24: V-071 and V-074 built (3041bb4). Left: V-063, V-065,
+  V-075, V-202.
   **Layman:** A handful of minor faults in the screens you use.
   Kind: review-fix.
   Source: review-2026-12-22.
