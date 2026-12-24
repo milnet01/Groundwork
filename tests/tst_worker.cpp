@@ -565,6 +565,36 @@ private slots:
         QVERIFY(hint);
     }
 
+    // GRND-0215 (V-084): the skipped software source is named. zypper says it
+    // in the user's language, and may wrap the sentence.
+    void aSkippedSourceIsNamed_data()
+    {
+        QTest::addColumn<QString>("language");
+        QTest::addColumn<QString>("said");
+        QTest::newRow("refresh") << QString()
+                                 << QStringLiteral("Skipping repository 'My Source' because of the above error.");
+        QTest::newRow("wrapped") << QString()
+                                 << QStringLiteral("Resolvables from 'My Source' not loaded because\nof error.");
+        QTest::newRow("German") << QStringLiteral("de_DE.UTF-8")
+                                << QStringLiteral("Repository 'My Source' wird aufgrund des obigen Fehlers übersprungen.");
+    }
+    void aSkippedSourceIsNamed()
+    {
+        QFETCH(QString, language);
+        QFETCH(QString, said);
+        if (!language.isEmpty()) {
+            if (!QFile::exists(QStringLiteral("/usr/share/locale/de/LC_MESSAGES/zypper.mo")))
+                QSKIP("zypper's German messages are not installed");
+            m_env.insert(QStringLiteral("LC_ALL"), language);
+        }
+        writeFile(m_codes, "106\n0\n");
+        m_env.insert(QStringLiteral("FAKE_ECHO"), said);
+        const Run r = run({QStringLiteral("system-update")});
+        QCOMPARE(r.exitCode, 0);
+        const QStringList hints = hintsFor(r, QStringLiteral("system-update"));
+        QCOMPARE(hints.filter(QStringLiteral("My Source")).size(), 1);
+    }
+
     // GRND-0092: a command's own line that looks like a marker is passed
     // on as text, never read as one.
     void aCommandsLineIsNeverAMarker()

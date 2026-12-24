@@ -2766,6 +2766,10 @@
         <translation>%1이(가) 있는 디스크가 가득 찼습니다: 여유 공간 %2.</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">읽을 수 없어 건너뛴 소프트웨어 소스: %1.</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>이미 완료되었습니다.</translation>
     </message>

@@ -2771,6 +2771,10 @@
         <translation>Das Laufwerk mit %1 ist voll: %2 frei.</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">Softwarequellen, die nicht gelesen werden konnten und übersprungen wurden: %1.</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>Bereits erledigt.</translation>
     </message>

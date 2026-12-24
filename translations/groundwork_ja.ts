@@ -2766,6 +2766,10 @@
         <translation>%1 のあるディスクがいっぱいです：空き %2。</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">読み取れずにスキップしたソフトウェアソース：%1。</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>完了済みです。</translation>
     </message>

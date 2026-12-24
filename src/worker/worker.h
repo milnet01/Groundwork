@@ -83,7 +83,7 @@ private:
     };
     bool installInParts(const Step &step, const QStringList &names, int *code, Parts *parts);
     // A HINT that a software source was skipped, once per step (exit 106).
-    void sayIfSourceSkipped(const QString &itemId, int code, bool *said);
+    void sayIfSourceSkipped(const QString &itemId, int code, const QStringList &output, bool *said);
     int runZypper(const QStringList &argv, const QByteArray &input, QStringList *lines = nullptr, bool echo = true);
     // A sentence naming a nearly full disk a step may have written to, or
     // empty when each has room (GRND-0087).

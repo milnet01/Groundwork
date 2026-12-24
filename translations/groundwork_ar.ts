@@ -2791,6 +2791,10 @@
         <translation>القرص الذي يحتوي على %1 ممتلئ: المتبقي %2.</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">مصادر البرامج التي تعذّرت قراءتها وتم تخطيها: %1.</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>تم بالفعل.</translation>
     </message>

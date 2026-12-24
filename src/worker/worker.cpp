@@ -21,12 +21,15 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QTextStream>
 
 #include <algorithm>
 #include <utility>
 #include <cstdio>
+
+#include <libintl.h>
 
 #include <sys/stat.h>
 #include <unistd.h>
@@ -51,6 +54,33 @@ bool zypperSucceeded(int code) { return code == 0 || (code >= 100 && code <= 103
 // zypper -n answers a conflict by cancelling, exit 4; rpm refusing the
 // transaction is 8. Either may come from one name among many (GRND-0086).
 bool zypperClashed(int code) { return code == 4 || code == 8; }
+
+// The software sources zypper's output says it skipped, by name. zypper says it
+// in the user's language, so each sentence is also looked up in zypper's own
+// translations; it may wrap a long one, so the lines are read as one.
+QStringList skippedSources(const QStringList &output)
+{
+    bind_textdomain_codeset("zypper", "UTF-8");
+    const QString said = output.join(QLatin1Char(' ')).simplified();
+    QStringList names;
+    for (const char *sentence : {"Skipping repository '%s' because of the above error.",
+                                 "Resolvables from '%s' not loaded because of error."}) {
+        for (const QString &form : {QString::fromUtf8(sentence), QString::fromUtf8(dgettext("zypper", sentence))}) {
+            const QString before = form.section(QStringLiteral("%s"), 0, 0);
+            const QString after = form.section(QStringLiteral("%s"), 1);
+            if (after.isEmpty())
+                continue;
+            const QRegularExpression named(QRegularExpression::escape(before) + QStringLiteral("(.+?)")
+                                           + QRegularExpression::escape(after));
+            for (auto match = named.globalMatch(said); match.hasNext();) {
+                const QString name = match.next().captured(1);
+                if (!names.contains(name))
+                    names << name;
+            }
+        }
+    }
+    return names;
+}
 
 // Past this many names failing alone, the failure is taken to be the
 // system's, not theirs, and the rest are not tried one by one.
@@ -151,9 +181,12 @@ bool Worker::runStep(const QString &itemId, const Step &step, QString *detail, Q
     const QStringList argv = step.needsRoot ? Privilege::asRoot(step.argv) : step.argv;
     int code = 0;
     if (step.tool == Step::Tool::Zypper) {
-        code = runZypper(argv, step.input, lines, echo);
+        QStringList output;
+        code = runZypper(argv, step.input, &output, echo);
+        if (lines)
+            *lines += output;
         Parts parts{itemId, kMostLoneClashes};
-        sayIfSourceSkipped(itemId, code, &parts.sourceSkipped);
+        sayIfSourceSkipped(itemId, code, output, &parts.sourceSkipped);
         // 4 and 8 are also the system's own failure, so a name that failed
         // alone clashed only if another part installed (GRND-0079 § 4.4).
         if (zypperSucceeded(code)
@@ -212,8 +245,9 @@ bool Worker::installInParts(const Step &step, const QStringList &names, int *cod
     const qsizetype half = names.size() / 2;
     for (const QStringList &part : {names.first(half), names.mid(half)}) {
         const QStringList argv = step.argv.first(step.namesFrom) + part;
-        *code = runZypper(step.needsRoot ? Privilege::asRoot(argv) : argv, step.input);
-        sayIfSourceSkipped(parts->itemId, *code, &parts->sourceSkipped);
+        QStringList output;
+        *code = runZypper(step.needsRoot ? Privilege::asRoot(argv) : argv, step.input, &output);
+        sayIfSourceSkipped(parts->itemId, *code, output, &parts->sourceSkipped);
         if (zypperSucceeded(*code))
             parts->installed = true;
         else if (!(zypperClashed(*code) && installInParts(step, part, code, parts)))
@@ -222,12 +256,18 @@ bool Worker::installInParts(const Step &step, const QStringList &names, int *cod
     return true;
 }
 
-void Worker::sayIfSourceSkipped(const QString &itemId, int code, bool *said)
+void Worker::sayIfSourceSkipped(const QString &itemId, int code, const QStringList &output, bool *said)
 {
     if (code != 106 || *said)
         return;
     *said = true;
-    say(formatMarker(QStringLiteral("HINT"), {itemId, tr("A software source could not be read and was skipped.")}));
+    QStringList names;
+    for (const QString &name : skippedSources(output))
+        names << isolated(name);
+    const QString hint = names.isEmpty()
+        ? tr("A software source could not be read and was skipped.")
+        : tr("Software sources that could not be read and were skipped: %1.").arg(names.join(QStringLiteral(", ")));
+    say(formatMarker(QStringLiteral("HINT"), {itemId, hint}));
 }
 
 int Worker::runZypper(const QStringList &argv, const QByteArray &input, QStringList *lines, bool echo)

@@ -2771,6 +2771,10 @@
         <translation>Idiski equlethe u-%1 izele: kuseshiyeke u-%2.</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">Imithombo yesoftwe engakwazanga ukufundwa yaze yatsitywa: %1.</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>Sele kwenziwe.</translation>
     </message>

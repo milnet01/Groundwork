@@ -2771,6 +2771,10 @@
         <translation>Die skyf wat %1 hou, is vol: %2 vry.</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">Sagtewarebronne wat nie gelees kon word nie en oorgeslaan is: %1.</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>Reeds gedoen.</translation>
     </message>

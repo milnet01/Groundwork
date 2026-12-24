@@ -2771,6 +2771,10 @@
         <translation>%1 वाली डिस्क भरी हुई है: %2 खाली।</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">जो सॉफ़्टवेयर स्रोत पढ़े नहीं जा सके और छोड़ दिए गए: %1।</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>पहले ही हो चुका है।</translation>
     </message>

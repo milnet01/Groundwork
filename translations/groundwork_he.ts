@@ -2771,6 +2771,10 @@
         <translation>הכונן שמכיל את %1 מלא: %2 פנויים.</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">מקורות תוכנה שלא ניתן היה לקרוא ודולגו: %1.</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>כבר בוצע.</translation>
     </message>

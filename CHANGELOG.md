@@ -82,6 +82,8 @@ The `[Unreleased]` block stays at the top, always, even when empty.
 - The words "Firewall" and "Printers", shown while your setup is saved
   or restored, now appear in your language. The new translations are
   drafts. (GRND-0213)
+- When a software source cannot be read and is skipped, Groundwork now
+  says which one. (GRND-0215)
 - Translations were corrected after a machine check. All translations
   are still drafts. (GRND-0033, GRND-0035, GRND-0036, GRND-0040)
 

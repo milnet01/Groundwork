@@ -2766,6 +2766,10 @@
         <translation>存放 %1 的磁碟已滿：剩餘 %2。</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">以下軟體來源無法讀取，已略過：%1。</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>已經完成。</translation>
     </message>

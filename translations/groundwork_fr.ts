@@ -2771,6 +2771,10 @@
         <translation>Le disque contenant %1 est plein : %2 libres.</translation>
     </message>
     <message>
+        <source>Software sources that could not be read and were skipped: %1.</source>
+        <translation type="unfinished">Sources de logiciels qui n&apos;ont pas pu être lues et ont été ignorées : %1.</translation>
+    </message>
+    <message>
         <source>Already done.</source>
         <translation>Déjà fait.</translation>
     </message>
