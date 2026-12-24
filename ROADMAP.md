@@ -3021,6 +3021,7 @@ built as 0.4.0 instead.
   User decision 2026-12-23: V-230 is accepted as a written exception to
   the no-shell rule (a fixed script, no user input); record it in
   docs/design.md.
+  2026-12-24: V-230 exception recorded in docs/design.md (ce996e4).
   **Layman:** A handful of minor faults in the individual set-up choices.
   Kind: review-fix.
   Source: review-2026-12-22.
