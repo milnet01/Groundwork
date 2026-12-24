@@ -620,6 +620,14 @@
         <translation>크기 알 수 없음</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">방화벽</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">프린터</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>저장한 파일을 읽을 수 없습니다.</translation>
     </message>

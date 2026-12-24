@@ -625,6 +625,14 @@
         <translation>الحجم غير معروف</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">جدار الحماية</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">الطابعات</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>تعذّرت قراءة الملف المحفوظ.</translation>
     </message>

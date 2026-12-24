@@ -1445,6 +1445,21 @@ cat > "$FAKE_WRITTEN$out"
         QVERIFY(!tarMembers(output).join(QLatin1Char(' ')).contains(QLatin1String(".groundwork-system/firewall")));
     }
 
+    // GRND-0213 (V-055): the two parts are named in the chosen language. The
+    // saved file keeps the English names, which aSavedFirewallAndPrinterComeBack
+    // reads.
+    void theFirewallAndPrintersAreNamedInTheChosenLanguage()
+    {
+        setUpSystemFolders();
+        const QString output = m_dir->filePath(QStringLiteral("saved.tar"));
+        const Run r = worker({QStringLiteral("--save-setup"), saveChoices(output, {"firewall", "printers"}),
+                              QStringLiteral("--lang"), QStringLiteral("pseudo")});
+        QCOMPARE(r.exitCode, 0);
+        const QString said = r.output.join(QLatin1Char('\n'));
+        QVERIFY2(said.contains(QStringLiteral("⟦Firewall⟧")), qPrintable(said));
+        QVERIFY2(said.contains(QStringLiteral("⟦Printers⟧")), qPrintable(said));
+    }
+
     // Spec 4.5 and 4.6 end to end: saved here, restored into another root.
     // The replaced zone stays as a numbered copy, firewalld.conf is not
     // written, and the printer file comes back with cups stopped.

@@ -749,7 +749,7 @@ QString notInFile(const Manifest &chosen, const Manifest &file)
             return lacks(row.name);
     for (const SettingsRow &row : chosen.systemParts)
         if (!file.systemParts.contains(row)) // cppcheck-suppress useStlAlgorithm
-            return lacks(row.name);
+            return lacks(shownPartName(row.paths.value(0)));
     for (const CarriedMount &mount : chosen.mounts)
         if (!file.mounts.contains(mount)) // cppcheck-suppress useStlAlgorithm
             return lacks(mount.point);

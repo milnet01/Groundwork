@@ -621,6 +621,14 @@
         <translation>ubukhulu abaziwa</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">I-firewall</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">Amaphrinta</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>Ifayela elilondoloziwe alikwazanga ukufundwa.</translation>
     </message>

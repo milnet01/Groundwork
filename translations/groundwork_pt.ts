@@ -621,6 +621,14 @@
         <translation>tamanho desconhecido</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">Firewall</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">Impressoras</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>Não foi possível ler o arquivo salvo.</translation>
     </message>

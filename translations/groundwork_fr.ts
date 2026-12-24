@@ -621,6 +621,14 @@
         <translation>taille inconnue</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">Pare-feu</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">Imprimantes</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>Le fichier enregistré n&apos;a pas pu être lu.</translation>
     </message>

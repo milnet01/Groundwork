@@ -620,6 +620,14 @@
         <translation>大小未知</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">防火墙</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">打印机</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>无法读取保存的文件。</translation>
     </message>

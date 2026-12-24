@@ -79,6 +79,9 @@ The `[Unreleased]` block stays at the top, always, even when empty.
   shared folders, the screens, the choice of language and the GitHub
   job. (GRND-0213, GRND-0215, GRND-0216, GRND-0217, GRND-0219,
   GRND-0221)
+- The words "Firewall" and "Printers", shown while your setup is saved
+  or restored, now appear in your language. The new translations are
+  drafts. (GRND-0213)
 - Translations were corrected after a machine check. All translations
   are still drafts. (GRND-0033, GRND-0035, GRND-0036, GRND-0040)
 

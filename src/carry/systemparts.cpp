@@ -87,6 +87,13 @@ std::optional<SystemPart> systemPartNamed(const QString &kind)
     return std::nullopt;
 }
 
+QString shownPartName(const QString &partPath)
+{
+    if (partPath == kFirewallPart)
+        return QCoreApplication::translate("gw::Carry", "Firewall");
+    return QCoreApplication::translate("gw::Carry", "Printers");
+}
+
 bool isSystemMember(const QString &name, const QString &partPath)
 {
     static const QRegularExpression firewall(

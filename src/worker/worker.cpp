@@ -591,13 +591,13 @@ int Worker::saveSetup(const QString &choicesPath)
     for (const SystemPart &part : std::as_const(parts)) {
         QStringList found;
         const Step find{findSystemFilesArguments(part), true, Step::Tool::Generic,
-                        tr("Reading %1").arg(isolated(part.name))};
+                        tr("Reading %1").arg(isolated(shownPartName(part.path)))};
         if (!runStep(id, find, &systemDetail, &found, false))
             return end(false, systemDetail + QLatin1Char(' ') + nothing);
         const QStringList files = saveableSystemFiles(part, found);
         if (files.isEmpty()) {
             say(formatMarker(QStringLiteral("HINT"), {id, tr("%1 has no settings of its own on this computer, so "
-                                                             "there was nothing to save.").arg(isolated(part.name))}));
+                                                             "there was nothing to save.").arg(isolated(shownPartName(part.path)))}));
             continue;
         }
         QByteArray input;
@@ -645,7 +645,7 @@ int Worker::saveSetup(const QString &choicesPath)
             return end(false, detail + QLatin1Char(' ') + nothing);
     }
     for (const auto &[part, input] : std::as_const(toSave)) {
-        const QString label = tr("Saving %1").arg(isolated(part.name));
+        const QString label = tr("Saving %1").arg(isolated(shownPartName(part.path)));
         const QList<Step> steps{
             {createSystemArguments(part, systemArchive), true, Step::Tool::Generic, label, {1}, input},
             {{QStringLiteral("chown"), QStringLiteral("%1:%2").arg(::getuid()).arg(::getgid()), systemArchive}, true,

@@ -621,6 +621,14 @@
         <translation>आकार अज्ञात</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">फ़ायरवॉल</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">प्रिंटर</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>सेव की गई फ़ाइल पढ़ी नहीं जा सकी।</translation>
     </message>

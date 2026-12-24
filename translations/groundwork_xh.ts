@@ -621,6 +621,14 @@
         <translation>ubungakanani abukaziwa</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">I-firewall</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">Iiprinta</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>Ifayile egciniweyo ayikwazanga ukufundwa.</translation>
     </message>

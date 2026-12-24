@@ -226,6 +226,9 @@ struct SystemPart
     bool secret = false;
 };
 std::optional<SystemPart> systemPartNamed(const QString &kind);
+// A part's name in the user's language, by its row's path. The saved file
+// keeps the English name, so every version reads every file.
+QString shownPartName(const QString &partPath);
 // Whether a member of the saved file is one this part restores (spec 4.6).
 bool isSystemMember(const QString &name, const QString &partPath);
 // The root find that lists a part's files, one to a line and relative to its

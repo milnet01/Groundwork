@@ -621,6 +621,14 @@
         <translation>grootte onbekend</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">Brandmuur</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">Drukkers</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>Die gestoorde lêer kon nie gelees word nie.</translation>
     </message>

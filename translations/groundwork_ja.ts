@@ -620,6 +620,14 @@
         <translation>サイズ不明</translation>
     </message>
     <message>
+        <source>Firewall</source>
+        <translation type="unfinished">ファイアウォール</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished">プリンター</translation>
+    </message>
+    <message>
         <source>The saved file could not be read.</source>
         <translation>保存したファイルを読み取れませんでした。</translation>
     </message>
