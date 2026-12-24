@@ -2183,7 +2183,7 @@ built as 0.4.0 instead.
   Source: review-2026-12-22.
   Lanes: carry.
 
-- 🚧 [GRND-0157] **Restoring apps installed just for you still asks for the password, and refusing stops everything.**
+- ✅ [GRND-0157] **Restoring apps installed just for you still asks for the password, and refusing stops everything.**
   Review type: Codebase. Severity: MEDIUM. From: V-032 (A2).
   src/carry/carrieditems.cpp:207,587-592; src/worker/worker.cpp:347-360
   Read: any flathub app adds the system-wide flathub item (which pulls
@@ -2195,6 +2195,9 @@ built as 0.4.0 instead.
   password is a decision for the user.
   User decision 2026-12-23: when the password is refused, carry on with
   the steps that need none, then list the ones skipped.
+  2026-12-24: a refused password now skips only the items that need it
+  (and their dependants), runs the rest, and lists the skipped ones at
+  the end (26bf737). New wording waits for the translation pass.
   **Layman:** Restoring your own apps asks for a password it does not need, and saying no stops the whole restore.
   Kind: review-fix.
   Source: review-2026-12-22.
