@@ -22,6 +22,10 @@ The `[Unreleased]` block stays at the top, always, even when empty.
   skips only what needs the password, does everything else, and at the
   end lists what it skipped. Running Groundwork again tries those
   again. (GRND-0157)
+- Groundwork starts sooner, the save page and your GitHub project list
+  appear faster, and large saved files are handled much quicker.
+  (GRND-0197, GRND-0199, GRND-0200, GRND-0203, GRND-0204, GRND-0208,
+  GRND-0209)
 
 ### Fixed
 
@@ -37,6 +41,70 @@ The `[Unreleased]` block stays at the top, always, even when empty.
   folder's path is missing, such as a drive not yet plugged in. Samba
   is still turned on, and the row names the folder it cannot find.
   (GRND-0118)
+- The app no longer closes by itself when you go back and change a
+  choice, or press a saved-file button during a re-check. Closing the
+  window at the password question no longer leaves it running unseen.
+  (GRND-0145, GRND-0147, GRND-0148)
+- The delete question now always deletes the file it names, and other
+  buttons wait while passwords or the file are being removed.
+  (GRND-0146, GRND-0163)
+- A background re-check no longer undoes your choices or throws you out
+  of the GitHub pages. (GRND-0162, GRND-0164)
+- Long pages scroll, and with large text the window stays within the
+  screen. (GRND-0149, GRND-0150, GRND-0165, GRND-0166)
+- A slow drive no longer freezes the window. (GRND-0205, GRND-0206,
+  GRND-0207)
+- Saved shares follow their switches: one you switch off, go back on, or
+  drop with the saved file is no longer shared. (GRND-0126)
+- Restored drives come back where they were, so shares on them work, and
+  swapped or repeated drive entries are handled properly. (GRND-0144,
+  GRND-0155, GRND-0156, GRND-0168)
+- One drive that will not connect no longer leaves the others behind,
+  and an empty new drive open on the desktop is still handed to you.
+  (GRND-0169, GRND-0170)
+- Restoring no longer stops or loses settings because one settings
+  folder is a shortcut, because new files are private by default, or
+  because the print service restarts part-way. (GRND-0154, GRND-0158,
+  GRND-0159)
+- Copying GitHub projects no longer hangs waiting for an unseen
+  password, and an old, dead GitHub sign-in no longer blocks the job.
+  (GRND-0160, GRND-0161)
+- Settings you wrote by hand for services and software sources are now
+  read correctly. (GRND-0167, GRND-0171)
+- A full USB stick or projects folder is now reported as full.
+  (GRND-0173)
+- A newly added app can no longer have its saved passwords treated as
+  safe to copy by mistake. (GRND-0196)
+- Many smaller faults are fixed in saving and restoring, extra drives,
+  shared folders, the screens, the choice of language and the GitHub
+  job. (GRND-0213, GRND-0215, GRND-0216, GRND-0217, GRND-0219,
+  GRND-0221)
+- Translations were corrected after a machine check. All translations
+  are still drafts. (GRND-0033, GRND-0035, GRND-0036, GRND-0040)
+
+### Security
+
+- A doctored saved setup file can no longer take over the computer or
+  fill its disk. Restoring extra drives accepts only local drives, the
+  firewall and printer restore never reads the file as administrator
+  and sets safe permissions itself, and malformed names are refused.
+  (GRND-0124, GRND-0129, GRND-0130, GRND-0139, GRND-0140)
+- Restoring shared folders no longer opens them wider than they were.
+  Look-only folders stay look-only, and shares that were switched off or
+  limited to certain people or computers are not brought back; the
+  summary names them. (GRND-0132, GRND-0133)
+- Folders are checked where they really are, not where a shortcut says.
+  Private keys cannot be shared by another path, copied projects cannot
+  land among hidden settings, and your own shares are not taken over
+  when the sharing settings file cannot be read. (GRND-0134, GRND-0135,
+  GRND-0136, GRND-0143)
+- Your saved setup file can no longer be read by other accounts on the
+  computer, and saving printer or firewall settings can no longer be
+  used to overwrite system files. (GRND-0128, GRND-0138)
+- Backup copies of the Claude Code sign-in file now start switched off
+  and warn, like the file itself. (GRND-0131)
+- The password box shows its question as plain text, and the typed
+  password is wiped from memory after use. (GRND-0141, GRND-0142)
 
 ## [0.6.1] - 2026-11-06
 
