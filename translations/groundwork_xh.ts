@@ -1173,6 +1173,14 @@
         <translation>Le folda sele ikuluhlu.</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">Uluhlu luzele. Lungaphatha ubuninzi beefolda ezi-%1.</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">Azongezwanga kwifayile yakho egciniweyo, kuba uluhlu luphatha ubuninzi beefolda ezi-%1: %2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>Vumela abantu bongeze, batshintshe kwaye bacime iifayile</translation>
     </message>
@@ -1500,8 +1508,8 @@
         <translation>Ungene njengo-%1.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>Uluhlu lweeprojekthi zakho aluzange lufundwe kwi-GitHub, ngoko akukho nto inokukotshwa. Buyela umva okanye uvale ifestile, uzame kwakhona kamva.</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">Uluhlu lweeprojekthi zakho aluzange lufundwe kwi-GitHub, ngoko akukho nto inokukotshwa. Vala ifestile uze uzame kwakhona kamva.</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

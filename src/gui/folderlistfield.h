@@ -27,7 +27,10 @@ public:
     // remove the last one.
     QString value() const;
     // Adds a folder and returns true, or says why not beneath the list.
-    bool addFolder(const QString &path, bool write = false);
+    // overLimit is set when the only reason is that the list is full.
+    bool addFolder(const QString &path, bool write = false, bool *overLimit = nullptr);
+    // Names the folders of a saved file that did not fit; none hides it.
+    void sayNotAdded(const QStringList &paths);
     // Takes a folder off the list, if it is there.
     void removeFolder(const QString &path);
     // Why the last folder was refused; empty if it was not.
@@ -52,6 +55,7 @@ private:
     QVBoxLayout *m_list;
     QPushButton *m_add;
     QLabel *m_refusal;
+    QLabel *m_notAdded;
 };
 
 } // namespace gw

@@ -16,11 +16,14 @@ namespace gw {
 
 FolderListField::FolderListField(const Item &item, const CheckResult &result, QWidget *parent)
     : QWidget(parent), m_item(item), m_held(result.heldFolders), m_list(new QVBoxLayout),
-      m_add(new QPushButton(tr("Add a folder…"), this)), m_refusal(new QLabel(this))
+      m_add(new QPushButton(tr("Add a folder…"), this)), m_refusal(new QLabel(this)), m_notAdded(new QLabel(this))
 {
-    m_refusal->setTextFormat(Qt::PlainText);
-    m_refusal->setWordWrap(true);
-    m_refusal->hide();
+    for (QLabel *label : {m_refusal, m_notAdded}) {
+        label->setTextFormat(Qt::PlainText);
+        label->setWordWrap(true);
+        label->hide();
+    }
+    m_notAdded->setObjectName(QStringLiteral("notAdded"));
     m_list->setContentsMargins(0, 0, 0, 0);
     connect(m_add, &QPushButton::clicked, this, &FolderListField::chooseFolder);
 
@@ -29,6 +32,7 @@ FolderListField::FolderListField(const Item &item, const CheckResult &result, QW
     layout->addLayout(m_list);
     layout->addWidget(m_add, 0, Qt::AlignLeft);
     layout->addWidget(m_refusal);
+    layout->addWidget(m_notAdded);
 
     const QList<ListedFolder> opened = parseFolderList(result.currentValue).value_or(QList<ListedFolder>{});
     m_openedWithFolders = !opened.isEmpty();
@@ -47,7 +51,7 @@ QString FolderListField::value() const
     return folderListValue(folders);
 }
 
-bool FolderListField::addFolder(const QString &path, bool write)
+bool FolderListField::addFolder(const QString &path, bool write, bool *overLimit)
 {
     QString why = m_item.whyRefused(path);
     if (why.isEmpty() && m_held.contains(path))
@@ -55,13 +59,34 @@ bool FolderListField::addFolder(const QString &path, bool write)
     if (why.isEmpty()
         && std::any_of(m_lines.cbegin(), m_lines.cend(), [&path](const Line &line) { return line.path == path; }))
         why = tr("This folder is already on the list.");
+    const bool full = why.isEmpty() && m_lines.size() >= kMaxListedFolders;
+    if (full)
+        why = tr("The list is full. It holds at most %1 folders.").arg(kMaxListedFolders);
+    if (overLimit)
+        *overLimit = full;
     m_refusal->setText(why);
     m_refusal->setVisible(!why.isEmpty());
-    if (!why.isEmpty() || m_lines.size() >= kMaxListedFolders)
+    if (!why.isEmpty())
         return false;
     addLine({path, write});
     updateAddButton();
     return true;
+}
+
+void FolderListField::sayNotAdded(const QStringList &paths)
+{
+    QStringList shown;
+    for (const QString &path : paths)
+        shown << isolated(path);
+    m_notAdded->setText(paths.isEmpty() ? QString()
+                                        : tr("Not added from your saved file, because the list holds at most %1 folders: %2")
+                                              .arg(kMaxListedFolders)
+                                              .arg(shown.join(QStringLiteral(", "))));
+    m_notAdded->setVisible(!paths.isEmpty());
+    if (!paths.isEmpty()) { // the same reason, said once
+        m_refusal->clear();
+        m_refusal->hide();
+    }
 }
 
 void FolderListField::removeFolder(const QString &path)

@@ -2562,12 +2562,34 @@ private slots:
         for (int i = 0; i < gw::kMaxListedFolders; ++i)
             QVERIFY(list->addFolder(QStringLiteral("/mnt/f%1").arg(i)));
         QVERIFY(!list->addFolder(QStringLiteral("/mnt/more")));
+        // GRND-0219 (V-071): it says why.
+        QVERIFY(list->refusal().contains(QString::number(gw::kMaxListedFolders)));
         QVERIFY(!row.value().contains(QLatin1String("/mnt/more")));
         const auto buttons = list->findChildren<QPushButton *>();
         const auto add = std::find_if(buttons.cbegin(), buttons.cend(),
                                       [](const QPushButton *b) { return b->text() != QLatin1String("Remove"); });
         QVERIFY(add != buttons.cend());
         QVERIFY(!(*add)->isEnabled());
+    }
+
+    // GRND-0219 (V-071): a saved file's share that does not fit on the list
+    // is named, not dropped silently.
+    void aSavedShareThatDoesNotFitIsNamed()
+    {
+        m_saved.systemId = QStringLiteral("opensuse-tumbleweed");
+        m_saved.shares = {{QStringLiteral("/mnt/Games/Fits"), false}, {QStringLiteral("/mnt/Games/Over"), false}};
+        auto w = fromSaved(&withShares);
+        QVERIFY(w);
+        gw::ItemRow *row = w->row(QStringLiteral("network-shares"));
+        QVERIFY(row && row->folderList());
+        for (int i = 1; i < gw::kMaxListedFolders; ++i)
+            QVERIFY(row->folderList()->addFolder(QStringLiteral("/mnt/f%1").arg(i)));
+        w->next();
+        auto *notAdded = row->findChild<QLabel *>(QStringLiteral("notAdded"));
+        QVERIFY(notAdded);
+        QVERIFY(!notAdded->isHidden());
+        QVERIFY2(notAdded->text().contains(QStringLiteral("/mnt/Games/Over")), qPrintable(notAdded->text()));
+        QVERIFY(!notAdded->text().contains(QStringLiteral("/mnt/Games/Fits")));
     }
 
     // GRND-0219 (V-064): a size the box cannot show, BIOS boot's 8 MiB, is
@@ -2619,6 +2641,20 @@ private slots:
         w->next();
         QVERIFY2(pageText(w->currentPage()).contains(QLatin1String("owns no projects")), qPrintable(pageText(w->currentPage())));
         QVERIFY(!w->currentPage()->isComplete());
+    }
+
+    // GRND-0219 (V-074): the page after signing in has no Back button, so
+    // the message does not send the user there.
+    void anUnreadableProjectListDoesNotSayGoBack()
+    {
+        m_github = signedInSurvey();
+        m_github.listDamaged = true;
+        auto w = githubJob();
+        QVERIFY(w);
+        w->next();
+        const QString shown = pageText(w->currentPage());
+        QVERIFY2(shown.contains(QLatin1String("Close the window")), qPrintable(shown));
+        QVERIFY2(!shown.contains(QLatin1String("Go back")), qPrintable(shown));
     }
 
     // GRND-0220 (V-206): back and on again, with the same list, the switches

@@ -1171,6 +1171,14 @@
         <translation>이 폴더는 이미 목록에 있습니다.</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">목록이 가득 찼습니다. 폴더는 최대 %1개까지 담을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">목록에는 폴더를 최대 %1개까지만 담을 수 있어 저장한 파일에서 다음은 추가하지 않았습니다: %2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>다른 사람이 파일을 추가, 변경, 삭제할 수 있게 허용</translation>
     </message>
@@ -1498,8 +1506,8 @@
         <translation>%1(으)로 로그인했습니다.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>GitHub에서 프로젝트 목록을 읽지 못해 아무것도 복사할 수 없습니다. 뒤로 가거나 창을 닫고 나중에 다시 시도하세요.</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">GitHub에서 프로젝트 목록을 읽지 못해 아무것도 복사할 수 없습니다. 창을 닫고 나중에 다시 시도하세요.</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

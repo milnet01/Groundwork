@@ -1173,6 +1173,14 @@
         <translation>यह फ़ोल्डर पहले से सूची में है।</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">सूची भर गई है। इसमें ज़्यादा से ज़्यादा %1 फ़ोल्डर आ सकते हैं।</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">आपकी सेव की गई फ़ाइल से ये नहीं जोड़े गए, क्योंकि सूची में ज़्यादा से ज़्यादा %1 फ़ोल्डर आ सकते हैं: %2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>लोगों को फ़ाइलें जोड़ने, बदलने और हटाने दें</translation>
     </message>
@@ -1500,8 +1508,8 @@
         <translation>%1 के रूप में साइन इन हो गया।</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>GitHub से आपके प्रोजेक्ट की सूची पढ़ी नहीं जा सकी, इसलिए कुछ भी कॉपी नहीं किया जा सकता। वापस जाएँ या विंडो बंद करें, और बाद में फिर से कोशिश करें।</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">GitHub से आपके प्रोजेक्ट की सूची पढ़ी नहीं जा सकी, इसलिए कुछ भी कॉपी नहीं किया जा सकता। विंडो बंद करें और बाद में फिर से कोशिश करें।</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

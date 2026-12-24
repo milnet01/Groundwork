@@ -1171,6 +1171,14 @@
         <translation>このフォルダーは既に一覧にあります。</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">一覧がいっぱいです。登録できるフォルダーは %1 個までです。</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">一覧に登録できるフォルダーは %1 個までのため、保存したファイルから次は追加されませんでした：%2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>ファイルの追加、変更、削除を許可する</translation>
     </message>
@@ -1498,8 +1506,8 @@
         <translation>%1 としてサインインしました。</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>GitHub からプロジェクトの一覧を読み取れなかったため、何もコピーできません。戻るかウィンドウを閉じて、後でもう一度お試しください。</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">GitHub からプロジェクトの一覧を読み取れなかったため、何もコピーできません。ウィンドウを閉じて、後でもう一度お試しください。</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

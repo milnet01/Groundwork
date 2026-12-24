@@ -1173,6 +1173,14 @@
         <translation>Esta pasta já está na lista.</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">A lista está cheia. Ela aceita no máximo %1 pastas.</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">Não adicionadas do seu arquivo salvo, porque a lista aceita no máximo %1 pastas: %2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>Permitir que outros adicionem, alterem e excluam arquivos</translation>
     </message>
@@ -1500,8 +1508,8 @@
         <translation>Login feito como %1.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>Não foi possível ler a lista dos seus projetos no GitHub, então nada pode ser copiado. Volte ou feche a janela, e tente de novo mais tarde.</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">Não foi possível ler a lista dos seus projetos no GitHub, então nada pode ser copiado. Feche a janela e tente de novo mais tarde.</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

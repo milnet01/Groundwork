@@ -1171,6 +1171,14 @@
         <translation>此文件夹已在列表中。</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">列表已满。最多只能添加 %1 个文件夹。</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">由于列表最多只能添加 %1 个文件夹，保存的文件中的以下内容未添加：%2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>允许他人添加、更改和删除文件</translation>
     </message>
@@ -1498,8 +1506,8 @@
         <translation>已登录为 %1。</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>无法从 GitHub 读取你的项目列表，因此无法复制任何内容。请返回或关闭窗口，稍后再试。</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">无法从 GitHub 读取你的项目列表，因此无法复制任何内容。请关闭窗口，稍后再试。</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

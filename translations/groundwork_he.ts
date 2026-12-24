@@ -1173,6 +1173,14 @@
         <translation>התיקייה הזו כבר ברשימה.</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">הרשימה מלאה. יש בה מקום ל־%1 תיקיות לכל היותר.</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">לא נוספו מהקובץ השמור שלך, כי ברשימה יש מקום ל־%1 תיקיות לכל היותר: %2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>לאפשר לאחרים להוסיף, לשנות ולמחוק קבצים</translation>
     </message>
@@ -1500,8 +1508,8 @@
         <translation>מחובר בתור %1.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>לא ניתן היה לקרוא מ־GitHub את רשימת הפרויקטים שלך, ולכן אי אפשר להעתיק דבר. חזור אחורה או סגור את החלון, ונסה שוב מאוחר יותר.</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">לא ניתן היה לקרוא מ־GitHub את רשימת הפרויקטים שלך, ולכן אי אפשר להעתיק דבר. סגור את החלון ונסה שוב מאוחר יותר.</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

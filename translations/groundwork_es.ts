@@ -1173,6 +1173,14 @@
         <translation>Esta carpeta ya está en la lista.</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">La lista está llena. Admite como máximo %1 carpetas.</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">No se han añadido desde tu archivo guardado, porque la lista admite como máximo %1 carpetas: %2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>Permitir que otros añadan, cambien y borren archivos</translation>
     </message>
@@ -1500,8 +1508,8 @@
         <translation>Sesión iniciada como %1.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>No se ha podido leer de GitHub la lista de tus proyectos, así que no se puede copiar nada. Vuelve atrás o cierra la ventana, e inténtalo más tarde.</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">No se ha podido leer de GitHub la lista de tus proyectos, así que no se puede copiar nada. Cierra la ventana e inténtalo más tarde.</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

@@ -1181,6 +1181,14 @@
         <translation>هذا المجلد موجود في القائمة بالفعل.</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">القائمة ممتلئة. الحد الأقصى لعدد المجلدات فيها هو %1.</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">لم تُضَف من ملفك المحفوظ، لأن الحد الأقصى للمجلدات في القائمة هو %1: %2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>السماح للآخرين بإضافة الملفات وتغييرها وحذفها</translation>
     </message>
@@ -1508,8 +1516,8 @@
         <translation>تم تسجيل الدخول باسم %1.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>تعذّرت قراءة قائمة مشاريعك من GitHub، لذا لا يمكن نسخ أي شيء. ارجع أو أغلق النافذة، وحاول مرة أخرى لاحقًا.</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">تعذّرت قراءة قائمة مشاريعك من GitHub، لذا لا يمكن نسخ أي شيء. أغلق النافذة وحاول مرة أخرى لاحقًا.</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

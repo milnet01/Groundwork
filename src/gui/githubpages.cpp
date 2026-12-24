@@ -285,8 +285,8 @@ void GithubProjectsPage::initializePage()
     if (!m_choice->signInNote.isEmpty())
         notes << m_choice->signInNote;
     if (found.listDamaged || !found.signedIn)
-        notes << tr("Couldn't read the list of your projects from GitHub, so nothing can be copied. Go back or close "
-                    "the window, and try again later.");
+        notes << tr("Couldn't read the list of your projects from GitHub, so nothing can be copied. Close the window "
+                    "and try again later.");
     else if (found.repositories.isEmpty())
         notes << tr("This account owns no projects.");
     else if (found.repositories.size() >= kGithubListLimit)

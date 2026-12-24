@@ -1173,6 +1173,14 @@
         <translation>Dieser Ordner steht bereits auf der Liste.</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">Die Liste ist voll. Sie fasst höchstens %1 Ordner.</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">Nicht aus Ihrer gespeicherten Datei hinzugefügt, weil die Liste höchstens %1 Ordner fasst: %2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>Anderen erlauben, Dateien hinzuzufügen, zu ändern und zu löschen</translation>
     </message>
@@ -1500,8 +1508,8 @@
         <translation>Angemeldet als %1.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>Die Liste Ihrer Projekte konnte nicht von GitHub gelesen werden, daher kann nichts kopiert werden. Gehen Sie zurück oder schließen Sie das Fenster, und versuchen Sie es später erneut.</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">Die Liste Ihrer Projekte konnte nicht von GitHub gelesen werden, daher kann nichts kopiert werden. Schließen Sie das Fenster und versuchen Sie es später erneut.</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

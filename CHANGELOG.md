@@ -84,6 +84,10 @@ The `[Unreleased]` block stays at the top, always, even when empty.
   drafts. (GRND-0213)
 - When a software source cannot be read and is skipped, Groundwork now
   says which one. (GRND-0215)
+- When a saved file holds more shared folders than the list can take,
+  Groundwork now names the ones it did not add. When your GitHub project
+  list cannot be read, the message no longer tells you to go back on a
+  page that may have no Back button. (GRND-0219)
 - Translations were corrected after a machine check. All translations
   are still drafts. (GRND-0033, GRND-0035, GRND-0036, GRND-0040)
 

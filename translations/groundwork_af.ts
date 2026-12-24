@@ -1173,6 +1173,14 @@
         <translation>Hierdie vouer is reeds op die lys.</translation>
     </message>
     <message>
+        <source>The list is full. It holds at most %1 folders.</source>
+        <translation type="unfinished">Die lys is vol. Dit hou hoogstens %1 vouers.</translation>
+    </message>
+    <message>
+        <source>Not added from your saved file, because the list holds at most %1 folders: %2</source>
+        <translation type="unfinished">Nie uit jou gestoorde lêer bygevoeg nie, omdat die lys hoogstens %1 vouers hou: %2</translation>
+    </message>
+    <message>
         <source>Let people add, change and delete files</source>
         <translation>Laat mense lêers byvoeg, verander en uitvee</translation>
     </message>
@@ -1500,8 +1508,8 @@
         <translation>Aangemeld as %1.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Go back or close the window, and try again later.</source>
-        <translation>Kon nie die lys van jou projekte van GitHub lees nie, so niks kan gekopieer word nie. Gaan terug of maak die venster toe, en probeer later weer.</translation>
+        <source>Couldn&apos;t read the list of your projects from GitHub, so nothing can be copied. Close the window and try again later.</source>
+        <translation type="unfinished">Kon nie die lys van jou projekte van GitHub lees nie, so niks kan gekopieer word nie. Maak die venster toe en probeer later weer.</translation>
     </message>
     <message>
         <source>This account owns no projects.</source>

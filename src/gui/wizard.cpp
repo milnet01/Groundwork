@@ -1061,6 +1061,7 @@ void Wizard::clearSavedSetup()
     if (ItemRow *row = m_rows.value(kNetworkSharesId); row && row->folderList()) {
         for (const QString &path : std::as_const(m_saved->sharesAdded))
             row->folderList()->removeFolder(path);
+        row->folderList()->sayNotAdded({});
     }
     m_saved.reset();
     refreshRows({}, {}, {}, true);
@@ -1130,10 +1131,17 @@ void Wizard::switchOnKept()
             else
                 row->folderList()->removeFolder(path);
         }
+        QStringList notAdded;
         for (const CarriedShare &share : std::as_const(kept.shares)) {
-            if (!m_saved->sharesAdded.contains(share.path) && row->folderList()->addFolder(share.path, share.write))
+            if (m_saved->sharesAdded.contains(share.path))
+                continue;
+            bool overLimit = false;
+            if (row->folderList()->addFolder(share.path, share.write, &overLimit))
                 m_saved->sharesAdded << share.path;
+            else if (overLimit)
+                notAdded << share.path;
         }
+        row->folderList()->sayNotAdded(notAdded);
         if (!kept.shares.isEmpty())
             switchOnSaved(kNetworkSharesId);
     }
