@@ -48,6 +48,8 @@ class TstNetworkSharesItem : public QObject
 
     QTemporaryDir m_bin;
     QByteArray m_oldPath;
+    QTemporaryDir m_home;
+    QByteArray m_oldHome;
     std::unique_ptr<QTemporaryDir> m_root;
     const gw::NetworkSharesItem m_item;
 
@@ -90,13 +92,22 @@ private slots:
     {
         m_oldPath = qgetenv("PATH");
         qputenv("PATH", m_bin.path().toUtf8());
+        // The home folder is a temporary one, so no row depends on what the
+        // real one holds or links to.
+        QVERIFY(m_home.isValid());
+        m_oldHome = qgetenv("HOME");
+        qputenv("HOME", QFileInfo(m_home.path()).canonicalFilePath().toUtf8());
         // Each is logged if run, so a test can show a check ran none.
         for (const char *tool : {"sudo", "pkexec", "firewall-cmd"})
             write(m_bin.filePath(QLatin1String(tool)),
                   "#!/bin/sh\necho \"" + QByteArray(tool) + " $*\" >> '" + m_bin.filePath(QStringLiteral("calls")).toUtf8() + "'\n",
                   true);
     }
-    void cleanupTestCase() { qputenv("PATH", m_oldPath); }
+    void cleanupTestCase()
+    {
+        qputenv("PATH", m_oldPath);
+        qputenv("HOME", m_oldHome);
+    }
     void init()
     {
         m_root = std::make_unique<QTemporaryDir>();
