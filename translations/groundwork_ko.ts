@@ -272,24 +272,24 @@
         <translation>부팅 메뉴 대기 시간 단축</translation>
     </message>
     <message>
-        <source>Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to choose from it.</source>
-        <translation>부팅 메뉴를 3초 동안 표시하여 컴퓨터가 더 빨리 시작되도록 합니다. 메뉴에서 선택할 시간은 여전히 있습니다.</translation>
+        <source>Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to choose from it.</source>
+        <translation type="unfinished">부팅 메뉴를 %1초 동안 표시하여 컴퓨터가 더 빨리 시작되도록 합니다. 메뉴에서 선택할 시간은 여전히 있습니다.</translation>
+    </message>
+    <message>
+        <source>The boot menu keeps the wait it was installed with, which may be longer than %1 seconds.</source>
+        <translation type="unfinished">부팅 메뉴는 설치될 때의 대기 시간을 그대로 쓰며, %1초보다 길 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>The boot menu waits longer than %1 seconds.</source>
+        <translation type="unfinished">부팅 메뉴가 %1초보다 오래 기다립니다.</translation>
     </message>
     <message>
         <source>No boot menu this can change was found.</source>
         <translation>이 항목으로 변경할 수 있는 부팅 메뉴를 찾지 못했습니다.</translation>
     </message>
     <message>
-        <source>The boot menu keeps the wait it was installed with, which may be longer than 3 seconds.</source>
-        <translation>부팅 메뉴는 설치될 때의 대기 시간을 그대로 쓰며, 3초보다 길 수 있습니다.</translation>
-    </message>
-    <message>
         <source>How long the boot menu waits could not be read.</source>
         <translation>부팅 메뉴의 대기 시간을 읽을 수 없습니다.</translation>
-    </message>
-    <message>
-        <source>The boot menu waits longer than 3 seconds.</source>
-        <translation>부팅 메뉴가 3초보다 오래 기다립니다.</translation>
     </message>
     <message>
         <source>Shortening the wait at the boot menu</source>
@@ -1010,8 +1010,8 @@
         <translation>Groundwork가 이미 열려 있습니다. 열려 있는 창을 사용하거나, 창을 닫고 Groundwork를 다시 시작하세요.</translation>
     </message>
     <message>
-        <source>Usage: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
-        <translation>사용법: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
+        <source>Usage: groundwork [--lang LANG] (opens the window) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
+        <translation type="unfinished">사용법: groundwork [--lang LANG] (창을 엽니다) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
     </message>
     <message>
         <source>Groundwork</source>
@@ -1514,8 +1514,8 @@
         <translation>이 계정이 소유한 프로젝트가 없습니다.</translation>
     </message>
     <message>
-        <source>Only the first 1000 are shown.</source>
-        <translation>처음 1000개만 표시합니다.</translation>
+        <source>Only the first %1 are shown.</source>
+        <translation type="unfinished">처음 %1개만 표시합니다.</translation>
     </message>
     <message>
         <source>%1 — Private — %2</source>

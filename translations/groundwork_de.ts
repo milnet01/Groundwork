@@ -272,24 +272,24 @@
         <translation>Kürzere Wartezeit im Startmenü</translation>
     </message>
     <message>
-        <source>Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to choose from it.</source>
-        <translation>Zeigt das Startmenü 3 Sekunden lang an, damit der Computer schneller startet. Es bleibt trotzdem Zeit, darin etwas auszuwählen.</translation>
+        <source>Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to choose from it.</source>
+        <translation type="unfinished">Zeigt das Startmenü %1 Sekunden lang an, damit der Computer schneller startet. Es bleibt trotzdem Zeit, darin etwas auszuwählen.</translation>
+    </message>
+    <message>
+        <source>The boot menu keeps the wait it was installed with, which may be longer than %1 seconds.</source>
+        <translation type="unfinished">Das Startmenü behält die Wartezeit aus der Installation, die länger als %1 Sekunden sein kann.</translation>
+    </message>
+    <message>
+        <source>The boot menu waits longer than %1 seconds.</source>
+        <translation type="unfinished">Das Startmenü wartet länger als %1 Sekunden.</translation>
     </message>
     <message>
         <source>No boot menu this can change was found.</source>
         <translation>Es wurde kein Startmenü gefunden, das sich hiermit ändern lässt.</translation>
     </message>
     <message>
-        <source>The boot menu keeps the wait it was installed with, which may be longer than 3 seconds.</source>
-        <translation>Das Startmenü behält die Wartezeit aus der Installation, die länger als 3 Sekunden sein kann.</translation>
-    </message>
-    <message>
         <source>How long the boot menu waits could not be read.</source>
         <translation>Wie lange das Startmenü wartet, konnte nicht gelesen werden.</translation>
-    </message>
-    <message>
-        <source>The boot menu waits longer than 3 seconds.</source>
-        <translation>Das Startmenü wartet länger als 3 Sekunden.</translation>
     </message>
     <message>
         <source>Shortening the wait at the boot menu</source>
@@ -1011,8 +1011,8 @@
         <translation>Groundwork ist bereits geöffnet. Verwenden Sie das geöffnete Fenster, oder schließen Sie es und starten Sie Groundwork neu.</translation>
     </message>
     <message>
-        <source>Usage: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
-        <translation>Aufruf: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
+        <source>Usage: groundwork [--lang LANG] (opens the window) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
+        <translation type="unfinished">Aufruf: groundwork [--lang LANG] (öffnet das Fenster) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
     </message>
     <message>
         <source>Groundwork</source>
@@ -1516,8 +1516,8 @@
         <translation>Diesem Konto gehören keine Projekte.</translation>
     </message>
     <message>
-        <source>Only the first 1000 are shown.</source>
-        <translation>Nur die ersten 1000 werden angezeigt.</translation>
+        <source>Only the first %1 are shown.</source>
+        <translation type="unfinished">Nur die ersten %1 werden angezeigt.</translation>
     </message>
     <message>
         <source>%1 — Private — %2</source>

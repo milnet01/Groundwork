@@ -272,24 +272,24 @@
         <translation>انتظار أقصر في قائمة الإقلاع</translation>
     </message>
     <message>
-        <source>Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to choose from it.</source>
-        <translation>يعرض قائمة الإقلاع لمدة 3 ثوانٍ، فيبدأ الحاسوب أسرع. ويبقى هناك وقت للاختيار منها.</translation>
+        <source>Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to choose from it.</source>
+        <translation type="unfinished">يعرض قائمة الإقلاع لمدة %1 ثوانٍ، فيبدأ الحاسوب أسرع. ويبقى هناك وقت للاختيار منها.</translation>
+    </message>
+    <message>
+        <source>The boot menu keeps the wait it was installed with, which may be longer than %1 seconds.</source>
+        <translation type="unfinished">تحتفظ قائمة الإقلاع بمدة الانتظار التي ثُبّتت بها، وقد تزيد على %1 ثوانٍ.</translation>
+    </message>
+    <message>
+        <source>The boot menu waits longer than %1 seconds.</source>
+        <translation type="unfinished">تنتظر قائمة الإقلاع أكثر من %1 ثوانٍ.</translation>
     </message>
     <message>
         <source>No boot menu this can change was found.</source>
         <translation>لم يُعثر على قائمة إقلاع يمكن لهذا تغييرها.</translation>
     </message>
     <message>
-        <source>The boot menu keeps the wait it was installed with, which may be longer than 3 seconds.</source>
-        <translation>تحتفظ قائمة الإقلاع بمدة الانتظار التي ثُبّتت بها، وقد تزيد على 3 ثوانٍ.</translation>
-    </message>
-    <message>
         <source>How long the boot menu waits could not be read.</source>
         <translation>تعذّرت قراءة مدة انتظار قائمة الإقلاع.</translation>
-    </message>
-    <message>
-        <source>The boot menu waits longer than 3 seconds.</source>
-        <translation>تنتظر قائمة الإقلاع أكثر من 3 ثوانٍ.</translation>
     </message>
     <message>
         <source>Shortening the wait at the boot menu</source>
@@ -1015,8 +1015,8 @@
         <translation>‏Groundwork مفتوح بالفعل. استخدم النافذة المفتوحة، أو أغلقها وشغّل Groundwork من جديد.</translation>
     </message>
     <message>
-        <source>Usage: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
-        <translation>الاستخدام: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
+        <source>Usage: groundwork [--lang LANG] (opens the window) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
+        <translation type="unfinished">الاستخدام: groundwork [--lang LANG] (يفتح النافذة) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
     </message>
     <message>
         <source>Groundwork</source>
@@ -1524,8 +1524,8 @@
         <translation>لا يملك هذا الحساب أي مشاريع.</translation>
     </message>
     <message>
-        <source>Only the first 1000 are shown.</source>
-        <translation>تُعرض أول 1000 فقط.</translation>
+        <source>Only the first %1 are shown.</source>
+        <translation type="unfinished">تُعرض أول %1 فقط.</translation>
     </message>
     <message>
         <source>%1 — Private — %2</source>

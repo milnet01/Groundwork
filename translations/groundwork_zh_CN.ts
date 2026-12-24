@@ -272,24 +272,24 @@
         <translation>缩短启动菜单的等待时间</translation>
     </message>
     <message>
-        <source>Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to choose from it.</source>
-        <translation>启动菜单只显示 3 秒，让电脑更快启动。仍有时间从中选择。</translation>
+        <source>Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to choose from it.</source>
+        <translation type="unfinished">启动菜单只显示 %1 秒，让电脑更快启动。仍有时间从中选择。</translation>
+    </message>
+    <message>
+        <source>The boot menu keeps the wait it was installed with, which may be longer than %1 seconds.</source>
+        <translation type="unfinished">启动菜单仍使用安装时的等待时间，可能超过 %1 秒。</translation>
+    </message>
+    <message>
+        <source>The boot menu waits longer than %1 seconds.</source>
+        <translation type="unfinished">启动菜单的等待时间超过 %1 秒。</translation>
     </message>
     <message>
         <source>No boot menu this can change was found.</source>
         <translation>未找到可由此更改的启动菜单。</translation>
     </message>
     <message>
-        <source>The boot menu keeps the wait it was installed with, which may be longer than 3 seconds.</source>
-        <translation>启动菜单仍使用安装时的等待时间，可能超过 3 秒。</translation>
-    </message>
-    <message>
         <source>How long the boot menu waits could not be read.</source>
         <translation>无法读取启动菜单的等待时间。</translation>
-    </message>
-    <message>
-        <source>The boot menu waits longer than 3 seconds.</source>
-        <translation>启动菜单的等待时间超过 3 秒。</translation>
     </message>
     <message>
         <source>Shortening the wait at the boot menu</source>
@@ -1010,8 +1010,8 @@
         <translation>Groundwork 已经打开。请使用已打开的窗口，或关闭它后重新启动 Groundwork。</translation>
     </message>
     <message>
-        <source>Usage: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
-        <translation>用法：groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
+        <source>Usage: groundwork [--lang LANG] (opens the window) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
+        <translation type="unfinished">用法：groundwork [--lang LANG] (打开窗口) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
     </message>
     <message>
         <source>Groundwork</source>
@@ -1514,8 +1514,8 @@
         <translation>这个账户没有自己的项目。</translation>
     </message>
     <message>
-        <source>Only the first 1000 are shown.</source>
-        <translation>只显示前 1000 个。</translation>
+        <source>Only the first %1 are shown.</source>
+        <translation type="unfinished">只显示前 %1 个。</translation>
     </message>
     <message>
         <source>%1 — Private — %2</source>

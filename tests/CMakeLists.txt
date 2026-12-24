@@ -70,6 +70,11 @@ set_tests_properties(cli_check_setup_machine_starts_nothing PROPERTIES
     ENVIRONMENT "GROUNDWORK_ROOT=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tumbleweed;PATH=${CMAKE_CURRENT_SOURCE_DIR}/fakes/flathub-present"
     PASS_REGULAR_EXPRESSION "Flatpak and Flathub: already done\n.*Nothing would start switched on")
 
+# The usage line, in English whatever the system speaks, names the window too.
+add_test(NAME cli_usage_names_the_window COMMAND groundwork --lang en --help)
+set_tests_properties(cli_usage_names_the_window PROPERTIES
+    PASS_REGULAR_EXPRESSION "opens the window")
+
 # The Worker end to end, driving the built program with fakes on PATH.
 groundwork_test(tst_worker)
 target_compile_definitions(tst_worker PRIVATE GROUNDWORK_BIN="$<TARGET_FILE:groundwork>")

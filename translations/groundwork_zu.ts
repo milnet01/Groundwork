@@ -272,24 +272,24 @@
         <translation>Ukulinda okufushane kumenyu yokuqalisa</translation>
     </message>
     <message>
-        <source>Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to choose from it.</source>
-        <translation>Ibonisa imenyu yokuqalisa imizuzwana emi-3, ukuze ikhompyutha iqale ngokushesha. Kusenesikhathi sokukhetha kuyo.</translation>
+        <source>Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to choose from it.</source>
+        <translation type="unfinished">Ibonisa imenyu yokuqalisa imizuzwana emi-%1, ukuze ikhompyutha iqale ngokushesha. Kusenesikhathi sokukhetha kuyo.</translation>
+    </message>
+    <message>
+        <source>The boot menu keeps the wait it was installed with, which may be longer than %1 seconds.</source>
+        <translation type="unfinished">Imenyu yokuqalisa igcina isikhathi sokulinda eyafakwa ngaso, esingaba ngaphezu kwemizuzwana emi-%1.</translation>
+    </message>
+    <message>
+        <source>The boot menu waits longer than %1 seconds.</source>
+        <translation type="unfinished">Imenyu yokuqalisa ilinda isikhathi esingaphezu kwemizuzwana emi-%1.</translation>
     </message>
     <message>
         <source>No boot menu this can change was found.</source>
         <translation>Ayitholakalanga imenyu yokuqalisa engashintshwa yilokhu.</translation>
     </message>
     <message>
-        <source>The boot menu keeps the wait it was installed with, which may be longer than 3 seconds.</source>
-        <translation>Imenyu yokuqalisa igcina isikhathi sokulinda eyafakwa ngaso, esingaba ngaphezu kwemizuzwana emi-3.</translation>
-    </message>
-    <message>
         <source>How long the boot menu waits could not be read.</source>
         <translation>Akukwazanga ukufundwa ukuthi imenyu yokuqalisa ilinda isikhathi esingakanani.</translation>
-    </message>
-    <message>
-        <source>The boot menu waits longer than 3 seconds.</source>
-        <translation>Imenyu yokuqalisa ilinda isikhathi esingaphezu kwemizuzwana emi-3.</translation>
     </message>
     <message>
         <source>Shortening the wait at the boot menu</source>
@@ -1011,8 +1011,8 @@
         <translation>I-Groundwork isivele ivuliwe. Sebenzisa iwindi elivuliwe, noma ulivale bese uqala i-Groundwork futhi.</translation>
     </message>
     <message>
-        <source>Usage: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
-        <translation>Ukusetshenziswa: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
+        <source>Usage: groundwork [--lang LANG] (opens the window) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
+        <translation type="unfinished">Ukusetshenziswa: groundwork [--lang LANG] (ivula iwindi) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
     </message>
     <message>
         <source>Groundwork</source>
@@ -1516,8 +1516,8 @@
         <translation>Le akhawunti ayinawo amaphrojekthi.</translation>
     </message>
     <message>
-        <source>Only the first 1000 are shown.</source>
-        <translation>Kuboniswa angu-1000 okuqala kuphela.</translation>
+        <source>Only the first %1 are shown.</source>
+        <translation type="unfinished">Kuboniswa angu-%1 okuqala kuphela.</translation>
     </message>
     <message>
         <source>%1 — Private — %2</source>

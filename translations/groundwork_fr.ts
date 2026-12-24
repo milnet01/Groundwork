@@ -272,24 +272,24 @@
         <translation>Une attente plus courte au menu de démarrage</translation>
     </message>
     <message>
-        <source>Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to choose from it.</source>
-        <translation>Affiche le menu de démarrage pendant 3 secondes, pour que l&apos;ordinateur démarre plus vite. Vous avez toujours le temps d&apos;y faire un choix.</translation>
+        <source>Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to choose from it.</source>
+        <translation type="unfinished">Affiche le menu de démarrage pendant %1 secondes, pour que l&apos;ordinateur démarre plus vite. Vous avez toujours le temps d&apos;y faire un choix.</translation>
+    </message>
+    <message>
+        <source>The boot menu keeps the wait it was installed with, which may be longer than %1 seconds.</source>
+        <translation type="unfinished">Le menu de démarrage garde l&apos;attente définie à l&apos;installation, qui peut dépasser %1 secondes.</translation>
+    </message>
+    <message>
+        <source>The boot menu waits longer than %1 seconds.</source>
+        <translation type="unfinished">Le menu de démarrage attend plus de %1 secondes.</translation>
     </message>
     <message>
         <source>No boot menu this can change was found.</source>
         <translation>Aucun menu de démarrage que cette option puisse modifier n&apos;a été trouvé.</translation>
     </message>
     <message>
-        <source>The boot menu keeps the wait it was installed with, which may be longer than 3 seconds.</source>
-        <translation>Le menu de démarrage garde l&apos;attente définie à l&apos;installation, qui peut dépasser 3 secondes.</translation>
-    </message>
-    <message>
         <source>How long the boot menu waits could not be read.</source>
         <translation>La durée d&apos;attente du menu de démarrage n&apos;a pas pu être lue.</translation>
-    </message>
-    <message>
-        <source>The boot menu waits longer than 3 seconds.</source>
-        <translation>Le menu de démarrage attend plus de 3 secondes.</translation>
     </message>
     <message>
         <source>Shortening the wait at the boot menu</source>
@@ -1011,8 +1011,8 @@
         <translation>Groundwork est déjà ouvert. Utilisez la fenêtre ouverte, ou fermez-la et relancez Groundwork.</translation>
     </message>
     <message>
-        <source>Usage: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
-        <translation>Utilisation : groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
+        <source>Usage: groundwork [--lang LANG] (opens the window) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
+        <translation type="unfinished">Utilisation : groundwork [--lang LANG] (ouvre la fenêtre) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
     </message>
     <message>
         <source>Groundwork</source>
@@ -1516,8 +1516,8 @@
         <translation>Ce compte ne possède aucun projet.</translation>
     </message>
     <message>
-        <source>Only the first 1000 are shown.</source>
-        <translation>Seuls les 1000 premiers sont affichés.</translation>
+        <source>Only the first %1 are shown.</source>
+        <translation type="unfinished">Seuls les %1 premiers sont affichés.</translation>
     </message>
     <message>
         <source>%1 — Private — %2</source>

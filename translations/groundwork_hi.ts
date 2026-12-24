@@ -272,24 +272,24 @@
         <translation>बूट मेनू पर कम इंतज़ार</translation>
     </message>
     <message>
-        <source>Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to choose from it.</source>
-        <translation>बूट मेनू को 3 सेकंड तक दिखाता है, ताकि कंप्यूटर जल्दी शुरू हो। उसमें से चुनने का समय अब भी रहता है।</translation>
+        <source>Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to choose from it.</source>
+        <translation type="unfinished">बूट मेनू को %1 सेकंड तक दिखाता है, ताकि कंप्यूटर जल्दी शुरू हो। उसमें से चुनने का समय अब भी रहता है।</translation>
+    </message>
+    <message>
+        <source>The boot menu keeps the wait it was installed with, which may be longer than %1 seconds.</source>
+        <translation type="unfinished">बूट मेनू इंस्टॉल के समय तय इंतज़ार ही रखता है, जो %1 सेकंड से ज़्यादा हो सकता है।</translation>
+    </message>
+    <message>
+        <source>The boot menu waits longer than %1 seconds.</source>
+        <translation type="unfinished">बूट मेनू %1 सेकंड से ज़्यादा इंतज़ार करता है।</translation>
     </message>
     <message>
         <source>No boot menu this can change was found.</source>
         <translation>ऐसा कोई बूट मेनू नहीं मिला जिसे यह बदल सके।</translation>
     </message>
     <message>
-        <source>The boot menu keeps the wait it was installed with, which may be longer than 3 seconds.</source>
-        <translation>बूट मेनू इंस्टॉल के समय तय इंतज़ार ही रखता है, जो 3 सेकंड से ज़्यादा हो सकता है।</translation>
-    </message>
-    <message>
         <source>How long the boot menu waits could not be read.</source>
         <translation>बूट मेनू कितनी देर इंतज़ार करता है, यह पढ़ा नहीं जा सका।</translation>
-    </message>
-    <message>
-        <source>The boot menu waits longer than 3 seconds.</source>
-        <translation>बूट मेनू 3 सेकंड से ज़्यादा इंतज़ार करता है।</translation>
     </message>
     <message>
         <source>Shortening the wait at the boot menu</source>
@@ -1011,8 +1011,8 @@
         <translation>Groundwork पहले से खुला है। खुली हुई विंडो का उपयोग करें, या उसे बंद करके Groundwork फिर से शुरू करें।</translation>
     </message>
     <message>
-        <source>Usage: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
-        <translation>उपयोग: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
+        <source>Usage: groundwork [--lang LANG] (opens the window) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
+        <translation type="unfinished">उपयोग: groundwork [--lang LANG] (विंडो खोलता है) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
     </message>
     <message>
         <source>Groundwork</source>
@@ -1516,8 +1516,8 @@
         <translation>इस खाते का कोई प्रोजेक्ट नहीं है।</translation>
     </message>
     <message>
-        <source>Only the first 1000 are shown.</source>
-        <translation>केवल पहले 1000 दिखाए गए हैं।</translation>
+        <source>Only the first %1 are shown.</source>
+        <translation type="unfinished">केवल पहले %1 दिखाए गए हैं।</translation>
     </message>
     <message>
         <source>%1 — Private — %2</source>

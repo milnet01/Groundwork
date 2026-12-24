@@ -272,24 +272,24 @@
         <translation>&apos;n Korter wag by die selflaaikieslys</translation>
     </message>
     <message>
-        <source>Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to choose from it.</source>
-        <translation>Wys die selflaaikieslys vir 3 sekondes, sodat die rekenaar gouer begin. Daar is steeds tyd om daaruit te kies.</translation>
+        <source>Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to choose from it.</source>
+        <translation type="unfinished">Wys die selflaaikieslys vir %1 sekondes, sodat die rekenaar gouer begin. Daar is steeds tyd om daaruit te kies.</translation>
+    </message>
+    <message>
+        <source>The boot menu keeps the wait it was installed with, which may be longer than %1 seconds.</source>
+        <translation type="unfinished">Die selflaaikieslys hou die wagtyd waarmee dit geïnstalleer is, wat langer as %1 sekondes kan wees.</translation>
+    </message>
+    <message>
+        <source>The boot menu waits longer than %1 seconds.</source>
+        <translation type="unfinished">Die selflaaikieslys wag langer as %1 sekondes.</translation>
     </message>
     <message>
         <source>No boot menu this can change was found.</source>
         <translation>Geen selflaaikieslys wat dit kan verander, is gevind nie.</translation>
     </message>
     <message>
-        <source>The boot menu keeps the wait it was installed with, which may be longer than 3 seconds.</source>
-        <translation>Die selflaaikieslys hou die wagtyd waarmee dit geïnstalleer is, wat langer as 3 sekondes kan wees.</translation>
-    </message>
-    <message>
         <source>How long the boot menu waits could not be read.</source>
         <translation>Hoe lank die selflaaikieslys wag, kon nie gelees word nie.</translation>
-    </message>
-    <message>
-        <source>The boot menu waits longer than 3 seconds.</source>
-        <translation>Die selflaaikieslys wag langer as 3 sekondes.</translation>
     </message>
     <message>
         <source>Shortening the wait at the boot menu</source>
@@ -1011,8 +1011,8 @@
         <translation>Groundwork is reeds oop. Gebruik die venster wat oop is, of maak dit toe en begin Groundwork weer.</translation>
     </message>
     <message>
-        <source>Usage: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
-        <translation>Gebruik: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
+        <source>Usage: groundwork [--lang LANG] (opens the window) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
+        <translation type="unfinished">Gebruik: groundwork [--lang LANG] (maak die venster oop) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
     </message>
     <message>
         <source>Groundwork</source>
@@ -1516,8 +1516,8 @@
         <translation>Hierdie rekening besit geen projekte nie.</translation>
     </message>
     <message>
-        <source>Only the first 1000 are shown.</source>
-        <translation>Net die eerste 1000 word gewys.</translation>
+        <source>Only the first %1 are shown.</source>
+        <translation type="unfinished">Net die eerste %1 word gewys.</translation>
     </message>
     <message>
         <source>%1 — Private — %2</source>

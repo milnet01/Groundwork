@@ -290,7 +290,7 @@ void GithubProjectsPage::initializePage()
     else if (found.repositories.isEmpty())
         notes << tr("This account owns no projects.");
     else if (found.repositories.size() >= kGithubListLimit)
-        notes << tr("Only the first 1000 are shown.");
+        notes << tr("Only the first %1 are shown.").arg(kGithubListLimit);
     m_note->setText(notes.join(QLatin1Char('\n')));
     m_note->setVisible(!notes.isEmpty());
 

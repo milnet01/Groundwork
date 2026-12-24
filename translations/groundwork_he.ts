@@ -272,24 +272,24 @@
         <translation>המתנה קצרה יותר בתפריט האתחול</translation>
     </message>
     <message>
-        <source>Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to choose from it.</source>
-        <translation>מציג את תפריט האתחול למשך 3 שניות, כדי שהמחשב יופעל מהר יותר. עדיין יש זמן לבחור ממנו.</translation>
+        <source>Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to choose from it.</source>
+        <translation type="unfinished">מציג את תפריט האתחול למשך %1 שניות, כדי שהמחשב יופעל מהר יותר. עדיין יש זמן לבחור ממנו.</translation>
+    </message>
+    <message>
+        <source>The boot menu keeps the wait it was installed with, which may be longer than %1 seconds.</source>
+        <translation type="unfinished">תפריט האתחול שומר על זמן ההמתנה שאיתו הותקן, שעשוי להיות ארוך מ־%1 שניות.</translation>
+    </message>
+    <message>
+        <source>The boot menu waits longer than %1 seconds.</source>
+        <translation type="unfinished">תפריט האתחול ממתין יותר מ־%1 שניות.</translation>
     </message>
     <message>
         <source>No boot menu this can change was found.</source>
         <translation>לא נמצא תפריט אתחול שאפשר לשנות כאן.</translation>
     </message>
     <message>
-        <source>The boot menu keeps the wait it was installed with, which may be longer than 3 seconds.</source>
-        <translation>תפריט האתחול שומר על זמן ההמתנה שאיתו הותקן, שעשוי להיות ארוך מ־3 שניות.</translation>
-    </message>
-    <message>
         <source>How long the boot menu waits could not be read.</source>
         <translation>לא ניתן היה לקרוא כמה זמן תפריט האתחול ממתין.</translation>
-    </message>
-    <message>
-        <source>The boot menu waits longer than 3 seconds.</source>
-        <translation>תפריט האתחול ממתין יותר מ־3 שניות.</translation>
     </message>
     <message>
         <source>Shortening the wait at the boot menu</source>
@@ -1011,8 +1011,8 @@
         <translation>‏Groundwork כבר פתוח. השתמש בחלון הפתוח, או סגור אותו והפעל את Groundwork מחדש.</translation>
     </message>
     <message>
-        <source>Usage: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
-        <translation>שימוש: groundwork [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
+        <source>Usage: groundwork [--lang LANG] (opens the window) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</source>
+        <translation type="unfinished">שימוש: groundwork [--lang LANG] (פותח את החלון) | [--lang LANG] --check | --worker [--set ITEM=VALUE] [ITEM...] | --worker --prepare-drive LAYOUT_FILE | --worker --setup-choices CHOICES_FILE [--set ITEM=VALUE] ITEM... | --worker --save-setup CHOICES_FILE | --worker --remove-secrets FILE | --worker --delete-setup-file FILE | --worker --github-tools | --worker --copy-github CHOICES_FILE | --version</translation>
     </message>
     <message>
         <source>Groundwork</source>
@@ -1516,8 +1516,8 @@
         <translation>לחשבון הזה אין פרויקטים.</translation>
     </message>
     <message>
-        <source>Only the first 1000 are shown.</source>
-        <translation>מוצגים רק 1000 הראשונים.</translation>
+        <source>Only the first %1 are shown.</source>
+        <translation type="unfinished">מוצגים רק %1 הראשונים.</translation>
     </message>
     <message>
         <source>%1 — Private — %2</source>

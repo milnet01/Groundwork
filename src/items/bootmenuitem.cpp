@@ -86,8 +86,8 @@ QString BootMenuItem::title() const { return tr("A shorter wait at the boot menu
 
 QString BootMenuItem::applySentence() const
 {
-    return tr("Shows the boot menu for 3 seconds, so the computer starts sooner. There is still time to "
-              "choose from it.");
+    return tr("Shows the boot menu for %1 seconds, so the computer starts sooner. There is still time to "
+              "choose from it.").arg(kWait);
 }
 
 CheckResult BootMenuItem::check(const CheckContext &context) const
@@ -100,13 +100,13 @@ CheckResult BootMenuItem::check(const CheckContext &context) const
     // as the user. Setting the variable is what the apply does.
     if (type == Loader::Sdbootutil && !context.fileExists(kTimeoutVar))
         return {CheckState::NotDone, tr("The boot menu keeps the wait it was installed with, which may be longer "
-                                        "than 3 seconds.")};
+                                        "than %1 seconds.").arg(kWait)};
     const std::optional<int> s = wait(context, type);
     if (!s)
         return {CheckState::CouldNotTell, tr("How long the boot menu waits could not be read.")};
     if (*s >= 0 && *s <= kWait)
         return {CheckState::Done, {}};
-    return {CheckState::NotDone, tr("The boot menu waits longer than 3 seconds.")};
+    return {CheckState::NotDone, tr("The boot menu waits longer than %1 seconds.").arg(kWait)};
 }
 
 QList<Step> BootMenuItem::applySteps(const SystemIdentity &, const CheckContext &context) const
