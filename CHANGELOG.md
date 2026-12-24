@@ -11,6 +11,10 @@ The `[Unreleased]` block stays at the top, always, even when empty.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
+**Theme:** Fixes from the 2026-12-22 review
+
 ### Added
 
 - While Groundwork works, a progress bar shows how far along it is, and
