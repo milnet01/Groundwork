@@ -1810,7 +1810,7 @@ built as 0.4.0 instead.
   Source: grnd-0065-vm-check-2026-11-04.
   Lanes: gui.
 
-## 0.6.2 — Fixes from the 2026-12-22 review
+## 0.7.0 — Fixes from the 2026-12-22 review
 
 - ✅ [GRND-0124] **A tampered saved setup can make the computer run a program as administrator when connecting a drive.**
   Review type: Codebase. Severity: HIGH. From: V-001 (RC-01).
@@ -2948,9 +2948,9 @@ built as 0.4.0 instead.
   Source: reinstall-2026-11-07.
   Lanes: items.
 
-## 0.6.3 — Review leftovers
+## 0.7.1 — Review leftovers
 
-Parts of the 2026-12-22 review left after 0.6.2: behaviour and design choices
+Parts of the 2026-12-22 review left after 0.7.0: behaviour and design choices
 for the user, larger refactors, and checks that need a real window. Moved here
 by the user's decision of 2026-12-24.
 

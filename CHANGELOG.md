@@ -30,10 +30,10 @@ The `[Unreleased]` block stays at the top, always, even when empty.
 ### Fixed
 
 - The help text in the terminal now says that running Groundwork on its
-  own opens the window. (GRND-0224)
+  own opens the window. (part of GRND-0224)
 - Setting up extra drives no longer treats a folder under /mnt that it
   cannot look into as empty. The drive gets a folder of its own name, so
-  nothing already there is hidden. (GRND-0221)
+  nothing already there is hidden. (part of GRND-0221)
 - "Smoother spinning hard drives" no longer fails when it is applied
   on a recent system. It also now stays switched off until you switch
   it on, even when your saved file says you had it before, while the
@@ -82,19 +82,20 @@ The `[Unreleased]` block stays at the top, always, even when empty.
   safe to copy by mistake. (GRND-0196)
 - Many smaller faults are fixed in saving and restoring, extra drives,
   shared folders, the screens, the choice of language and the GitHub
-  job. (GRND-0213, GRND-0215, GRND-0216, GRND-0217, GRND-0219,
-  GRND-0221)
+  job. (GRND-0213, GRND-0216, GRND-0217, part of GRND-0215, part of
+  GRND-0219, part of GRND-0221)
 - The words "Firewall" and "Printers", shown while your setup is saved
   or restored, now appear in your language. The new translations are
   drafts. (GRND-0213)
 - When a software source cannot be read and is skipped, Groundwork now
-  says which one. (GRND-0215)
+  says which one. (part of GRND-0215)
 - When a saved file holds more shared folders than the list can take,
   Groundwork now names the ones it did not add. When your GitHub project
   list cannot be read, the message no longer tells you to go back on a
-  page that may have no Back button. (GRND-0219)
+  page that may have no Back button. (part of GRND-0219)
 - Translations were corrected after a machine check. All translations
-  are still drafts. (GRND-0033, GRND-0035, GRND-0036, GRND-0040)
+  are still drafts. (part of GRND-0033, part of GRND-0035, part of
+  GRND-0036, part of GRND-0040)
 
 ### Security
 
