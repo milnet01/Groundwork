@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: GRND=259 -->
+<!-- ants-roadmap-id-high-water: GRND=260 -->
 # Groundwork — Roadmap
 
 > What is planned, in progress and shipped. [CHANGELOG.md](CHANGELOG.md)
@@ -4241,3 +4241,9 @@ scheduled.
   Kind: feature.
   Source: suggestion-2026-12-23.
   Lanes: items.
+
+- 📋 [GRND-0260] **Bring the commit hooks up to the skeleton's current copies.**
+  claude-config (2026-12-24): .githooks/commit-msg lacks 6 fixes and pre-commit 4 against ~/.claude/skeleton/files/.githooks/. Take the current files, put the project's own lines back, keep its own fixes for the same faults, and re-run ~/.claude/tools/align-report on the project.
+  **Layman:** Brings the project's commit checks up to date with the shared template.
+  Kind: chore.
+  Source: claude-config-2026-12-24.
